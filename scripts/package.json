@@ -9,6 +9,8 @@
     "setup:bloxchain": "tsx setup-bloxchain.ts",
     "verify": "tsx verify.ts",
     "setup:tokens": "tsx setup-tokens.ts",
+    "setup:pools": "tsx setup-pools.ts",
+    "setup:allowances": "tsx setup-allowances.ts",
     "test:vault": "tsx test-vault-keys.ts",
     "typecheck": "tsc --noEmit"
   },

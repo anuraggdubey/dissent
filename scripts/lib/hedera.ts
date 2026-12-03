@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AccountId, Client, PrivateKey } from "@hashgraph/sdk";
+import { AccountId, Client, Hbar, PrivateKey } from "@hashgraph/sdk";
 import { requireEnv } from "../env";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -13,6 +13,7 @@ export function operatorClient(): Client {
     AccountId.fromString(requireEnv("HEDERA_OPERATOR_ID")),
     PrivateKey.fromStringECDSA(requireEnv("HEDERA_OPERATOR_KEY")),
   );
+  client.setDefaultMaxTransactionFee(new Hbar(20));
   return client;
 }
 
