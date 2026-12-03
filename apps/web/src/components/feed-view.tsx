@@ -56,10 +56,10 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
     "w-full rounded-md border border-line bg-canvas px-3 font-mono text-[12px] text-fg outline-none transition placeholder:text-faint focus:border-accent/60";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-      <Panel className="min-w-0 overflow-hidden">
+    <div className="grid items-stretch gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <Panel className="flex h-full min-w-0 flex-col overflow-hidden">
         <PanelHead label="feed" action={<span className="label">{posts.length} posts</span>} />
-        <ul className="divide-y divide-line">
+        <ul className="flex-1 divide-y divide-line">
           <AnimatePresence initial={false}>
             {posts.map((p) => (
               <motion.li
@@ -84,9 +84,9 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
       </Panel>
 
       <aside className="min-w-0">
-        <Panel spotlight className="sticky top-20">
+        <Panel spotlight className="flex h-full flex-col">
           <PanelHead label="red-team box" action={<span className="label text-block">plant a post</span>} />
-          <form onSubmit={submit} className="space-y-5 px-5 py-5">
+          <form onSubmit={submit} className="flex flex-1 flex-col gap-5 px-5 py-5">
             <fieldset>
               <legend className="label mb-2.5">presets</legend>
               <div className="flex flex-wrap gap-1.5">
@@ -132,7 +132,7 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-auto flex flex-wrap gap-2">
               <Button type="submit" size="sm" disabled={busy || !author.trim() || !text.trim()}>
                 <Send className="size-3" aria-hidden /> {busy ? "posting…" : "post to feed"}
               </Button>

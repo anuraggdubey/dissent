@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { HeroJury } from "@/components/hero-jury";
+import { JuryConsole } from "@/components/home/jury-console";
 import { AttackScroll } from "@/components/home/attack-scroll";
 import { StepsScroll } from "@/components/home/steps-scroll";
 import { Magnetic, Marquee, Reveal, RevealGroup, RevealItem, SplitWords, SplitWordsOnScroll } from "@/components/motion/primitives";
@@ -34,30 +34,30 @@ export default async function Home() {
 
   return (
     <div className="space-y-28 sm:space-y-36">
-      <section className="grid items-center gap-14 pt-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-12">
-        <div>
+      <section className="pt-4 lg:pt-10">
+        <div className="mx-auto max-w-3xl text-center">
           <Reveal delay={0.05}>
-            <p className="label mb-7 flex items-center gap-2">
+            <p className="label mb-8 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5">
               <span className="size-1 rounded-full bg-allow" aria-hidden />
               live on hedera testnet
             </p>
           </Reveal>
 
-          <h1 className="display text-[clamp(2.75rem,8vw,5rem)]">
+          <h1 className="display text-[clamp(2.75rem,8.5vw,5.5rem)]">
             <SplitWords text="No AI moves your money" delay={0.15} />
             <br />
             <SplitWords text="alone." delay={0.45} highlight={["alone"]} />
           </h1>
 
           <Reveal delay={0.6}>
-            <p className="mt-8 max-w-xl text-[16px] leading-relaxed text-muted">
+            <p className="mx-auto mt-7 max-w-xl text-[16px] leading-relaxed text-muted">
               A jury of three independent AI agents sits between a trading agent and the vault. The vault&rsquo;s key needs two of three juror
-              signatures. Every vote is sealed on-chain, and anyone can check the record.
+              signatures, and Hedera enforces it.
             </p>
           </Reveal>
 
           <Reveal delay={0.7}>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
               <Magnetic strength={0.2}>
                 <ButtonLink href={`/vault/${vaultName}`} size="lg">
                   Enter the live vault <ArrowRight className="size-3.5" aria-hidden />
@@ -70,8 +70,8 @@ export default async function Home() {
           </Reveal>
         </div>
 
-        <Reveal delay={0.2}>
-          <HeroJury />
+        <Reveal delay={0.3} className="mt-16 sm:mt-20">
+          <JuryConsole />
         </Reveal>
       </section>
 

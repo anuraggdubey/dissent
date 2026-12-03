@@ -32,7 +32,7 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
         </PageHead>
       </Reveal>
 
-      <RevealGroup aria-label="Track record" className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.07}>
+      <RevealGroup aria-label="Track record" className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.07}>
         <RevealItem>
           <Stat label="benchmark votes" count={bench.votes} hint="24 synthetic scenarios" />
         </RevealItem>
@@ -47,14 +47,14 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
         </RevealItem>
       </RevealGroup>
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <Reveal className="min-w-0" delay={0.05}>
-          <Panel className="overflow-hidden">
+      <div className="grid items-stretch gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <Reveal className="flex min-w-0 flex-col" delay={0.05}>
+          <Panel className="flex h-full flex-col overflow-hidden">
             <PanelHead label="past votes" action={<span className="label">{votes.length} on record</span>} />
             {votes.length === 0 ? (
               <EmptyState title="No votes yet" body="This juror hasn't voted on a live decision." />
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="flex-1 divide-y divide-line">
                 {votes.map(({ decision, vote }) => (
                   <li key={decision.id}>
                     <Link href={`/decision/${decision.id}`} className="flex items-start gap-4 px-5 py-4 transition-colors hover:bg-raised">
@@ -80,7 +80,7 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
           </Panel>
         </Reveal>
 
-        <Reveal className="min-w-0 space-y-6" delay={0.12}>
+        <Reveal className="flex min-w-0 flex-col gap-4" delay={0.12}>
           <Panel spotlight>
             <PanelHead label="ens records" action={<Badge tone="accent">ens</Badge>} />
             <SpecTable>
@@ -92,7 +92,7 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
             </SpecTable>
           </Panel>
 
-          <Panel>
+          <Panel className="flex flex-1 flex-col">
             <PanelHead label="what it sees" />
             <ul className="divide-y divide-line">
               {juror.sees.map((s) => (
@@ -102,7 +102,7 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
                 </li>
               ))}
             </ul>
-            <p className="label border-t border-line px-5 py-3">{juror.company} model · own ecdsa key</p>
+            <p className="label mt-auto border-t border-line px-5 py-3">{juror.company} model · own ecdsa key</p>
           </Panel>
         </Reveal>
       </div>

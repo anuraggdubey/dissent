@@ -40,7 +40,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
         </PageHead>
       </Reveal>
 
-      <RevealGroup aria-label="Balances" className="mb-6 grid gap-4 sm:grid-cols-3" stagger={0.08}>
+      <RevealGroup aria-label="Balances" className="mb-4 grid gap-4 sm:grid-cols-3" stagger={0.08}>
         <RevealItem>
           <Stat label="total value" count={total} prefix="$" decimals={2} hint="Held by the vault account" />
         </RevealItem>
@@ -51,14 +51,14 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
         ))}
       </RevealGroup>
 
-      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
-        <Reveal className="min-w-0" delay={0.05}>
-          <Panel className="overflow-hidden">
+      <div className="grid items-stretch gap-4 lg:grid-cols-[1.45fr_1fr]">
+        <Reveal className="flex min-w-0 flex-col" delay={0.05}>
+          <Panel className="flex h-full flex-col overflow-hidden">
             <PanelHead label="latest decisions" action={<span className="label">{decisions.length} total</span>} />
             {decisions.length === 0 ? (
               <EmptyState title="No decisions yet" body="Propose a move and watch the jury work." />
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="flex-1 divide-y divide-line">
                 {decisions.map((d) => (
                   <li key={d.id}>
                     <Link href={`/decision/${d.id}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-raised">
@@ -80,7 +80,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
           </Panel>
         </Reveal>
 
-        <Reveal className="min-w-0 space-y-6" delay={0.12}>
+        <Reveal className="flex min-w-0 flex-col gap-4" delay={0.12}>
           <Panel spotlight>
             <PanelHead label="rules" action={<Badge tone="accent">ens</Badge>} />
             <SpecTable>
@@ -110,7 +110,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
             </SpecTable>
           </Panel>
 
-          <Panel>
+          <Panel className="flex flex-1 flex-col">
             <PanelHead label="jurors" />
             <ul className="divide-y divide-line">
               {vault.rules.jurors.map((j) => (
