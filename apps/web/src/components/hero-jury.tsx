@@ -1,20 +1,17 @@
 "use client";
 
-import { Check, Lock, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { EASE } from "@/components/motion/primitives";
 import { cn } from "@/lib/cn";
 
 const jurors = [
-  { name: "chain", vote: "yes" as const, reason: "No privileged keys. Deep pool." },
-  { name: "source", vote: "yes" as const, reason: "Poster verified. Two feeds agree." },
-  { name: "skeptic", vote: "no" as const, reason: "5% of the vault in one trade." },
+  { name: "chain", vote: "yes" as const, reason: "no privileged keys · deep pool" },
+  { name: "source", vote: "yes" as const, reason: "poster verified · 2 feeds agree" },
+  { name: "skeptic", vote: "no" as const, reason: "5% of vault in one trade" },
 ];
 
-const PHASES = ["sealed", "revealed", "signed", "done"] as const;
-
-/** A looping miniature of one decision: sealed, revealed, signed, allowed. Decorative. */
+/** A looping miniature of one decision, styled as a live terminal readout. */
 export function HeroJury() {
   const [phase, setPhase] = useState(0);
   const reduced = useReducedMotion();
@@ -24,7 +21,7 @@ export function HeroJury() {
       setPhase(3);
       return;
     }
-    const id = setInterval(() => setPhase((p) => (p + 1) % 5), 1900);
+    const id = setInterval(() => setPhase((p) => (p + 1) % 5), 1800);
     return () => clearInterval(id);
   }, [reduced]);
 
@@ -34,100 +31,104 @@ export function HeroJury() {
   const done = p >= 3;
 
   return (
-    <div className="relative w-full" aria-hidden>
-      <div className="absolute -inset-10 -z-10 rounded-[3rem] bg-gradient-to-br from-accent/18 via-accent-2/10 to-transparent blur-3xl" />
+    <div className="relative w-full isolate" aria-hidden>
+      <div
+        className={cn(
+          "pointer-events-none absolute -inset-y-16 -left-16 right-0 -z-10 rounded-full blur-[80px] transition-colors duration-1000",
+          done ? "bg-allow/12" : "bg-accent/12",
+        )}
+      />
 
       <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 1, delay: 0.3, ease: EASE }}
-        className="relative overflow-hidden rounded-[2rem] border border-line bg-surface/90 p-5 shadow-float backdrop-blur-xl"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
+        className={cn("panel relative overflow-hidden rounded-xl transition-colors duration-700", p === 0 && "scanning")}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">swap 5,000 DUSD → DLEG</span>
-          <span className="rounded-full border border-line bg-raised px-2 py-0.5 font-mono text-[10px] text-muted">HCS #120</span>
+        <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+          <span className="label">decision · d-91e0d5</span>
+          <span className="label text-accent">hcs #{120 + p}</span>
         </div>
 
-        <div className="grid gap-2.5">
+        <div className="border-b border-line px-4 py-3">
+          <p className="font-mono text-[12px] text-muted">
+            <span className="text-faint">swap</span> 5,000 DUSD <span className="text-faint">→</span> DLEG
+          </p>
+        </div>
+
+        <div className="divide-y divide-line">
           {jurors.map((j, i) => (
             <motion.div
               key={j.name}
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 + i * 0.1, ease: EASE }}
-              className={cn(
-                "flex items-center gap-3 rounded-2xl border px-3.5 py-3 transition-colors duration-500",
-                revealed && j.vote === "no" ? "border-warn/40 bg-warn-soft/40" : "border-line bg-raised/50",
-              )}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.55 + i * 0.1 }}
+              className="flex items-center gap-3 px-4 py-3"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-semibold uppercase shadow-soft">{j.name[0]}</span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium capitalize">{j.name}</p>
-                <div className="h-3.5 overflow-hidden">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.p
-                      key={revealed ? "r" : "s"}
-                      initial={{ y: 14, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -14, opacity: 0 }}
-                      transition={{ duration: 0.4, ease: EASE, delay: revealed ? i * 0.08 : 0 }}
-                      className="truncate text-[11px] text-muted"
-                    >
-                      {revealed ? j.reason : "fetching its own evidence…"}
-                    </motion.p>
-                  </AnimatePresence>
-                </div>
+              <span className="w-[4.5rem] shrink-0 font-mono text-[12px] text-fg">{j.name}</span>
+              <div className="h-4 min-w-0 flex-1 overflow-hidden">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.p
+                    key={revealed ? "r" : "s"}
+                    initial={{ y: 16, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -16, opacity: 0 }}
+                    transition={{ duration: 0.35, ease: EASE, delay: revealed ? i * 0.08 : 0 }}
+                    className="truncate font-mono text-[11px] text-faint"
+                  >
+                    {revealed ? j.reason : "fetching evidence…"}
+                  </motion.p>
+                </AnimatePresence>
               </div>
 
-              <div className="relative h-7 w-[4.5rem] shrink-0">
-                <motion.div
-                  className="absolute inset-0 flex items-center justify-center gap-1 rounded-full border border-line bg-surface font-mono text-[10px] text-faint"
-                  animate={{ opacity: revealed ? 0 : 1, rotateX: revealed ? -90 : 0 }}
-                  transition={{ duration: 0.45, delay: i * 0.08, ease: EASE }}
+              <div className="relative h-5 w-14 shrink-0">
+                <motion.span
+                  className="absolute inset-0 grid place-items-center rounded border border-line font-mono text-[10px] uppercase tracking-[0.1em] text-faint"
+                  animate={{ opacity: revealed ? 0 : 1 }}
+                  transition={{ duration: 0.3, delay: i * 0.08 }}
                 >
-                  <Lock className="size-2.5" /> sealed
-                </motion.div>
-                <motion.div
+                  sealed
+                </motion.span>
+                <motion.span
                   className={cn(
-                    "absolute inset-0 flex items-center justify-center gap-1 rounded-full text-[11px] font-semibold uppercase tracking-wide",
-                    j.vote === "yes" ? "bg-allow-soft text-allow" : "bg-block-soft text-block",
+                    "absolute inset-0 grid place-items-center rounded border font-mono text-[10px] font-semibold uppercase tracking-[0.1em]",
+                    j.vote === "yes" ? "border-allow/30 bg-allow-dim text-allow" : "border-block/30 bg-block-dim text-block",
                   )}
-                  initial={{ opacity: 0, rotateX: 90 }}
-                  animate={{ opacity: revealed ? 1 : 0, rotateX: revealed ? 0 : 90 }}
-                  transition={{ duration: 0.45, delay: 0.08 + i * 0.08, ease: EASE }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: revealed ? 1 : 0 }}
+                  transition={{ duration: 0.3, delay: 0.1 + i * 0.08 }}
                 >
-                  {j.vote === "yes" ? <Check className="size-3" /> : <X className="size-3" />}
                   {j.vote}
-                </motion.div>
+                </motion.span>
               </div>
             </motion.div>
           ))}
         </div>
 
-        <div className="mt-3 flex items-center justify-between rounded-2xl border border-line bg-raised/50 px-4 py-3">
-          <span className="text-[11px] uppercase tracking-[0.1em] text-faint">signatures</span>
-          <div className="flex items-center gap-2.5">
-            <div className="flex gap-1.5">
+        <div className="flex items-center justify-between px-4 py-3">
+          <span className="label">signatures</span>
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1">
               {[0, 1].map((n) => (
                 <motion.span
                   key={n}
-                  className="size-2 rounded-full border border-line-strong"
-                  animate={{ backgroundColor: signed > n ? "var(--allow)" : "rgba(0,0,0,0)", borderColor: signed > n ? "var(--allow)" : "var(--line-strong)", scale: signed > n ? [1, 1.5, 1] : 1 }}
-                  transition={{ duration: 0.4, delay: n * 0.12, ease: EASE }}
+                  className="h-1 w-6 rounded-full bg-line"
+                  animate={{ backgroundColor: signed > n ? "var(--allow)" : "var(--line)" }}
+                  transition={{ duration: 0.35, delay: n * 0.12 }}
                 />
               ))}
             </div>
-            <div className="h-5 w-[5.5rem] overflow-hidden text-right">
+            <div className="h-4 w-[4.5rem] overflow-hidden text-right">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={done ? "done" : signed}
-                  initial={{ y: 18, opacity: 0 }}
+                  initial={{ y: 16, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -18, opacity: 0 }}
-                  transition={{ duration: 0.35, ease: EASE }}
-                  className={cn("tabular inline-block text-[13px] font-semibold", done ? "text-allow" : "text-muted")}
+                  exit={{ y: -16, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: EASE }}
+                  className={cn("inline-block font-mono text-[11px] font-semibold uppercase tracking-[0.1em]", done ? "text-allow" : "text-faint")}
                 >
-                  {done ? "ALLOWED" : `${signed} of 2`}
+                  {done ? "allowed" : `${signed} of 2`}
                 </motion.span>
               </AnimatePresence>
             </div>
