@@ -49,8 +49,8 @@ export function Sidebar() {
   const { theme, toggle } = useTheme();
 
   return (
-    <aside className="fixed bottom-4 left-4 top-4 z-40 hidden w-[220px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[inset_0_1px_0_color-mix(in_oklab,var(--fg)_8%,transparent),0_18px_48px_-20px_rgb(0_0_0/0.8)] lg:flex">
-      <div className="flex items-center gap-2 border-b border-line px-5 py-4">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-canvas lg:flex">
+      <div className="flex items-center gap-2 border-b border-line py-4 pl-8 pr-5">
         <Link href="/" className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em]">
           <Mark className="size-4" />
           Dissent
@@ -61,7 +61,7 @@ export function Sidebar() {
       <nav aria-label="Console" className="flex-1 overflow-y-auto py-5">
         {GROUPS.map((g) => (
           <div key={g.label} className="mb-6 last:mb-0">
-            <p className="label px-5 pb-2.5">
+            <p className="label pb-2.5 pl-8 pr-5">
               <span className="text-line-strong">// </span>
               {g.label}
             </p>
@@ -74,7 +74,7 @@ export function Sidebar() {
                       href={it.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative block py-2 pl-5 pr-4 text-[13px] transition-colors",
+                        "relative block py-2 pl-8 pr-5 text-[13px] transition-colors",
                         active ? "text-fg" : "text-faint hover:text-muted",
                       )}
                     >
@@ -95,7 +95,7 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-line px-5 py-4">
+      <div className="border-t border-line py-4 pl-8 pr-5">
         <p className="label mb-3 flex items-center gap-1.5">
           <span className="size-1 rounded-full bg-allow blink" aria-hidden />
           live
@@ -110,7 +110,7 @@ export function Sidebar() {
         </dl>
       </div>
 
-      <div className="flex items-center justify-between border-t border-line px-5 py-3">
+      <div className="flex items-center justify-between border-t border-line py-3 pl-8 pr-5">
         <Link href="/" className="label transition-colors hover:text-fg">
           ← back to site
         </Link>

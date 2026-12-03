@@ -32,7 +32,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Sidebar />
-      <div className="lg:pl-[252px]">
+      <div className="lg:pl-[248px]">
         <div className="lg:hidden">
           <Nav />
         </div>
