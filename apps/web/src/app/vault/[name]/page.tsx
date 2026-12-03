@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { Stat } from "@/components/ui/stat";
-import { formatUsd, timeAgo } from "@/lib/format";
+import { formatNumber, formatUsd, timeAgo } from "@/lib/format";
 import { getVault, listDecisions } from "@/lib/data";
 
 export async function generateMetadata({ params }: { params: Promise<{ name: string }> }): Promise<Metadata> {
@@ -53,12 +53,12 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
       <section aria-label="Balances" className="grid gap-4 sm:grid-cols-3">
         <Stat label="Total value" value={formatUsd(total)} hint="Held by the vault account" />
         {vault.balances.map((b) => (
-          <Stat key={b.symbol} label={b.symbol} value={b.amount.toLocaleString()} hint={formatUsd(b.usd)} />
+          <Stat key={b.symbol} label={b.symbol} value={formatNumber(b.amount)} hint={formatUsd(b.usd)} />
         ))}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader title="Latest decisions" subtitle="Every move above the petty cap goes to the jury." />
             {decisions.length === 0 ? (
@@ -90,7 +90,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader title="Rules" subtitle="Read live from ENS on every decision." action={<Badge tone="accent">ENS</Badge>} />
             <dl className="divide-y divide-line text-sm">

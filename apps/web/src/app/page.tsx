@@ -1,4 +1,5 @@
 import { ArrowRight, Eye, FileLock2, Gavel, KeyRound, ScanSearch, ShieldCheck, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { HeroJury } from "@/components/hero-jury";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -73,7 +74,7 @@ export default async function Home() {
         </p>
         <div className="grid gap-4 md:grid-cols-3">
           {jurors.map((j) => (
-            <a key={j.name} href={`/juror/${j.name}`} className="group">
+            <Link key={j.name} href={`/juror/${j.name}`} className="group">
               <Card className="h-full p-6 transition group-hover:border-accent/50 group-hover:bg-surface">
                 <p className="font-mono text-xs uppercase tracking-widest text-accent">{j.role} juror</p>
                 <p className="mt-3 font-serif text-2xl leading-snug">{j.tagline}</p>
@@ -89,7 +90,7 @@ export default async function Home() {
                   Model from {j.company} · own Hedera key
                 </p>
               </Card>
-            </a>
+            </Link>
           ))}
         </div>
       </section>

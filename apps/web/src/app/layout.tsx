@@ -11,6 +11,7 @@ const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axe
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Dissent: no AI moves your money alone", template: "%s · Dissent" },
   description:
     "A jury of three independent AI agents sits between a trading agent and the vault. Two of three signatures move money. Every vote is sealed on Hedera.",
