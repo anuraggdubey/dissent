@@ -32,17 +32,17 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
         </PageHead>
       </Reveal>
 
-      <RevealGroup aria-label="Track record" className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.07}>
-        <RevealItem>
+      <RevealGroup aria-label="Track record" className="mb-4 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.07}>
+        <RevealItem className="h-full">
           <Stat label="benchmark votes" count={bench.votes} hint="24 synthetic scenarios" />
         </RevealItem>
-        <RevealItem>
+        <RevealItem className="h-full">
           <Stat label="benchmark dissents" count={bench.dissents} hint={`${bench.dissentsRight} turned out right`} tone="accent" />
         </RevealItem>
-        <RevealItem>
+        <RevealItem className="h-full">
           <Stat label="live votes" count={live.votes} hint="Counted separately" />
         </RevealItem>
-        <RevealItem>
+        <RevealItem className="h-full">
           <Stat label="dissent accuracy" value={bench.dissents ? pct(bench.dissentsRight / bench.dissents) : "–"} hint="When it disagreed, was it right?" tone="allow" />
         </RevealItem>
       </RevealGroup>

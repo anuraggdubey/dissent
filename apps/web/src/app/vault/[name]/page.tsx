@@ -40,12 +40,12 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
         </PageHead>
       </Reveal>
 
-      <RevealGroup aria-label="Balances" className="mb-4 grid gap-4 sm:grid-cols-3" stagger={0.08}>
-        <RevealItem>
+      <RevealGroup aria-label="Balances" className="mb-4 grid items-stretch gap-4 sm:grid-cols-3" stagger={0.08}>
+        <RevealItem className="h-full">
           <Stat label="total value" count={total} prefix="$" decimals={2} hint="Held by the vault account" />
         </RevealItem>
         {vault.balances.map((b) => (
-          <RevealItem key={b.symbol}>
+          <RevealItem key={b.symbol} className="h-full">
             <Stat label={b.symbol} value={formatNumber(b.amount)} hint={formatUsd(b.usd)} />
           </RevealItem>
         ))}

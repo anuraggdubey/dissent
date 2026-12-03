@@ -4,10 +4,10 @@
 
 /* Pitch black datasheet. Chrome is monochrome; colour only ever means a verdict. */
 :root {
-  --canvas: #070709;
-  --surface: #0d0d11;
-  --raised: #141419;
-  --line: #1d1d24;
+  --canvas: #050506;
+  --surface: #0b0b0d;
+  --raised: #121215;
+  --line: #1b1b20;
   --line-strong: #2c2c36;
   --fg: #ededf0;
   --muted: #8b8b96;
@@ -74,6 +74,7 @@ html {
 }
 
 body {
+  overflow-x: clip;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
@@ -206,13 +207,16 @@ body::after {
   mask-image: radial-gradient(ellipse 90% 55% at 50% 0%, black, transparent 75%);
 }
 
-/* A soft pool of accent light behind the hero. */
+/* Accent light pooled in the corners only, so the body of the page stays black. */
 .glow {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(44rem 22rem at 50% -8rem, color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%);
+  background:
+    radial-gradient(40rem 28rem at 102% -4%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 68%),
+    radial-gradient(34rem 26rem at -4% 104%, color-mix(in oklab, var(--accent) 15%, transparent), transparent 68%),
+    radial-gradient(22rem 44rem at 104% 58%, color-mix(in oklab, var(--accent) 13%, transparent), transparent 72%);
 }
 
 /* ── Motion ─────────────────────────────────────────────────────── */
@@ -279,29 +283,48 @@ body::after {
 
 /* ── Hero atmosphere ────────────────────────────────────────────── */
 
-@keyframes drift-glow {
-  0%   { transform: translate3d(-12%, -6%, 0) scale(1); opacity: 0.55; }
-  50%  { transform: translate3d(12%, 6%, 0) scale(1.16); opacity: 0.85; }
-  100% { transform: translate3d(-12%, -6%, 0) scale(1); opacity: 0.55; }
-}
 
-/* A slow wash of light moving behind the headline. */
-.hero-glow {
-  position: absolute;
-  left: 50%;
-  top: 40%;
-  z-index: 0;
-  width: 58rem;
-  height: 30rem;
-  margin-left: -29rem;
-  margin-top: -15rem;
-  pointer-events: none;
-  border-radius: 50%;
-  filter: blur(90px);
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 26%, transparent), transparent);
-  animation: drift-glow 18s ease-in-out infinite;
-}
+/* ── Cursor ─────────────────────────────────────────────────────── */
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-glow { animation: none; }
+/* A macOS-style arrow, drawn as an SVG data URI so the OS renders it
+   natively: no JS follower, no lag. Only on devices with a real pointer. */
+@media (pointer: fine) {
+  :root {
+    --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 2.2 L4 20.4 L8.9 15.7 L11.9 22.6 L15.3 21.1 L12.4 14.4 L18.4 14.4 Z' fill='%23ffffff' stroke='%23000000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2;
+    --cursor-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 2.2 L4 20.4 L8.9 15.7 L11.9 22.6 L15.3 21.1 L12.4 14.4 L18.4 14.4 Z' fill='%236e8cff' stroke='%23ffffff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2;
+  }
+
+  .light {
+    /* Inverted on paper, so the arrow still reads. */
+    --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 2.2 L4 20.4 L8.9 15.7 L11.9 22.6 L15.3 21.1 L12.4 14.4 L18.4 14.4 Z' fill='%23101013' stroke='%23ffffff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2;
+  }
+
+  html,
+  body {
+    cursor: var(--cursor-arrow), default;
+  }
+
+  /* Anything clickable gets the accent fill, so interactivity still reads
+     without falling back to the system hand. */
+  a,
+  button,
+  summary,
+  label[for],
+  select,
+  [role="button"],
+  [role="tab"],
+  .cursor-pointer {
+    cursor: var(--cursor-accent), pointer;
+  }
+
+  /* Text entry keeps the caret it needs. */
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),
+  textarea {
+    cursor: text;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: var(--cursor-arrow), not-allowed;
+  }
 }

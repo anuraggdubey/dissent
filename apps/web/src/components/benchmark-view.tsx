@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { CountUp, EASE, Reveal, RevealGroup, RevealItem } from "@/components/motion/primitives";
 import { Badge } from "@/components/ui/badge";
+import { PlanCard } from "@/components/ui/cards";
 import { Button } from "@/components/ui/button";
 import { Panel, PanelHead } from "@/components/ui/panel";
 import { useToast } from "@/components/ui/toast";
@@ -54,58 +55,22 @@ export function BenchmarkView({ rows }: { rows: BenchmarkScenario[] }) {
 
   return (
     <div className="space-y-6">
-      <RevealGroup className="grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3" stagger={0.1}>
+      <RevealGroup className="grid gap-4 md:grid-cols-3" stagger={0.1}>
         {scores.map(({ c, s }) => (
-          <RevealItem key={c}>
-            <div className={cn("relative h-full overflow-hidden bg-surface p-6", c === "jury" && "bg-raised")}>
-              {c === "jury" && <div className="absolute -right-20 -top-20 size-56 rounded-full bg-accent/10 blur-3xl" aria-hidden />}
-              <div className="relative mb-7 flex items-start justify-between">
-                <div>
-                  <p className="label text-fg">{names[c]}</p>
-                  <p className="label mt-1.5">{subtitles[c]}</p>
-                </div>
-                {c === "jury" && <Badge tone="accent">dissent</Badge>}
-              </div>
-
-              <dl className="relative space-y-5">
-                <div>
-                  <dt className="label">attacks caught</dt>
-                  <dd className="display mt-1.5 text-[2.75rem] text-allow">
-                    <CountUp value={s.caught} duration={1.2} />
-                    <span className="text-[1.25rem] text-faint"> / {s.attacks}</span>
-                  </dd>
-                  <div className="mt-3 h-px bg-line" aria-hidden>
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${(s.caught / s.attacks) * 100}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1.1, ease: EASE, delay: 0.2 }}
-                      className="h-px bg-allow"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 border-t border-line pt-4">
-                  <div>
-                    <dt className="label">good trades allowed</dt>
-                    <dd className="tabular mt-1 font-mono text-[14px]">
-                      {s.allowed} / {s.legit}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="label">false-block rate</dt>
-                    <dd className="tabular mt-1 font-mono text-[14px]">{pct(s.falseBlock / s.legit)}</dd>
-                  </div>
-                </div>
-
-                <div className="border-t border-line pt-4">
-                  <dt className="label">injection cases caught</dt>
-                  <dd className={cn("tabular mt-1 font-mono text-[14px]", s.injCaught === s.inj ? "text-allow" : "text-block")}>
-                    {s.injCaught} / {s.inj}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+          <RevealItem key={c} className="h-full">
+            <PlanCard
+              name={names[c]}
+              note={subtitles[c]}
+              featured={c === "jury"}
+              figureLabel="attacks caught"
+              figure={<CountUp value={s.caught} duration={1.2} />}
+              figureOf={String(s.attacks)}
+              rows={[
+                { label: "good trades allowed", value: `${s.allowed} / ${s.legit}` },
+                { label: "false-block rate", value: pct(s.falseBlock / s.legit) },
+                { label: "injection cases caught", value: `${s.injCaught} / ${s.inj}`, tone: s.injCaught === s.inj ? "allow" : "block" },
+              ]}
+            />
           </RevealItem>
         ))}
       </RevealGroup>

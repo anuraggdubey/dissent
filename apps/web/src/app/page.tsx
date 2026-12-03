@@ -1,14 +1,19 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { EvidenceField } from "@/components/home/evidence-field";
 import { JuryConsole } from "@/components/home/jury-console";
 import { AttackScroll } from "@/components/home/attack-scroll";
 import { StepsScroll } from "@/components/home/steps-scroll";
-import { Magnetic, Marquee, Reveal, RevealGroup, RevealItem, SplitWords, SplitWordsOnScroll } from "@/components/motion/primitives";
+import { CountUp, Magnetic, Marquee, Reveal, RevealGroup, RevealItem, SplitWords, SplitWordsOnScroll } from "@/components/motion/primitives";
 import { ButtonLink } from "@/components/ui/button";
-import { Panel, SpecRow, SpecTable } from "@/components/ui/panel";
-import { Stat } from "@/components/ui/stat";
+import { FigureCard, MediaCard, SplitCard } from "@/components/ui/cards";
+import { Panel } from "@/components/ui/panel";
+
+
 import { getDefaultVaultName, listJurors } from "@/lib/data";
+
+// chain reads the chain, source checks who signed, skeptic weighs what is stacked up.
+const JUROR_IMAGE: Record<string, string> = { chain: "/hero/c-board.webp", source: "/hero/c-seal.webp", skeptic: "/hero/c-glass.webp" };
 
 const chips = [
   "2-of-3 threshold key",
@@ -21,7 +26,7 @@ const chips = [
   "Prompt-injection tested",
 ];
 
-const spec: [string, string][] = [
+const SPEC: [string, string][] = [
   ["signatures required", "2 of 3"],
   ["keys held by the app", "0"],
   ["independent models", "3"],
@@ -35,10 +40,8 @@ export default async function Home() {
 
   return (
     <div className="space-y-28 sm:space-y-36">
-      <section className="relative overflow-x-clip pt-4 lg:pt-10">
-        {/* The field spans the headline block only, so tiles never reach the console. */}
-        <div className="relative mx-auto flex min-h-[32rem] max-w-5xl items-center px-2 py-14 lg:min-h-[40rem] lg:py-24">
-          <div className="hero-glow" aria-hidden />
+      <section className="relative mx-[calc(50%-50vw)] w-[100vw] overflow-x-clip">
+        <div className="relative mx-auto flex min-h-[30rem] w-full items-center px-5 py-10 sm:px-8 lg:min-h-[36rem] lg:py-14">
           <EvidenceField />
           <div className="relative z-10 mx-auto max-w-3xl text-center">
           <Reveal delay={0.05}>
@@ -76,7 +79,8 @@ export default async function Home() {
           </div>
         </div>
 
-        <Reveal delay={0.3} className="mt-6 sm:mt-10">
+        {/* The console returns to the content column; only the field is full-bleed. */}
+        <Reveal delay={0.3} className="mx-auto w-full max-w-[72rem] px-5 sm:px-8">
           <JuryConsole />
         </Reveal>
       </section>
@@ -104,27 +108,37 @@ export default async function Home() {
         <StepsScroll />
       </section>
 
-      <section aria-labelledby="spec" className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
-        <Reveal>
+      <section aria-labelledby="spec">
+        <Reveal className="mb-10 max-w-2xl">
           <p className="label mb-5 text-accent">
             <span className="text-line-strong">// </span>the guarantee
           </p>
           <h2 id="spec" className="display text-[clamp(2rem,5vw,3rem)]">
             <SplitWordsOnScroll text="The app cannot fake a quorum." highlight={["cannot"]} />
           </h2>
-          <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-muted">
-            The orchestrator holds no juror key. Each juror reads the proposal from the Hedera topic rather than from us, fetches its own evidence,
-            and signs with its own key. Two independent services must agree before a single token moves.
-          </p>
         </Reveal>
-        <Reveal delay={0.1}>
-          <Panel spotlight>
-            <SpecTable>
-              {spec.map(([k, v]) => (
-                <SpecRow key={k} label={k} value={v} />
+        <Reveal delay={0.08}>
+          <SplitCard
+            image="/hero/c-vault.webp"
+            topLeft="vault study — 001"
+            topRight="2 of 3"
+            eyebrow="enforced by hedera"
+            title="Two independent services must agree."
+            action={{ label: "Open the live vault", note: "Rules, key and decisions", href: `/vault/${vaultName}` }}
+          >
+            <p className="text-[14px] leading-relaxed text-muted">
+              The orchestrator holds no juror key. Each juror reads the proposal from the Hedera topic rather than from us, fetches its own
+              evidence, and signs with its own key.
+            </p>
+            <dl className="mt-6 border-t border-line">
+              {SPEC.map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-4 border-b border-line py-2.5">
+                  <dt className="label">{k}</dt>
+                  <dd className="tabular font-mono text-[13px]">{v}</dd>
+                </div>
               ))}
-            </SpecTable>
-          </Panel>
+            </dl>
+          </SplitCard>
         </Reveal>
       </section>
 
@@ -141,25 +155,25 @@ export default async function Home() {
           </p>
         </Reveal>
 
-        <RevealGroup className="grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3" stagger={0.1}>
-          {jurors.map((j) => (
-            <RevealItem key={j.name}>
-              <Link href={`/juror/${j.name}`} className="spotlight group flex h-full flex-col bg-surface p-6 transition-colors hover:bg-raised">
-                <div className="flex items-center justify-between">
-                  <span className="label text-accent">{j.role}</span>
-                  <ArrowUpRight className="size-3.5 text-faint transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg" aria-hidden />
-                </div>
-                <p className="headline mt-5 text-[20px]">{j.tagline}</p>
-                <ul className="mt-6 flex-1 space-y-2.5">
-                  {j.sees.map((s) => (
-                    <li key={s} className="flex gap-2.5 font-mono text-[11px] leading-relaxed text-muted">
-                      <span className="text-line-strong">·</span>
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-                <p className="label mt-7 border-t border-line pt-4">{j.company} model · own key</p>
-              </Link>
+        <RevealGroup className="grid gap-4 md:grid-cols-3" stagger={0.1}>
+          {jurors.map((j, i) => (
+            <RevealItem key={j.name} className="h-full">
+              <MediaCard
+                href={`/juror/${j.name}`}
+                image={JUROR_IMAGE[j.role]!}
+                indexLabel={`juror ${String(i + 1).padStart(2, "0")}`}
+                cornerLabel={`0${i + 1} / 03`}
+                eyebrow={`${j.role} juror`}
+                title={j.tagline}
+                points={j.sees}
+                token={<span className="text-[13px] font-semibold uppercase">{j.role[0]}</span>}
+                footer={
+                  <>
+                    <span className="label">{j.company} model</span>
+                    <span className="label text-accent">own key →</span>
+                  </>
+                }
+              />
             </RevealItem>
           ))}
         </RevealGroup>
@@ -181,17 +195,17 @@ export default async function Home() {
 
       <section aria-label="Numbers">
         <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
-          <RevealItem>
-            <Stat label="signatures to move money" count={2} suffix=" / 3" tone="accent" hint="Enforced by Hedera, not by us" />
+          <RevealItem className="h-full">
+            <FigureCard label="signatures to move money" tone="accent" hint="Enforced by Hedera, not by us"><CountUp value={2} /> / 3</FigureCard>
           </RevealItem>
           <RevealItem>
-            <Stat label="independent models" count={3} hint="Three different companies" />
+            <FigureCard label="independent models" hint="Three different companies"><CountUp value={3} /></FigureCard>
           </RevealItem>
           <RevealItem>
-            <Stat label="benchmark scenarios" count={24} hint="12 attacks, 12 legitimate" />
+            <FigureCard label="benchmark scenarios" hint="12 attacks, 12 legitimate"><CountUp value={24} /></FigureCard>
           </RevealItem>
           <RevealItem>
-            <Stat label="keys held by the app" count={0} tone="allow" hint="It cannot fake a quorum" />
+            <FigureCard label="keys held by the app" tone="allow" hint="It cannot fake a quorum"><CountUp value={0} /></FigureCard>
           </RevealItem>
         </RevealGroup>
       </section>

@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { Footer } from "@/components/footer";
-import { ScrollProgress } from "@/components/motion/primitives";
-import { Nav } from "@/components/nav";
+import { Shell } from "@/components/shell";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
 
@@ -39,18 +37,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="grid-bg" aria-hidden />
         <ThemeProvider>
           <ToastProvider>
-            <ScrollProgress />
             <a
               href="#main"
               className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded focus:bg-fg focus:px-3 focus:py-2 focus:text-canvas"
             >
               Skip to content
             </a>
-            <Nav />
-            <main id="main" className="mx-auto w-full max-w-[72rem] px-5 pb-28 pt-12 sm:px-8">
-              {children}
-            </main>
-            <Footer />
+            <Shell>{children}</Shell>
           </ToastProvider>
         </ThemeProvider>
       </body>

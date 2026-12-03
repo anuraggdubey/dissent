@@ -1,7 +1,7 @@
 import { CountUp } from "@/components/motion/primitives";
-import { cn } from "@/lib/cn";
+import { FigureCard } from "@/components/ui/cards";
 
-/** A big figure in a plate. Label is mono, figure is display weight. */
+/** Thin wrapper so pages can pass a number and get the figure-card treatment. */
 export function Stat({
   label,
   value,
@@ -22,19 +22,8 @@ export function Stat({
   decimals?: number;
 }) {
   return (
-    <div className="panel rounded-2xl px-5 py-4">
-      <p className="label">{label}</p>
-      <p
-        className={cn(
-          "display mt-2.5 text-[2rem]",
-          tone === "allow" && "text-allow",
-          tone === "block" && "text-block",
-          tone === "accent" && "text-accent",
-        )}
-      >
-        {count !== undefined ? <CountUp value={count} prefix={prefix} suffix={suffix} decimals={decimals} /> : value}
-      </p>
-      {hint && <p className="mt-1.5 text-[12px] text-faint">{hint}</p>}
-    </div>
+    <FigureCard label={label} hint={hint} tone={tone}>
+      {count !== undefined ? <CountUp value={count} prefix={prefix} suffix={suffix} decimals={decimals} /> : value}
+    </FigureCard>
   );
 }
