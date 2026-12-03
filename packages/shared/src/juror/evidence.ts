@@ -136,7 +136,7 @@ export async function skepticEvidence(p: Proposal, vaultAccount: string, proposa
   const [acct, tin, recent] = await Promise.all([
     getAccount(vaultAccount),
     getToken(p.tokenIn),
-    sql.query("SELECT action, token, amount, status FROM proposals WHERE id <> $1 ORDER BY created_at DESC LIMIT 8", [proposalId]),
+    sql.query("SELECT action, token, amount, status FROM proposals WHERE id::text <> $1 ORDER BY created_at DESC LIMIT 8", [proposalId]),
   ]);
   const held = (acct.balance.tokens.find((t) => t.token_id === p.tokenIn)?.balance ?? 0) / 10 ** Number(tin.decimals);
   const amount = Number(p.amount);

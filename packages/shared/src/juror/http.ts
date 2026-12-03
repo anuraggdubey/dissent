@@ -54,7 +54,7 @@ export function healthRoute(role: JurorRole) {
       checks.key = true;
       checks.account = cfg.accountId;
       checks.model = cfg.model ?? false;
-      checks.modelKey = !!process.env.OPENROUTER_API_KEY;
+      checks.modelKey = !!process.env.OPENAI_API_KEY;
       checks.mirror = !!(await getAccount(cfg.accountId).catch(() => null));
       checks.ens = !!(await readVaultRules(`vault.${process.env.ENS_PARENT_NAME}`).catch(() => null));
     } catch (e) {

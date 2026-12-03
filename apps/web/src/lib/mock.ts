@@ -296,7 +296,7 @@ export const statusChecks: StatusCheck[] = [
   { id: "topic", label: "HCS topic", detail: "0.0.11716767 reachable, last message 4m ago", ok: true, latencyMs: 188 },
   { id: "ens", label: "Sepolia RPC and ENS", detail: "dissent.eth resolves", ok: true, latencyMs: 231 },
   { id: "db", label: "Neon database", detail: "pooled connection", ok: true, latencyMs: 64 },
-  { id: "openrouter", label: "OpenRouter", detail: "credits available", ok: true, latencyMs: 305 },
+  { id: "openai", label: "OpenAI", detail: "credits available", ok: true, latencyMs: 305 },
   { id: "juror-chain", label: "Chain juror", detail: "model and key ready", ok: true, latencyMs: 410 },
   { id: "juror-source", label: "Source juror", detail: "model and key ready", ok: true, latencyMs: 388 },
   { id: "juror-skeptic", label: "Skeptic juror", detail: "model and key ready", ok: true, latencyMs: 402 },

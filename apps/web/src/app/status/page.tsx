@@ -12,7 +12,7 @@ export default async function StatusPage() {
     <div>
       <Reveal>
         <PageHead label="health" title="Every dependency, green or red">
-          Run this before a demo. It checks the mirror node, the HCS topic, Sepolia ENS, the database, OpenRouter and each juror.
+          Run this before a demo. It checks the mirror node, the HCS topic, Sepolia ENS, the database, OpenAI and each juror.
         </PageHead>
       </Reveal>
       <StatusView initial={checks} />
