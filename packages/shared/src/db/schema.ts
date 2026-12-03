@@ -54,6 +54,12 @@ export const proposals = pgTable("proposals", {
   scheduleId: text("schedule_id"),
   step: integer("step").notNull().default(0),
   hcsSeq: bigint("hcs_seq", { mode: "number" }),
+  resultSeq: bigint("result_seq", { mode: "number" }),
+  signatures: integer("signatures").notNull().default(0),
+  executedTx: text("executed_tx"),
+  /** Lease so two callers cannot run the same step at once. */
+  leaseUntil: timestamp("lease_until", { withTimezone: true }),
+  error: text("error"),
   createdAt: now(),
 });
 

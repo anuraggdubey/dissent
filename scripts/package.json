@@ -13,6 +13,8 @@
     "setup:ens": "tsx setup-ens.ts",
     "setup:ens-records": "tsx setup-ens-records.ts",
     "setup:ens-resolver": "tsx setup-ens-resolver.ts",
+    "test:resume": "tsx test-resume.ts",
+    "check:chain": "tsx check-chain.ts",
     "test:vault": "tsx test-vault-keys.ts",
     "typecheck": "tsc --noEmit"
   },
@@ -22,6 +24,7 @@
     "@hashgraph/sdk": "^2.81.0",
     "@hashgraphonline/standards-sdk": "^0.1.192",
     "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
     "viem": "^2.58.8"
   },
   "devDependencies": {
