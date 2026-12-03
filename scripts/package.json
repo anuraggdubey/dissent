@@ -8,6 +8,7 @@
     "setup:ens": "tsx setup-ens.ts",
     "setup:bloxchain": "tsx setup-bloxchain.ts",
     "verify": "tsx verify.ts",
+    "setup:tokens": "tsx setup-tokens.ts",
     "test:vault": "tsx test-vault-keys.ts",
     "typecheck": "tsc --noEmit"
   },

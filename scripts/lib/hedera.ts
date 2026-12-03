@@ -23,6 +23,7 @@ export function ecdsaKey(envName: string): PrivateKey {
 // Writes KEY=value into .env.local, replacing an existing line. Never prints values.
 export function saveEnv(name: string, value: string): void {
   const text = fs.existsSync(ENV_FILE) ? fs.readFileSync(ENV_FILE, "utf8") : "";
+  process.env[name] = value;
   const line = `${name}=${value}`;
   const re = new RegExp(`^${name}=.*$`, "m");
   fs.writeFileSync(ENV_FILE, re.test(text) ? text.replace(re, line) : `${text.trimEnd()}\n${line}\n`);
