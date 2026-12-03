@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { EvidenceField } from "@/components/home/evidence-field";
 import { JuryConsole } from "@/components/home/jury-console";
 import { AttackScroll } from "@/components/home/attack-scroll";
 import { StepsScroll } from "@/components/home/steps-scroll";
@@ -34,8 +35,11 @@ export default async function Home() {
 
   return (
     <div className="space-y-28 sm:space-y-36">
-      <section className="pt-4 lg:pt-10">
-        <div className="mx-auto max-w-3xl text-center">
+      <section className="relative pt-4 lg:pt-10">
+        {/* The field spans the headline block only, so tiles never reach the console. */}
+        <div className="relative mx-auto max-w-5xl px-2 py-10 lg:py-20">
+          <EvidenceField />
+          <div className="relative mx-auto max-w-3xl text-center">
           <Reveal delay={0.05}>
             <p className="label mb-8 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5">
               <span className="size-1 rounded-full bg-allow" aria-hidden />
@@ -68,9 +72,10 @@ export default async function Home() {
               </ButtonLink>
             </div>
           </Reveal>
+          </div>
         </div>
 
-        <Reveal delay={0.3} className="mt-16 sm:mt-20">
+        <Reveal delay={0.3} className="mt-6 sm:mt-10">
           <JuryConsole />
         </Reveal>
       </section>

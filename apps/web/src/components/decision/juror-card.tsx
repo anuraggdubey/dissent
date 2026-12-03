@@ -27,7 +27,7 @@ export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; d
       )}
       aria-label={`${short} juror`}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+      <header className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
         <Link href={`/juror/${v.juror}`} className="label text-fg transition hover:text-accent">
           {short}
         </Link>
@@ -44,7 +44,7 @@ export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; d
         </AnimatePresence>
       </header>
 
-      <div className="relative min-h-[9rem] px-4 py-4">
+      <div className="relative min-h-[10.5rem] flex-1 px-4 py-4">
         <AnimatePresence mode="wait" initial={false}>
           {stage < 2 && (
             <motion.p key="wait" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pt-10 text-center font-mono text-[11px] text-faint">
@@ -119,8 +119,9 @@ export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; d
         </AnimatePresence>
       </div>
 
+      {stage < 5 && <div className="mt-auto h-9 shrink-0 border-t border-line" aria-hidden />}
       {stage >= 5 && (
-        <motion.footer initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className="border-t border-line px-4 py-2.5">
+        <motion.footer initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className="mt-auto h-9 shrink-0 border-t border-line px-4 py-2.5">
           <p className={cn("label", v.signed ? "text-allow" : "text-faint")}>
             {v.signed ? "✓ signed the schedule" : v.vote === "no" ? "voted no · did not sign" : "did not sign"}
           </p>

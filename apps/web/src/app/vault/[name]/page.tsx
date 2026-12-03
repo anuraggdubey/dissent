@@ -53,12 +53,12 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
 
       <div className="grid items-stretch gap-4 lg:grid-cols-[1.45fr_1fr]">
         <Reveal className="flex min-w-0 flex-col" delay={0.05}>
-          <Panel className="flex h-full flex-col overflow-hidden">
+          <Panel className="overflow-hidden">
             <PanelHead label="latest decisions" action={<span className="label">{decisions.length} total</span>} />
             {decisions.length === 0 ? (
               <EmptyState title="No decisions yet" body="Propose a move and watch the jury work." />
             ) : (
-              <ul className="flex-1 divide-y divide-line">
+              <ul className="divide-y divide-line">
                 {decisions.map((d) => (
                   <li key={d.id}>
                     <Link href={`/decision/${d.id}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-raised">
@@ -78,6 +78,16 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
               </ul>
             )}
           </Panel>
+          <Panel className="mt-4">
+            <PanelHead label="jurors" />
+            <ul className="divide-y divide-line">
+              {vault.rules.jurors.map((j) => (
+                <li key={j} className="px-5 py-3">
+                  <EnsName name={j} href={`/juror/${j}`} verified={vault.keyJurors.includes(j)} size={18} />
+                </li>
+              ))}
+            </ul>
+          </Panel>
         </Reveal>
 
         <Reveal className="flex min-w-0 flex-col gap-4" delay={0.12}>
@@ -91,7 +101,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
             </SpecTable>
           </Panel>
 
-          <Panel spotlight>
+          <Panel spotlight className="flex flex-1 flex-col">
             <PanelHead label="the key" />
             <pre className="overflow-x-auto border-b border-line px-5 py-4 font-mono text-[11px] leading-relaxed text-muted">
               <code>
@@ -110,16 +120,6 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
             </SpecTable>
           </Panel>
 
-          <Panel className="flex flex-1 flex-col">
-            <PanelHead label="jurors" />
-            <ul className="divide-y divide-line">
-              {vault.rules.jurors.map((j) => (
-                <li key={j} className="px-5 py-3">
-                  <EnsName name={j} href={`/juror/${j}`} verified={vault.keyJurors.includes(j)} size={18} />
-                </li>
-              ))}
-            </ul>
-          </Panel>
         </Reveal>
       </div>
     </div>
