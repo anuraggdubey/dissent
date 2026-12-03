@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "setup:hedera": "tsx setup-hedera.ts",
-    "setup:ens": "tsx setup-ens.ts",
     "setup:bloxchain": "tsx setup-bloxchain.ts",
     "verify": "tsx verify.ts",
     "setup:tokens": "tsx setup-tokens.ts",
     "setup:pools": "tsx setup-pools.ts",
     "setup:allowances": "tsx setup-allowances.ts",
+    "setup:ens": "tsx setup-ens.ts",
+    "setup:ens-records": "tsx setup-ens-records.ts",
+    "setup:ens-resolver": "tsx setup-ens-resolver.ts",
     "test:vault": "tsx test-vault-keys.ts",
     "typecheck": "tsc --noEmit"
   },
