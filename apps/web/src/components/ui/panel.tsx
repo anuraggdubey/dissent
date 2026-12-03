@@ -14,7 +14,7 @@ export function Panel({
   return (
     <div
       ref={ref}
-      className={cn("panel rounded-xl", spotlight && "spotlight", className)}
+      className={cn("panel rounded-2xl", spotlight && "spotlight", className)}
       onPointerMove={
         spotlight
           ? (e) => {
@@ -41,7 +41,7 @@ export function PanelHead({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-4 border-b border-line px-5 py-3", className)}>
+    <div className={cn("flex items-center gap-4 border-b border-line bg-raised/40 px-5 py-3.5", className)}>
       <span className="label shrink-0">
         <span className="text-line-strong">// </span>
         {label}
@@ -65,7 +65,7 @@ export function SpecRow({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center justify-between gap-4 border-b border-line px-5 py-2.5 last:border-0", className)}>
+    <div className={cn("flex items-center justify-between gap-4 border-b border-line px-5 py-3 transition-colors last:border-0 hover:bg-raised/50", className)}>
       <dt className="label">{label}</dt>
       <dd className={cn("tabular min-w-0 text-right text-[13px] text-fg", mono && "font-mono")}>{value}</dd>
     </div>

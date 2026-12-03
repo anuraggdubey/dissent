@@ -35,9 +35,9 @@ export default async function Home() {
 
   return (
     <div className="space-y-28 sm:space-y-36">
-      <section className="relative pt-4 lg:pt-10">
+      <section className="relative overflow-x-clip pt-4 lg:pt-10">
         {/* The field spans the headline block only, so tiles never reach the console. */}
-        <div className="relative mx-auto max-w-5xl px-2 py-10 lg:py-20">
+        <div className="relative mx-auto flex min-h-[32rem] max-w-5xl items-center px-2 py-14 lg:min-h-[40rem] lg:py-24">
           <EvidenceField />
           <div className="relative mx-auto max-w-3xl text-center">
           <Reveal delay={0.05}>

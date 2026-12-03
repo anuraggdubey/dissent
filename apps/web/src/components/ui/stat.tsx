@@ -22,7 +22,7 @@ export function Stat({
   decimals?: number;
 }) {
   return (
-    <div className="panel rounded-xl px-5 py-4">
+    <div className="panel rounded-2xl px-5 py-4">
       <p className="label">{label}</p>
       <p
         className={cn(

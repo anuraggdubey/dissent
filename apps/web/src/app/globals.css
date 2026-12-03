@@ -132,19 +132,40 @@ body::after {
 
 /* ── Surfaces ───────────────────────────────────────────────────── */
 
-/* Panel: a hairline box with a lit top edge, so it reads as a physical plate. */
+/* Panel: a plate lifted off the page. A lit top edge, a graded face and a
+   real shadow give it weight that a 1px border alone never does. */
 .panel {
-  background: var(--surface);
+  position: relative;
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--fg) 3%, var(--surface)), var(--surface) 42%);
   border: 1px solid var(--line);
   box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--fg) 7%, transparent),
-    0 1px 2px rgb(0 0 0 / 0.5);
+    inset 0 1px 0 color-mix(in oklab, var(--fg) 9%, transparent),
+    0 1px 1px rgb(0 0 0 / 0.5),
+    0 12px 32px -14px rgb(0 0 0 / 0.9);
+}
+
+/* A hairline of light across the top edge, brightest in the middle. */
+.panel::after {
+  content: ;
+  position: absolute;
+  inset-inline: 12%;
+  top: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--fg) 26%, transparent), transparent);
 }
 
 .light .panel {
+  background: linear-gradient(to bottom, #fff, var(--surface) 40%);
   box-shadow:
     inset 0 1px 0 #fff,
-    0 1px 2px rgb(16 16 19 / 0.05);
+    0 1px 1px rgb(16 16 19 / 0.04),
+    0 10px 28px -16px rgb(16 16 19 / 0.18);
+}
+
+.light .panel::after {
+  background: linear-gradient(to right, transparent, rgb(16 16 19 / 0.08), transparent);
 }
 
 /* Spotlight that tracks the pointer; --mx/--my are set in JS. */
