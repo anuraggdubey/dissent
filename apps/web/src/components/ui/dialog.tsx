@@ -20,22 +20,20 @@ export function Dialog({ open, onClose, title, description, children }: { open: 
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="dialog-title"
-      className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-3xl border border-line bg-surface p-0 text-fg shadow-float backdrop:bg-fg/25 backdrop:backdrop-blur-sm"
+      className="panel m-auto w-[min(34rem,calc(100vw-2rem))] rounded-xl p-0 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-sm"
     >
-      <div className="p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="dialog-title" className="display text-2xl">
-              {title}
-            </h2>
-            {description && <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>}
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1.5 text-muted transition hover:bg-raised hover:text-fg">
-            <X className="size-4.5" />
-          </button>
+      <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+        <div>
+          <h2 id="dialog-title" className="headline text-lg">
+            {title}
+          </h2>
+          {description && <p className="mt-2 text-[13px] leading-relaxed text-muted">{description}</p>}
         </div>
-        <div className="mt-6">{children}</div>
+        <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-faint transition hover:bg-raised hover:text-fg">
+          <X className="size-4" />
+        </button>
       </div>
+      <div className="p-6">{children}</div>
     </dialog>
   );
 }

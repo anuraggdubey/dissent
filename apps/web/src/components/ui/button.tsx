@@ -5,20 +5,20 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-fg text-canvas hover:bg-fg/90 shadow-soft",
-  secondary: "border border-line bg-surface text-fg hover:border-line-strong hover:bg-raised shadow-soft",
+  primary: "bg-fg text-canvas hover:bg-fg/88",
+  secondary: "panel text-fg hover:border-line-strong hover:bg-raised",
   ghost: "text-muted hover:bg-raised hover:text-fg",
-  danger: "bg-block text-white hover:brightness-110 shadow-soft",
+  danger: "bg-block text-black hover:brightness-110",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-8 gap-1.5 px-3.5 text-[13px]",
-  md: "h-10 gap-2 px-5 text-sm",
-  lg: "h-12 gap-2.5 px-7 text-[15px]",
+  sm: "h-7 gap-1.5 px-3 text-[12px]",
+  md: "h-9 gap-2 px-4 text-[13px]",
+  lg: "h-11 gap-2 px-6 text-[14px]",
 };
 
 export function buttonClasses(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex select-none items-center justify-center rounded-full font-medium tracking-[-0.01em] transition-all duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
+    "inline-flex select-none items-center justify-center rounded-md font-medium tracking-[-0.01em] transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40",
     variants[variant],
     sizes[size],
     className,

@@ -1,6 +1,7 @@
 import { CountUp } from "@/components/motion/primitives";
 import { cn } from "@/lib/cn";
 
+/** A big figure in a plate. Label is mono, figure is display weight. */
 export function Stat({
   label,
   value,
@@ -13,7 +14,6 @@ export function Stat({
 }: {
   label: string;
   value?: React.ReactNode;
-  /** Pass a number instead of `value` to animate it counting up. */
   count?: number;
   hint?: React.ReactNode;
   tone?: "allow" | "block" | "accent";
@@ -22,12 +22,19 @@ export function Stat({
   decimals?: number;
 }) {
   return (
-    <div className="rounded-3xl border border-line bg-surface p-5 shadow-soft transition-shadow hover:shadow-card">
-      <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-faint">{label}</p>
-      <p className={cn("display mt-2 text-3xl", tone === "allow" && "text-allow", tone === "block" && "text-block", tone === "accent" && "text-accent")}>
+    <div className="panel rounded-xl px-5 py-4">
+      <p className="label">{label}</p>
+      <p
+        className={cn(
+          "display mt-2.5 text-[2rem]",
+          tone === "allow" && "text-allow",
+          tone === "block" && "text-block",
+          tone === "accent" && "text-accent",
+        )}
+      >
         {count !== undefined ? <CountUp value={count} prefix={prefix} suffix={suffix} decimals={decimals} /> : value}
       </p>
-      {hint && <p className="mt-1.5 text-xs text-muted">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[12px] text-faint">{hint}</p>}
     </div>
   );
 }
