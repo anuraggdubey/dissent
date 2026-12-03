@@ -1,4 +1,4 @@
-import { Client, PrivateKey, TopicId, TopicMessageSubmitTransaction } from "@hashgraph/sdk";
+import { Client, PrivateKey, TopicId, TopicMessageSubmitTransaction, TransactionId, TransactionReceiptQuery } from "@hashgraph/sdk";
 import { hcsMessageSchema, type HcsMessage } from "../schemas";
 import { decodeMessage, getTopicMessages, type TopicMessage } from "./mirror";
 
@@ -13,11 +13,20 @@ export interface Posted {
  */
 export async function postMessage(client: Client, topicId: string, msg: HcsMessage, signWith?: PrivateKey): Promise<Posted> {
   const parsed = hcsMessageSchema.parse(msg);
-  let tx = new TopicMessageSubmitTransaction().setTopicId(TopicId.fromString(topicId)).setMessage(JSON.stringify(parsed)).freezeWith(client);
+  const txId = TransactionId.generate(client.operatorAccountId!);
+  let tx = new TopicMessageSubmitTransaction().setTopicId(TopicId.fromString(topicId)).setMessage(JSON.stringify(parsed)).setTransactionId(txId).freezeWith(client);
   if (signWith) tx = await tx.sign(signWith);
-  const res = await tx.execute(client);
-  const receipt = await res.getReceipt(client);
-  return { seq: receipt.topicSequenceNumber!.toNumber(), txId: res.transactionId.toString() };
+  try {
+    const res = await tx.execute(client);
+    const receipt = await res.getReceipt(client);
+    return { seq: receipt.topicSequenceNumber!.toNumber(), txId: txId.toString() };
+  } catch (e) {
+    // The SDK retries a slow node with the same transaction ID. A DUPLICATE_TRANSACTION then means
+    // the first attempt was accepted, so read its receipt instead of failing or posting twice.
+    if (!String(e).includes("DUPLICATE_TRANSACTION")) throw e;
+    const receipt = await new TransactionReceiptQuery().setTransactionId(txId).execute(client);
+    return { seq: receipt.topicSequenceNumber!.toNumber(), txId: txId.toString() };
+  }
 }
 
 export interface ReadMessage {

@@ -42,6 +42,8 @@ export interface MirrorToken {
 export interface MirrorSchedule {
   schedule_id: string;
   memo: string;
+  payer_account_id: string;
+  creator_account_id: string;
   executed_timestamp: string | null;
   deleted: boolean;
   expiration_time: string | null;

@@ -11,6 +11,8 @@ const URL_VAR: Record<JurorRole, string> = {
 export interface PokeResult {
   role: JurorRole;
   ok: boolean;
+  /** The step actually finished for this juror (not merely a 200). */
+  done?: boolean;
   status?: number;
   error?: string;
 }
@@ -31,7 +33,9 @@ export async function poke(role: JurorRole, step: JurorStep, body: { proposalId:
       signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
-    return { role, ok: res.ok, status: res.status };
+    const out = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    const done = res.ok && (step === "evaluate" ? out.committed === true : step === "reveal" ? out.revealed === true : out.signed === true || out.reason === "voted no");
+    return { role, ok: res.ok, done, status: res.status };
   } catch (e) {
     return { role, ok: false, error: e instanceof Error ? e.message : String(e) };
   }

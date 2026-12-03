@@ -106,6 +106,7 @@ export async function createProposal(input: ProposalInput) {
       tokenOut: input.tokenOut,
       amount: input.amount,
       recipient: input.recipient,
+      minOut: input.minOut,
       structuredClaim: input.structuredClaim,
       triggerRef: input.triggerRef,
     });
@@ -128,6 +129,9 @@ async function lease(id: string) {
     .returning();
   return row ?? null;
 }
+
+/** How long a decision keeps retrying a juror that has not finished a step. */
+const GRACE_MS = 150_000;
 
 export const STEP_NAMES = ["created", "scheduled", "evaluated", "revealed", "signed", "settled"] as const;
 
@@ -152,20 +156,20 @@ export async function advance(id: string) {
     }
     const body = { proposalId: id, hcsSeq: p.hcsSeq };
 
-    if (p.step === 1) {
-      await pokeAll("evaluate", body);
-      ran = "evaluate";
-    } else if (p.step === 2) {
-      await pokeAll("reveal", body);
-      ran = "reveal";
-    } else if (p.step === 3) {
-      await pokeAll("sign", body);
-      ran = "sign";
+    // A step only counts once every juror finished it. Jurors are idempotent, so retrying is safe.
+    // A juror that stays down past the grace period is given up on: it simply counts as a no.
+    const age = Date.now() - new Date(p.createdAt).getTime();
+    const gaveUp = age > GRACE_MS;
+    const stepName = ({ 1: "evaluate", 2: "reveal", 3: "sign" } as const)[p.step as 1 | 2 | 3];
+    if (stepName) {
+      const results = await pokeAll(stepName, body);
+      ran = stepName;
+      const allDone = results.every((r) => r.done);
+      if (allDone || gaveUp) await db.update(proposals).set({ step: p.step + 1 }).where(and(eq(proposals.id, id), eq(proposals.step, p.step)));
     } else if (p.step === 4) {
       await settle(id, p.scheduleId);
       ran = "settle";
     }
-    if (ran && ran !== "settle") await db.update(proposals).set({ step: p.step + 1 }).where(and(eq(proposals.id, id), eq(proposals.step, p.step)));
     return { ...(await getState(id)), ran, busy: false };
   } finally {
     await db.update(proposals).set({ leaseUntil: null }).where(eq(proposals.id, id));

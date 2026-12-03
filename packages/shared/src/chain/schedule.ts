@@ -14,7 +14,7 @@ import {
 import { encodeFunctionData, parseAbi } from "viem";
 import { getToken } from "./mirror";
 
-const routerAbi = parseAbi([
+export const routerAbi = parseAbi([
   "function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
 ]);
 
@@ -35,7 +35,7 @@ export const toRaw = (amount: string, decimals: number): bigint => {
   return BigInt(whole! + frac.padEnd(decimals, "0").slice(0, decimals));
 };
 
-const evm = (id: string) => `0x${TokenId.fromString(id).toSolidityAddress()}` as `0x${string}`;
+export const evm = (id: string) => `0x${TokenId.fromString(id).toSolidityAddress()}` as `0x${string}`;
 
 /** The exact transaction a vault move turns into. Jurors rebuild this from the proposal to verify it. */
 export async function buildMove(spec: MoveSpec, opts: { router: string; deadlineSec?: number }) {

@@ -49,6 +49,7 @@ export const ENS_KEYS = {
   pubkey: "dissent.pubkey",
   model: "dissent.model",
   record: "dissent.record",
+  verifiedAgents: "dissent.verified-agents",
 } as const;
 
 export const JURY_SIZE = 3;
