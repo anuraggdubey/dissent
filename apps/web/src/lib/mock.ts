@@ -8,11 +8,13 @@ const PARENT = "dissent.eth";
 const now = Date.now();
 const ago = (min: number) => new Date(now - min * 60_000).toISOString();
 const hex = (seed: string, n = 64) => {
-  let h = 2166136261;
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seed.length; i++) h = (Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0);
   let out = "";
-  for (let i = 0; out.length < n; i++) {
-    h = Math.imul(h ^ (seed.charCodeAt(i % seed.length) + i), 16777619) >>> 0;
-    out += h.toString(16).padStart(8, "0");
+  let state = h;
+  while (out.length < n) {
+    state = (Math.imul(state ^ (state >>> 15), 2246822507) >>> 0) ^ (Math.imul(state ^ (state >>> 13), 3266489909) >>> 0);
+    out += (state >>> 0).toString(16).padStart(8, "0");
   }
   return out.slice(0, n);
 };

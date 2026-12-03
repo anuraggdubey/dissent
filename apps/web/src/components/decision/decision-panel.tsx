@@ -1,10 +1,11 @@
 "use client";
 
-import { Ban, CheckCircle2, ExternalLink, FileSearch, Gavel, RotateCcw } from "lucide-react";
+import { Ban, CheckCircle2, FileSearch, Gavel, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HashScanLink } from "@/components/chain/hashscan-link";
+import { EASE } from "@/components/motion/primitives";
 import { OwnerOverride } from "@/components/owner-override";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -13,7 +14,7 @@ import { JurorCard, type Stage } from "./juror-card";
 import { SignatureMeter } from "./signature-meter";
 
 const STEPS = ["Proposal", "Evidence", "Commits", "Reveals", "Signatures", "Result"];
-const DURATIONS = [900, 1700, 1700, 2200, 2000];
+const DURATIONS = [900, 1800, 1800, 2200, 2000];
 
 export function DecisionPanel({ decision, autoplay }: { decision: Decision; autoplay: boolean }) {
   const jury = decision.votes.length > 0;
@@ -34,40 +35,40 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
   }, []);
 
   useEffect(() => {
-    if (autoplay && jury) {
-      play();
-    }
+    if (autoplay && jury) play();
     const t = timers.current;
     return () => t.forEach(clearTimeout);
   }, [autoplay, jury, play, run]);
 
   const yes = decision.votes.filter((v) => v.vote === "yes").length;
   const majority = yes >= 2 ? "yes" : "no";
-  const sigs = stage >= 5 ? decision.signatures : 0;
   const allowed = decision.status === "allowed" || decision.status === "overridden";
   const done = stage >= 6;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       {jury && (
         <>
-          <ol className="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="Progress">
+          <ol className="flex flex-wrap items-center gap-1.5" aria-label="Progress">
             {STEPS.map((s, i) => {
               const state = stage > i ? "done" : stage === i ? "active" : "todo";
               return (
-                <li key={s} className="flex items-center gap-1">
+                <li key={s}>
                   <span
                     className={cn(
-                      "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-                      state === "done" && "bg-accent-soft text-accent",
-                      state === "active" && "bg-accent text-canvas",
-                      state === "todo" && "text-muted",
+                      "relative inline-block rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-300",
+                      state === "done" && "text-accent",
+                      state === "active" && "text-canvas",
+                      state === "todo" && "text-faint",
                     )}
                     aria-current={state === "active" ? "step" : undefined}
                   >
-                    {s}
+                    {state === "active" && (
+                      <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-fg" transition={{ duration: 0.45, ease: EASE }} />
+                    )}
+                    {state === "done" && <span className="absolute inset-0 rounded-full bg-accent-soft" />}
+                    <span className="relative">{s}</span>
                   </span>
-                  {i < STEPS.length - 1 && <span className="text-line" aria-hidden>/</span>}
                 </li>
               );
             })}
@@ -80,7 +81,7 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
                   play();
                 }}
               >
-                <RotateCcw className="size-3.5" aria-hidden /> Replay animation
+                <RotateCcw className="size-3.5" aria-hidden /> Replay
               </Button>
             </li>
           </ol>
@@ -91,7 +92,7 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
             ))}
           </div>
 
-          <SignatureMeter count={sigs} active={stage >= 5} />
+          <SignatureMeter count={decision.signatures} active={stage >= 5} />
         </>
       )}
 
@@ -99,23 +100,36 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
         {done && (
           <motion.section
             key="verdict"
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 140, damping: 18 }}
+            transition={{ type: "spring", stiffness: 130, damping: 18 }}
             aria-live="polite"
             className={cn(
-              "overflow-hidden rounded-3xl border p-8 sm:p-10",
-              allowed ? "border-allow/40 bg-allow-soft" : decision.status === "petty" ? "border-line bg-raised" : "border-block/40 bg-block-soft",
+              "relative overflow-hidden rounded-[2rem] border p-8 sm:p-10",
+              allowed ? "border-allow/30 bg-allow-soft" : decision.status === "petty" ? "border-line bg-raised" : "border-block/30 bg-block-soft",
             )}
           >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-5">
-                {allowed ? <CheckCircle2 className="size-14 shrink-0 text-allow" aria-hidden /> : decision.status === "petty" ? <Gavel className="size-14 shrink-0 text-muted" aria-hidden /> : <Ban className="size-14 shrink-0 text-block" aria-hidden />}
+                <motion.span
+                  initial={{ scale: 0.4, rotate: -14 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: "spring", stiffness: 240, damping: 15, delay: 0.1 }}
+                  className="shrink-0"
+                >
+                  {allowed ? (
+                    <CheckCircle2 className="size-12 text-allow" aria-hidden />
+                  ) : decision.status === "petty" ? (
+                    <Gavel className="size-12 text-muted" aria-hidden />
+                  ) : (
+                    <Ban className="size-12 text-block" aria-hidden />
+                  )}
+                </motion.span>
                 <div>
-                  <p className={cn("font-serif text-5xl tracking-tight sm:text-6xl", allowed ? "text-allow" : decision.status === "petty" ? "text-fg" : "text-block")}>
+                  <p className={cn("display text-[clamp(2.5rem,7vw,3.75rem)]", allowed ? "text-allow" : decision.status === "petty" ? "text-fg" : "text-block")}>
                     {allowed ? "ALLOWED" : decision.status === "petty" ? "PETTY CASH" : "BLOCKED"}
                   </p>
-                  <p className="mt-1 text-sm text-fg/80">
+                  <p className="mt-1.5 text-[13px] text-fg/70">
                     {decision.status === "petty"
                       ? "Under the ENS pettyCap: no jury needed."
                       : allowed
@@ -124,38 +138,41 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
                   </p>
                 </div>
               </div>
-              <div className="flex flex-col items-start gap-2 text-sm sm:items-end">
+              <div className="flex flex-col items-start gap-2 text-[13px] sm:items-end">
                 {decision.executedTx && (
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2 text-muted">
                     Swap <HashScanLink kind="transaction" id={decision.executedTx} />
                   </span>
                 )}
                 {decision.scheduleId !== "n/a" && (
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2 text-muted">
                     Schedule <HashScanLink kind="schedule" id={decision.scheduleId} />
                   </span>
                 )}
               </div>
             </div>
-            {decision.note && <p className="mt-6 max-w-3xl border-t border-current/15 pt-5 text-sm leading-relaxed text-fg/80">{decision.note}</p>}
+            {decision.note && <p className="mt-7 max-w-3xl border-t border-current/10 pt-5 text-[13px] leading-relaxed text-fg/70">{decision.note}</p>}
           </motion.section>
         )}
       </AnimatePresence>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           <ButtonLink href={`/replay/${decision.id}`} variant="secondary">
             <FileSearch className="size-4" aria-hidden /> Verify in replay
           </ButtonLink>
-          <ButtonLink href={`https://hashscan.io/testnet/topic/0.0.11716767`} external variant="ghost">
-            Sealed record <ExternalLink className="size-3.5" aria-hidden />
+          <ButtonLink href="https://hashscan.io/testnet/topic/0.0.11716767" external variant="ghost">
+            Sealed record
           </ButtonLink>
         </div>
         <OwnerOverride decisionId={decision.id} status={decision.status} />
       </div>
 
-      <p className="text-xs text-muted">
-        Jurors never see the agent's reasoning, only structured fields. <Link href="/replay/d-91e0d5" className="text-accent underline-offset-4 hover:underline">How is this verified?</Link>
+      <p className="text-[12px] text-faint">
+        Jurors never see the agent&rsquo;s reasoning, only structured fields.{" "}
+        <Link href={`/replay/${decision.id}`} className="text-accent underline-offset-4 hover:underline">
+          How is this verified?
+        </Link>
       </p>
     </div>
   );

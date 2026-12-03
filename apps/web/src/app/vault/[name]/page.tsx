@@ -6,6 +6,8 @@ import { DriftBadge, checkDrift } from "@/components/chain/drift-badge";
 import { EnsName } from "@/components/chain/ens-name";
 import { HashScanLink } from "@/components/chain/hashscan-link";
 import { StatusBadge } from "@/components/chain/status-badge";
+import { DemoBanner } from "@/components/demo-banner";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/primitives";
 import { ProposeButton } from "@/components/propose-button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -29,12 +31,14 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
   const drift = checkDrift(vault);
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-10">
+      <DemoBanner />
+
+      <Reveal as="section" className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-accent">Vault</p>
-          <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">{vault.name}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Vault</p>
+          <h1 className="display text-[clamp(2rem,6vw,3.25rem)]">{vault.name}</h1>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <DriftBadge vault={vault} />
             {vault.rules.paused ? (
               <Badge tone="warn" dot>
@@ -48,18 +52,22 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
           </div>
         </div>
         <ProposeButton paused={vault.rules.paused || !drift.ok} />
-      </header>
+      </Reveal>
 
-      <section aria-label="Balances" className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Total value" value={formatUsd(total)} hint="Held by the vault account" />
+      <RevealGroup aria-label="Balances" className="grid gap-4 sm:grid-cols-3" stagger={0.08}>
+        <RevealItem>
+          <Stat label="Total value" count={total} prefix="$" decimals={2} hint="Held by the vault account" />
+        </RevealItem>
         {vault.balances.map((b) => (
-          <Stat key={b.symbol} label={b.symbol} value={formatNumber(b.amount)} hint={formatUsd(b.usd)} />
+          <RevealItem key={b.symbol}>
+            <Stat label={b.symbol} value={formatNumber(b.amount)} hint={formatUsd(b.usd)} />
+          </RevealItem>
         ))}
-      </section>
+      </RevealGroup>
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="min-w-0 space-y-6">
-          <Card>
+        <Reveal className="min-w-0 space-y-6" delay={0.05}>
+          <Card className="overflow-hidden">
             <CardHeader title="Latest decisions" subtitle="Every move above the petty cap goes to the jury." />
             {decisions.length === 0 ? (
               <div className="p-5">
@@ -69,28 +77,28 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
               <ul className="divide-y divide-line">
                 {decisions.map((d) => (
                   <li key={d.id}>
-                    <Link href={`/decision/${d.id}`} className="group flex items-center gap-4 px-5 py-4 transition hover:bg-raised/60">
+                    <Link href={`/decision/${d.id}`} className="group flex items-center gap-4 px-6 py-4 transition-colors hover:bg-raised/60">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium group-hover:text-accent">{d.title}</p>
-                        <p className="mt-0.5 text-sm text-muted">
+                        <p className="truncate text-[15px] font-medium transition-colors group-hover:text-accent">{d.title}</p>
+                        <p className="mt-0.5 text-[13px] text-muted">
                           {d.action} {d.amount} {d.tokenIn}
                           {d.tokenOut !== d.tokenIn && ` → ${d.tokenOut}`} · {timeAgo(d.createdAt)}
                         </p>
                       </div>
                       {d.votes.length > 0 && (
-                        <span className="tabular hidden text-sm text-muted sm:block">{d.votes.filter((v) => v.vote === "yes").length} of 3 yes</span>
+                        <span className="tabular hidden text-[13px] text-faint sm:block">{d.votes.filter((v) => v.vote === "yes").length} of 3 yes</span>
                       )}
                       <StatusBadge status={d.status} />
-                      <ArrowUpRight className="size-4 text-muted transition group-hover:text-accent" aria-hidden />
+                      <ArrowUpRight className="size-4 text-faint transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden />
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
           </Card>
-        </div>
+        </Reveal>
 
-        <div className="min-w-0 space-y-6">
+        <Reveal className="min-w-0 space-y-6" delay={0.12}>
           <Card>
             <CardHeader title="Rules" subtitle="Read live from ENS on every decision." action={<Badge tone="accent">ENS</Badge>} />
             <dl className="divide-y divide-line text-sm">
@@ -100,9 +108,9 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
                 ["dissent.threshold", `${vault.rules.threshold} of ${vault.rules.jurors.length} signatures`],
                 ["dissent.paused", vault.rules.paused ? "true" : "false"],
               ].map(([k, val]) => (
-                <div key={k} className="flex items-center justify-between gap-4 px-5 py-3">
-                  <dt className="font-mono text-xs text-muted">{k}</dt>
-                  <dd className="tabular text-right font-medium">{val}</dd>
+                <div key={k} className="flex items-center justify-between gap-4 px-6 py-3.5">
+                  <dt className="font-mono text-[11px] text-faint">{k}</dt>
+                  <dd className="tabular text-right text-[13px] font-medium">{val}</dd>
                 </div>
               ))}
             </dl>
@@ -110,19 +118,21 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
 
           <Card>
             <CardHeader title="The key" subtitle="What Hedera enforces, whatever the app says." />
-            <div className="space-y-4 p-5 text-sm">
-              <div className="rounded-xl border border-line bg-raised/60 p-4 font-mono text-xs leading-relaxed">
+            <div className="space-y-4 p-6 text-sm">
+              <div className="rounded-2xl border border-line bg-raised/60 p-4 font-mono text-[11px] leading-relaxed">
                 <p className="text-fg">KeyList(1 of 2)</p>
                 <p className="ml-3 text-muted">├ owner key</p>
-                <p className="ml-3 text-muted">└ Threshold({vault.keyThreshold} of {vault.keyJurors.length})</p>
-                <p className="ml-8 text-muted">chain · source · skeptic</p>
+                <p className="ml-3 text-muted">
+                  └ Threshold({vault.keyThreshold} of {vault.keyJurors.length})
+                </p>
+                <p className="ml-8 text-faint">chain · source · skeptic</p>
               </div>
               <p className="flex items-center justify-between gap-2">
-                <span className="text-muted">Vault account</span>
+                <span className="text-[13px] text-muted">Vault account</span>
                 <HashScanLink kind="account" id={vault.hederaAccount} />
               </p>
               <p className="flex items-center justify-between gap-2">
-                <span className="text-muted">Sealed record</span>
+                <span className="text-[13px] text-muted">Sealed record</span>
                 <HashScanLink kind="topic" id={vault.topicId} />
               </p>
             </div>
@@ -130,7 +140,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
 
           <Card>
             <CardHeader title="Jurors" subtitle="Resolved from the dissent.jurors record." />
-            <ul className="space-y-3 p-5">
+            <ul className="space-y-3.5 p-6">
               {vault.rules.jurors.map((j) => (
                 <li key={j}>
                   <EnsName name={j} href={`/juror/${j}`} verified={vault.keyJurors.includes(j)} />
@@ -138,7 +148,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
               ))}
             </ul>
           </Card>
-        </div>
+        </Reveal>
       </div>
     </div>
   );
