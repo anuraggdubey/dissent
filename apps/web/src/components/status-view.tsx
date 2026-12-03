@@ -1,11 +1,11 @@
 "use client";
 
-import { CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { EASE } from "@/components/motion/primitives";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Panel, PanelHead } from "@/components/ui/panel";
 import { cn } from "@/lib/cn";
 import type { StatusCheck } from "@/lib/types";
 
@@ -13,6 +13,7 @@ export function StatusView({ initial }: { initial: StatusCheck[] }) {
   const [checks, setChecks] = useState(initial);
   const [loading, setLoading] = useState(false);
   const ok = checks.every((c) => c.ok);
+  const passing = checks.filter((c) => c.ok).length;
 
   async function recheck() {
     setLoading(true);
@@ -23,42 +24,42 @@ export function StatusView({ initial }: { initial: StatusCheck[] }) {
 
   return (
     <div className="space-y-5">
-      <Card className={cn("flex flex-col gap-4 p-7 transition-colors sm:flex-row sm:items-center sm:justify-between", ok ? "border-allow/30 bg-allow-soft" : "border-block/30 bg-block-soft")}>
-        <div className="flex items-center gap-4" aria-live="polite">
-          {ok ? <CheckCircle2 className="size-10 shrink-0 text-allow" aria-hidden /> : <XCircle className="size-10 shrink-0 text-block" aria-hidden />}
-          <div>
-            <p className={cn("display text-2xl", ok ? "text-allow" : "text-block")}>{ok ? "All systems ready" : "Something needs attention"}</p>
-            <p className="mt-0.5 text-[13px] text-fg/65">
-              {checks.filter((c) => c.ok).length} of {checks.length} checks passing
+      <Panel className={cn("relative overflow-hidden transition-colors", ok ? "border-allow/30" : "border-block/30")}>
+        <div className={cn("absolute -top-32 left-0 size-96 rounded-full blur-[90px]", ok ? "bg-allow/10" : "bg-block/10")} aria-hidden />
+        <div className="relative flex flex-col gap-5 px-6 py-8 sm:flex-row sm:items-end sm:justify-between">
+          <div aria-live="polite">
+            <p className="label mb-3">system</p>
+            <p className={cn("display text-[clamp(2rem,6vw,3rem)]", ok ? "text-allow" : "text-block")}>{ok ? "ALL GREEN" : "ATTENTION"}</p>
+            <p className="label mt-3 tabular">
+              {passing} / {checks.length} checks passing
             </p>
           </div>
+          <Button variant="secondary" size="sm" onClick={recheck} disabled={loading}>
+            {loading ? <Loader2 className="size-3 animate-spin" aria-hidden /> : <RefreshCw className="size-3" aria-hidden />} re-check
+          </Button>
         </div>
-        <Button variant="secondary" onClick={recheck} disabled={loading}>
-          {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />} Re-check
-        </Button>
-      </Card>
+      </Panel>
 
-      <Card className="overflow-hidden">
+      <Panel className="overflow-hidden">
+        <PanelHead label="dependencies" />
         <ul className="divide-y divide-line">
           {checks.map((c, i) => (
             <motion.li
               key={c.id}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.45, delay: i * 0.05, ease: EASE }}
-              className="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-raised/40"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: i * 0.05, ease: EASE }}
+              className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-raised"
             >
-              <span className={cn("size-2 shrink-0 rounded-full", loading ? "animate-pulse bg-faint" : c.ok ? "bg-allow" : "bg-block")} aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-medium">{c.label}</p>
-                <p className="truncate text-[13px] text-muted">{c.detail}</p>
-              </div>
-              <span className="tabular shrink-0 font-mono text-[11px] text-faint">{c.latencyMs} ms</span>
-              <span className={cn("w-10 shrink-0 text-right text-[11px] font-semibold uppercase tracking-wide", c.ok ? "text-allow" : "text-block")}>{c.ok ? "ok" : "down"}</span>
+              <span className={cn("size-1.5 shrink-0 rounded-full", loading ? "animate-pulse bg-faint" : c.ok ? "bg-allow" : "bg-block")} aria-hidden />
+              <span className="w-40 shrink-0 text-[13px] font-medium">{c.label}</span>
+              <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-faint">{c.detail}</span>
+              <span className="label shrink-0 tabular">{c.latencyMs} ms</span>
+              <span className={cn("label w-8 shrink-0 text-right", c.ok ? "text-allow" : "text-block")}>{c.ok ? "ok" : "down"}</span>
             </motion.li>
           ))}
         </ul>
-      </Card>
+      </Panel>
     </div>
   );
 }

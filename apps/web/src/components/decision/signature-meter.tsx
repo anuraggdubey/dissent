@@ -9,41 +9,35 @@ export function SignatureMeter({ count, needed = 2, total = 3, active }: { count
   const reached = shown >= needed;
 
   return (
-    <div className="flex items-center gap-6 rounded-3xl border border-line bg-surface px-6 py-5 shadow-soft">
-      <div className="flex items-center gap-2.5" role="img" aria-label={`${shown} of ${needed} signatures`}>
-        {Array.from({ length: total }).map((_, i) => (
-          <motion.span
-            key={i}
-            className={cn("grid size-10 place-items-center rounded-full border text-[13px] font-medium", i < needed ? "border-line-strong" : "border-dashed border-line")}
-            animate={{
-              backgroundColor: shown > i ? "var(--allow)" : "rgba(0,0,0,0)",
-              borderColor: shown > i ? "var(--allow)" : undefined,
-              color: shown > i ? "var(--surface)" : "var(--faint)",
-              scale: shown > i ? [1, 1.2, 1] : 1,
-            }}
-            transition={{ duration: 0.5, delay: i * 0.1, ease: EASE }}
-          >
-            {i + 1}
-          </motion.span>
-        ))}
-      </div>
-      <div className="min-w-0">
-        <p className="text-[11px] uppercase tracking-[0.12em] text-faint">Signatures</p>
-        <div className="h-9 overflow-hidden">
+    <div className="panel flex items-center justify-between gap-6 rounded-xl px-5 py-4">
+      <div className="flex items-baseline gap-4">
+        <span className="label">signatures</span>
+        <div className="h-9 w-32 overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={shown}
-              initial={{ y: 30, opacity: 0 }}
+              initial={{ y: 32, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -30, opacity: 0 }}
-              transition={{ duration: 0.4, ease: EASE }}
-              className={cn("display text-3xl", reached ? "text-allow" : "text-fg")}
+              exit={{ y: -32, opacity: 0 }}
+              transition={{ duration: 0.35, ease: EASE }}
+              className={cn("display text-[2rem]", reached ? "text-allow" : "text-fg")}
             >
               {shown}
-              <span className="text-lg text-faint"> / {needed} needed</span>
+              <span className="text-faint"> / {needed}</span>
             </motion.p>
           </AnimatePresence>
         </div>
+      </div>
+
+      <div className="flex flex-1 items-center gap-1.5" role="img" aria-label={`${shown} of ${needed} signatures`}>
+        {Array.from({ length: total }).map((_, i) => (
+          <motion.span
+            key={i}
+            className={cn("h-1 flex-1 rounded-full", i < needed ? "bg-line-strong" : "bg-line")}
+            animate={{ backgroundColor: shown > i ? "var(--allow)" : undefined }}
+            transition={{ duration: 0.4, delay: i * 0.1, ease: EASE }}
+          />
+        ))}
       </div>
     </div>
   );

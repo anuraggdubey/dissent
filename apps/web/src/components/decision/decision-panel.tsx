@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, CheckCircle2, FileSearch, Gavel, RotateCcw } from "lucide-react";
+import { FileSearch, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,8 +13,8 @@ import type { Decision } from "@/lib/types";
 import { JurorCard, type Stage } from "./juror-card";
 import { SignatureMeter } from "./signature-meter";
 
-const STEPS = ["Proposal", "Evidence", "Commits", "Reveals", "Signatures", "Result"];
-const DURATIONS = [900, 1800, 1800, 2200, 2000];
+const STEPS = ["proposal", "evidence", "commits", "reveals", "signatures", "result"];
+const DURATIONS = [900, 2000, 1800, 2200, 2000];
 
 export function DecisionPanel({ decision, autoplay }: { decision: Decision; autoplay: boolean }) {
   const jury = decision.votes.length > 0;
@@ -43,32 +43,31 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
   const yes = decision.votes.filter((v) => v.vote === "yes").length;
   const majority = yes >= 2 ? "yes" : "no";
   const allowed = decision.status === "allowed" || decision.status === "overridden";
+  const petty = decision.status === "petty";
   const done = stage >= 6;
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       {jury && (
         <>
-          <ol className="flex flex-wrap items-center gap-1.5" aria-label="Progress">
+          <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 border-y border-line py-3" aria-label="Progress">
             {STEPS.map((s, i) => {
               const state = stage > i ? "done" : stage === i ? "active" : "todo";
               return (
-                <li key={s}>
+                <li key={s} className="flex items-center">
                   <span
                     className={cn(
-                      "relative inline-block rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-300",
+                      "label px-2.5 py-1 transition-colors duration-300",
                       state === "done" && "text-accent",
-                      state === "active" && "text-canvas",
-                      state === "todo" && "text-faint",
+                      state === "active" && "text-fg",
+                      state === "todo" && "text-line-strong",
                     )}
                     aria-current={state === "active" ? "step" : undefined}
                   >
-                    {state === "active" && (
-                      <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-fg" transition={{ duration: 0.45, ease: EASE }} />
-                    )}
-                    {state === "done" && <span className="absolute inset-0 rounded-full bg-accent-soft" />}
-                    <span className="relative">{s}</span>
+                    {state === "active" && <span className="mr-1.5 inline-block size-1 rounded-full bg-accent align-middle" />}
+                    {s}
                   </span>
+                  {i < STEPS.length - 1 && <span className="text-line-strong" aria-hidden>/</span>}
                 </li>
               );
             })}
@@ -81,7 +80,7 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
                   play();
                 }}
               >
-                <RotateCcw className="size-3.5" aria-hidden /> Replay
+                <RotateCcw className="size-3" aria-hidden /> replay
               </Button>
             </li>
           </ol>
@@ -100,78 +99,82 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
         {done && (
           <motion.section
             key="verdict"
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 130, damping: 18 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: EASE }}
             aria-live="polite"
             className={cn(
-              "relative overflow-hidden rounded-[2rem] border p-8 sm:p-10",
-              allowed ? "border-allow/30 bg-allow-soft" : decision.status === "petty" ? "border-line bg-raised" : "border-block/30 bg-block-soft",
+              "panel relative overflow-hidden rounded-xl px-7 py-10 sm:px-10 sm:py-14",
+              allowed && "border-allow/30",
+              !allowed && !petty && "border-block/30",
             )}
           >
-            <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-5">
-                <motion.span
-                  initial={{ scale: 0.4, rotate: -14 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ type: "spring", stiffness: 240, damping: 15, delay: 0.1 }}
-                  className="shrink-0"
+            <div
+              className={cn(
+                "absolute -top-40 left-1/2 size-[32rem] -translate-x-1/2 rounded-full blur-[100px]",
+                allowed ? "bg-allow/12" : petty ? "bg-fg/5" : "bg-block/12",
+              )}
+              aria-hidden
+            />
+            <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="label mb-4">verdict</p>
+                <motion.p
+                  initial={{ opacity: 0, letterSpacing: "0.2em" }}
+                  animate={{ opacity: 1, letterSpacing: "-0.04em" }}
+                  transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
+                  className={cn("display text-[clamp(3rem,11vw,6rem)]", allowed ? "text-allow" : petty ? "text-fg" : "text-block")}
                 >
-                  {allowed ? (
-                    <CheckCircle2 className="size-12 text-allow" aria-hidden />
-                  ) : decision.status === "petty" ? (
-                    <Gavel className="size-12 text-muted" aria-hidden />
-                  ) : (
-                    <Ban className="size-12 text-block" aria-hidden />
-                  )}
-                </motion.span>
-                <div>
-                  <p className={cn("display text-[clamp(2.5rem,7vw,3.75rem)]", allowed ? "text-allow" : decision.status === "petty" ? "text-fg" : "text-block")}>
-                    {allowed ? "ALLOWED" : decision.status === "petty" ? "PETTY CASH" : "BLOCKED"}
-                  </p>
-                  <p className="mt-1.5 text-[13px] text-fg/70">
-                    {decision.status === "petty"
-                      ? "Under the ENS pettyCap: no jury needed."
-                      : allowed
-                        ? `${decision.signatures} of 3 jurors signed. Hedera executed the swap from the vault.`
-                        : `${decision.signatures} signature${decision.signatures === 1 ? "" : "s"}, two needed. The scheduled transaction never executed.`}
-                  </p>
-                </div>
+                  {allowed ? "ALLOWED" : petty ? "PETTY CASH" : "BLOCKED"}
+                </motion.p>
+                <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted">
+                  {petty
+                    ? "Under the ENS pettyCap: no jury needed."
+                    : allowed
+                      ? `${decision.signatures} of 3 jurors signed. Hedera executed the swap from the vault.`
+                      : `${decision.signatures} signature${decision.signatures === 1 ? "" : "s"}, two needed. The scheduled transaction never executed.`}
+                </p>
               </div>
-              <div className="flex flex-col items-start gap-2 text-[13px] sm:items-end">
+              <dl className="shrink-0 space-y-2.5">
                 {decision.executedTx && (
-                  <span className="flex items-center gap-2 text-muted">
-                    Swap <HashScanLink kind="transaction" id={decision.executedTx} />
-                  </span>
+                  <div className="flex items-center justify-between gap-6 sm:justify-end">
+                    <dt className="label">swap</dt>
+                    <dd>
+                      <HashScanLink kind="transaction" id={decision.executedTx} />
+                    </dd>
+                  </div>
                 )}
                 {decision.scheduleId !== "n/a" && (
-                  <span className="flex items-center gap-2 text-muted">
-                    Schedule <HashScanLink kind="schedule" id={decision.scheduleId} />
-                  </span>
+                  <div className="flex items-center justify-between gap-6 sm:justify-end">
+                    <dt className="label">schedule</dt>
+                    <dd>
+                      <HashScanLink kind="schedule" id={decision.scheduleId} />
+                    </dd>
+                  </div>
                 )}
-              </div>
+              </dl>
             </div>
-            {decision.note && <p className="mt-7 max-w-3xl border-t border-current/10 pt-5 text-[13px] leading-relaxed text-fg/70">{decision.note}</p>}
+            {decision.note && <p className="relative mt-9 max-w-3xl border-t border-line pt-5 text-[13px] leading-relaxed text-muted">{decision.note}</p>}
           </motion.section>
         )}
       </AnimatePresence>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2.5">
-          <ButtonLink href={`/replay/${decision.id}`} variant="secondary">
-            <FileSearch className="size-4" aria-hidden /> Verify in replay
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href={`/replay/${decision.id}`} variant="secondary" size="sm">
+            <FileSearch className="size-3.5" aria-hidden /> verify in replay
           </ButtonLink>
-          <ButtonLink href="https://hashscan.io/testnet/topic/0.0.11716767" external variant="ghost">
-            Sealed record
+          <ButtonLink href="https://hashscan.io/testnet/topic/0.0.11716767" external variant="ghost" size="sm">
+            sealed record
           </ButtonLink>
         </div>
         <OwnerOverride decisionId={decision.id} status={decision.status} />
       </div>
 
-      <p className="text-[12px] text-faint">
-        Jurors never see the agent&rsquo;s reasoning, only structured fields.{" "}
-        <Link href={`/replay/${decision.id}`} className="text-accent underline-offset-4 hover:underline">
-          How is this verified?
+      <p className="label">
+        jurors never see the agent&rsquo;s reasoning, only structured fields ·{" "}
+        <Link href={`/replay/${decision.id}`} className="text-accent hover:underline">
+          how is this verified?
         </Link>
       </p>
     </div>

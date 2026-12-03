@@ -14,31 +14,29 @@ export default function OgImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#fcfcfb",
-          color: "#111113",
+          background: "#070709",
+          color: "#ededf0",
           padding: 76,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, fontWeight: 600, letterSpacing: -1 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 13, background: "#111113", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
-            <div style={{ width: 7, height: 24, borderRadius: 4, background: "#fcfcfb" }} />
-            <div style={{ width: 7, height: 24, borderRadius: 4, background: "#fcfcfb" }} />
-            <div style={{ width: 7, height: 13, borderRadius: 4, background: "#fcfcfb", opacity: 0.45 }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28, fontWeight: 600, letterSpacing: -1 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <div style={{ width: 8, height: 28, borderRadius: 4, background: "#ededf0" }} />
+            <div style={{ width: 8, height: 28, borderRadius: 4, background: "#ededf0" }} />
+            <div style={{ width: 8, height: 14, borderRadius: 4, background: "#ededf0", opacity: 0.35 }} />
           </div>
           Dissent
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 94, lineHeight: 1.0, letterSpacing: -4, fontWeight: 500 }}>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 92, lineHeight: 0.98, letterSpacing: -4, fontWeight: 500 }}>
           <span>No AI moves your</span>
           <span>
-            money <span style={{ color: "#4f46e5", marginLeft: 20 }}>alone.</span>
+            money <span style={{ color: "#6e8cff", marginLeft: 18 }}>alone.</span>
           </span>
         </div>
-        <div style={{ display: "flex", gap: 14, fontSize: 24, color: "#6b6b73" }}>
-          {["2 of 3 jurors sign", "Sealed on Hedera", "Rules in ENS"].map((t) => (
-            <span key={t} style={{ border: "1px solid #e8e8e5", borderRadius: 999, padding: "10px 22px" }}>
-              {t}
-            </span>
-          ))}
+        <div style={{ display: "flex", gap: 44, fontSize: 18, color: "#55555f", letterSpacing: 2, textTransform: "uppercase", fontFamily: "monospace" }}>
+          <span>2 of 3 jurors sign</span>
+          <span>sealed on hedera</span>
+          <span>rules in ens</span>
         </div>
       </div>
     ),

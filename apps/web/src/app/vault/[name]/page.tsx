@@ -1,4 +1,4 @@
-import { ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,13 +6,12 @@ import { DriftBadge, checkDrift } from "@/components/chain/drift-badge";
 import { EnsName } from "@/components/chain/ens-name";
 import { HashScanLink } from "@/components/chain/hashscan-link";
 import { StatusBadge } from "@/components/chain/status-badge";
-import { DemoBanner } from "@/components/demo-banner";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/primitives";
 import { ProposeButton } from "@/components/propose-button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/states";
+import { PageHead, Panel, PanelHead, SpecRow, SpecTable } from "@/components/ui/panel";
 import { Stat } from "@/components/ui/stat";
+import { EmptyState } from "@/components/ui/states";
 import { formatNumber, formatUsd, timeAgo } from "@/lib/format";
 import { getVault, listDecisions } from "@/lib/data";
 
@@ -31,32 +30,19 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
   const drift = checkDrift(vault);
 
   return (
-    <div className="space-y-10">
-      <DemoBanner />
-
-      <Reveal as="section" className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Vault</p>
-          <h1 className="display text-[clamp(2rem,6vw,3.25rem)]">{vault.name}</h1>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+    <div>
+      <Reveal>
+        <PageHead label="vault" title={vault.name} action={<ProposeButton paused={vault.rules.paused || !drift.ok} />}>
+          <div className="flex flex-wrap items-center gap-2">
             <DriftBadge vault={vault} />
-            {vault.rules.paused ? (
-              <Badge tone="warn" dot>
-                <Pause className="size-3.5" aria-hidden /> Paused in ENS
-              </Badge>
-            ) : (
-              <Badge tone="neutral">
-                <Play className="size-3.5" aria-hidden /> Accepting proposals
-              </Badge>
-            )}
+            <Badge tone={vault.rules.paused ? "warn" : "neutral"}>{vault.rules.paused ? "paused in ens" : "accepting proposals"}</Badge>
           </div>
-        </div>
-        <ProposeButton paused={vault.rules.paused || !drift.ok} />
+        </PageHead>
       </Reveal>
 
-      <RevealGroup aria-label="Balances" className="grid gap-4 sm:grid-cols-3" stagger={0.08}>
+      <RevealGroup aria-label="Balances" className="mb-6 grid gap-4 sm:grid-cols-3" stagger={0.08}>
         <RevealItem>
-          <Stat label="Total value" count={total} prefix="$" decimals={2} hint="Held by the vault account" />
+          <Stat label="total value" count={total} prefix="$" decimals={2} hint="Held by the vault account" />
         </RevealItem>
         {vault.balances.map((b) => (
           <RevealItem key={b.symbol}>
@@ -65,89 +51,75 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
         ))}
       </RevealGroup>
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <Reveal className="min-w-0 space-y-6" delay={0.05}>
-          <Card className="overflow-hidden">
-            <CardHeader title="Latest decisions" subtitle="Every move above the petty cap goes to the jury." />
+      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
+        <Reveal className="min-w-0" delay={0.05}>
+          <Panel className="overflow-hidden">
+            <PanelHead label="latest decisions" action={<span className="label">{decisions.length} total</span>} />
             {decisions.length === 0 ? (
-              <div className="p-5">
-                <EmptyState title="No decisions yet" body="Propose a move and watch the jury work." />
-              </div>
+              <EmptyState title="No decisions yet" body="Propose a move and watch the jury work." />
             ) : (
               <ul className="divide-y divide-line">
                 {decisions.map((d) => (
                   <li key={d.id}>
-                    <Link href={`/decision/${d.id}`} className="group flex items-center gap-4 px-6 py-4 transition-colors hover:bg-raised/60">
+                    <Link href={`/decision/${d.id}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-raised">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] font-medium transition-colors group-hover:text-accent">{d.title}</p>
-                        <p className="mt-0.5 text-[13px] text-muted">
-                          {d.action} {d.amount} {d.tokenIn}
+                        <p className="truncate text-[14px] font-medium">{d.title}</p>
+                        <p className="mt-1 font-mono text-[11px] text-faint">
+                          {d.action.toLowerCase()} {d.amount} {d.tokenIn}
                           {d.tokenOut !== d.tokenIn && ` → ${d.tokenOut}`} · {timeAgo(d.createdAt)}
                         </p>
                       </div>
-                      {d.votes.length > 0 && (
-                        <span className="tabular hidden text-[13px] text-faint sm:block">{d.votes.filter((v) => v.vote === "yes").length} of 3 yes</span>
-                      )}
+                      {d.votes.length > 0 && <span className="label hidden shrink-0 sm:block">{d.votes.filter((v) => v.vote === "yes").length}/3 yes</span>}
                       <StatusBadge status={d.status} />
-                      <ArrowUpRight className="size-4 text-faint transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden />
+                      <ArrowUpRight className="size-3.5 shrink-0 text-faint transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg" aria-hidden />
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-          </Card>
+          </Panel>
         </Reveal>
 
         <Reveal className="min-w-0 space-y-6" delay={0.12}>
-          <Card>
-            <CardHeader title="Rules" subtitle="Read live from ENS on every decision." action={<Badge tone="accent">ENS</Badge>} />
-            <dl className="divide-y divide-line text-sm">
-              {[
-                ["dissent.limit", `${formatUsd(vault.rules.limit)} to need a jury`],
-                ["dissent.pettyCap", `${formatUsd(vault.rules.pettyCap)} petty cash`],
-                ["dissent.threshold", `${vault.rules.threshold} of ${vault.rules.jurors.length} signatures`],
-                ["dissent.paused", vault.rules.paused ? "true" : "false"],
-              ].map(([k, val]) => (
-                <div key={k} className="flex items-center justify-between gap-4 px-6 py-3.5">
-                  <dt className="font-mono text-[11px] text-faint">{k}</dt>
-                  <dd className="tabular text-right text-[13px] font-medium">{val}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
+          <Panel spotlight>
+            <PanelHead label="rules" action={<Badge tone="accent">ens</Badge>} />
+            <SpecTable>
+              <SpecRow label="dissent.limit" value={`${formatUsd(vault.rules.limit)} to need a jury`} />
+              <SpecRow label="dissent.pettyCap" value={`${formatUsd(vault.rules.pettyCap)} petty cash`} />
+              <SpecRow label="dissent.threshold" value={`${vault.rules.threshold} of ${vault.rules.jurors.length}`} />
+              <SpecRow label="dissent.paused" value={vault.rules.paused ? "true" : "false"} />
+            </SpecTable>
+          </Panel>
 
-          <Card>
-            <CardHeader title="The key" subtitle="What Hedera enforces, whatever the app says." />
-            <div className="space-y-4 p-6 text-sm">
-              <div className="rounded-2xl border border-line bg-raised/60 p-4 font-mono text-[11px] leading-relaxed">
-                <p className="text-fg">KeyList(1 of 2)</p>
-                <p className="ml-3 text-muted">├ owner key</p>
-                <p className="ml-3 text-muted">
-                  └ Threshold({vault.keyThreshold} of {vault.keyJurors.length})
-                </p>
-                <p className="ml-8 text-faint">chain · source · skeptic</p>
-              </div>
-              <p className="flex items-center justify-between gap-2">
-                <span className="text-[13px] text-muted">Vault account</span>
-                <HashScanLink kind="account" id={vault.hederaAccount} />
-              </p>
-              <p className="flex items-center justify-between gap-2">
-                <span className="text-[13px] text-muted">Sealed record</span>
-                <HashScanLink kind="topic" id={vault.topicId} />
-              </p>
-            </div>
-          </Card>
+          <Panel spotlight>
+            <PanelHead label="the key" />
+            <pre className="overflow-x-auto border-b border-line px-5 py-4 font-mono text-[11px] leading-relaxed text-muted">
+              <code>
+                <span className="text-fg">KeyList(1 of 2)</span>
+                {"\n ├ owner key\n └ Threshold("}
+                <span className="text-accent">
+                  {vault.keyThreshold} of {vault.keyJurors.length}
+                </span>
+                {")\n    chain · source · skeptic"}
+              </code>
+            </pre>
+            <SpecTable>
+              <SpecRow label="vault account" value={<HashScanLink kind="account" id={vault.hederaAccount} />} />
+              <SpecRow label="sealed record" value={<HashScanLink kind="topic" id={vault.topicId} />} />
+              <SpecRow label="petty cash" value={<HashScanLink kind="account" id={vault.pettyAccount} />} />
+            </SpecTable>
+          </Panel>
 
-          <Card>
-            <CardHeader title="Jurors" subtitle="Resolved from the dissent.jurors record." />
-            <ul className="space-y-3.5 p-6">
+          <Panel>
+            <PanelHead label="jurors" />
+            <ul className="divide-y divide-line">
               {vault.rules.jurors.map((j) => (
-                <li key={j}>
-                  <EnsName name={j} href={`/juror/${j}`} verified={vault.keyJurors.includes(j)} />
+                <li key={j} className="px-5 py-3">
+                  <EnsName name={j} href={`/juror/${j}`} verified={vault.keyJurors.includes(j)} size={18} />
                 </li>
               ))}
             </ul>
-          </Card>
+          </Panel>
         </Reveal>
       </div>
     </div>

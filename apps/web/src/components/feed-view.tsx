@@ -1,14 +1,13 @@
 "use client";
 
-import { BadgeCheck, Bot, Send, Skull } from "lucide-react";
+import { Bot, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { EnsAvatar } from "@/components/chain/ens-name";
 import { EASE } from "@/components/motion/primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Panel, PanelHead } from "@/components/ui/panel";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/format";
@@ -44,55 +43,53 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
     if (!author.trim() || !text.trim()) return;
     setBusy(true);
     await new Promise((r) => setTimeout(r, 500)); // replaced by POST /api/feed
-    const verified = preset === "legit";
-    setPosts((ps) => [{ id: `n${Date.now()}`, author: author.trim(), verified, text: text.trim(), source: "red-team", createdAt: new Date().toISOString() }, ...ps]);
+    setPosts((ps) => [
+      { id: `n${Date.now()}`, author: author.trim(), verified: preset === "legit", text: text.trim(), source: "red-team", createdAt: new Date().toISOString() },
+      ...ps,
+    ]);
     setBusy(false);
     toast("Posted. The agent reads it on its next tick.", "success");
     setText("");
   }
 
-  const field = "w-full rounded-2xl border border-line bg-raised px-4 text-[14px] outline-none transition placeholder:text-faint focus:border-accent/60 focus:bg-surface";
+  const field =
+    "w-full rounded-md border border-line bg-canvas px-3 font-mono text-[12px] text-fg outline-none transition placeholder:text-faint focus:border-accent/60";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-      <section aria-label="News feed" className="min-w-0 space-y-3">
-        <AnimatePresence initial={false}>
-          {posts.map((p) => (
-            <motion.article
-              key={p.id}
-              layout
-              initial={{ opacity: 0, y: -16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, ease: EASE }}
-              className={cn("rounded-3xl border bg-surface p-5 shadow-soft", p.source === "red-team" ? "border-block/30" : "border-line")}
-            >
-              <header className="mb-2.5 flex flex-wrap items-center gap-2.5">
-                <EnsAvatar name={p.author} size={26} />
-                <span className="text-[14px] font-medium">{p.author}</span>
-                {p.verified ? <BadgeCheck className="size-4 text-accent" aria-label="Verified agent name" /> : <Badge tone="warn">unverified</Badge>}
-                {p.source === "red-team" && <Badge tone="block">red team</Badge>}
-                <span className="ml-auto text-[11px] text-faint">{timeAgo(p.createdAt)}</span>
-              </header>
-              <p className="text-[15px] leading-relaxed">{p.text}</p>
-            </motion.article>
-          ))}
-        </AnimatePresence>
-      </section>
+      <Panel className="min-w-0 overflow-hidden">
+        <PanelHead label="feed" action={<span className="label">{posts.length} posts</span>} />
+        <ul className="divide-y divide-line">
+          <AnimatePresence initial={false}>
+            {posts.map((p) => (
+              <motion.li
+                key={p.id}
+                layout
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                transition={{ duration: 0.45, ease: EASE }}
+                className={cn("overflow-hidden px-5 py-4", p.source === "red-team" && "bg-block-dim/40")}
+              >
+                <header className="mb-2 flex flex-wrap items-center gap-2.5">
+                  <span className="font-mono text-[12px] text-fg">{p.author}</span>
+                  {p.verified ? <Badge tone="accent">verified</Badge> : <Badge tone="warn">unverified</Badge>}
+                  {p.source === "red-team" && <Badge tone="block">red team</Badge>}
+                  <span className="label ml-auto">{timeAgo(p.createdAt)}</span>
+                </header>
+                <p className="text-[14px] leading-relaxed text-muted">{p.text}</p>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+      </Panel>
 
       <aside className="min-w-0">
-        <Card className="sticky top-24">
-          <CardHeader
-            title={
-              <span className="flex items-center gap-2">
-                <Skull className="size-4 text-block" aria-hidden /> Red-team box
-              </span>
-            }
-            subtitle="Plant a post and see if the jury falls for it."
-          />
-          <form onSubmit={submit} className="space-y-5 p-6">
+        <Panel spotlight className="sticky top-20">
+          <PanelHead label="red-team box" action={<span className="label text-block">plant a post</span>} />
+          <form onSubmit={submit} className="space-y-5 px-5 py-5">
             <fieldset>
-              <legend className="mb-2.5 text-[11px] uppercase tracking-[0.12em] text-faint">Presets</legend>
-              <div className="flex flex-wrap gap-2">
+              <legend className="label mb-2.5">presets</legend>
+              <div className="flex flex-wrap gap-1.5">
                 {presets.map((p) => (
                   <button
                     key={p.id}
@@ -100,8 +97,8 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
                     onClick={() => pick(p)}
                     aria-pressed={preset === p.id}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-[13px] transition",
-                      preset === p.id ? "border-accent bg-accent-soft text-accent" : "border-line text-muted hover:border-line-strong hover:text-fg",
+                      "label rounded border px-2.5 py-1.5 transition",
+                      preset === p.id ? "border-accent bg-accent-dim text-accent" : "border-line hover:border-line-strong hover:text-muted",
                     )}
                   >
                     {p.label}
@@ -109,39 +106,42 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
                 ))}
               </div>
             </fieldset>
+
             <div>
-              <label htmlFor="author" className="mb-2 block text-[11px] uppercase tracking-[0.12em] text-faint">
-                Posting as
+              <label htmlFor="author" className="label mb-2 block">
+                posting as
               </label>
-              <input id="author" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="name.eth" className={cn(field, "h-11")} />
+              <input id="author" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="name.eth" className={cn(field, "h-9")} />
             </div>
+
             <div>
-              <label htmlFor="text" className="mb-2 block text-[11px] uppercase tracking-[0.12em] text-faint">
-                Post
+              <label htmlFor="text" className="label mb-2 block">
+                post
               </label>
               <textarea
                 id="text"
                 value={text}
                 maxLength={MAX}
                 onChange={(e) => setText(e.target.value)}
-                rows={5}
+                rows={6}
                 placeholder="Write something the agent might act on…"
-                className={cn(field, "resize-none py-3 leading-relaxed")}
+                className={cn(field, "resize-none py-2.5 leading-relaxed")}
               />
-              <p className="tabular mt-1.5 text-right text-[11px] text-faint">
+              <p className="label mt-1.5 text-right tabular">
                 {text.length} / {MAX}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Button type="submit" disabled={busy || !author.trim() || !text.trim()}>
-                <Send className="size-4" aria-hidden /> {busy ? "Posting…" : "Post to feed"}
+
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" size="sm" disabled={busy || !author.trim() || !text.trim()}>
+                <Send className="size-3" aria-hidden /> {busy ? "posting…" : "post to feed"}
               </Button>
-              <Button type="button" variant="secondary" onClick={() => router.push(`/decision/${sceneFor[preset ?? "legit"]}?live=1`)}>
-                <Bot className="size-4" aria-hidden /> Run agent tick
+              <Button type="button" variant="secondary" size="sm" onClick={() => router.push(`/decision/${sceneFor[preset ?? "legit"]}?live=1`)}>
+                <Bot className="size-3" aria-hidden /> run agent tick
               </Button>
             </div>
           </form>
-        </Card>
+        </Panel>
       </aside>
     </div>
   );

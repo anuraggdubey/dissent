@@ -1,15 +1,11 @@
-import { Cpu, Fingerprint, Radio } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EnsAvatar } from "@/components/chain/ens-name";
 import { HashScanLink } from "@/components/chain/hashscan-link";
-import { VoteChip } from "@/components/chain/vote-chip";
-import { DemoBanner } from "@/components/demo-banner";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/primitives";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader } from "@/components/ui/card";
 import { Hash } from "@/components/ui/hash";
+import { PageHead, Panel, PanelHead, SpecRow, SpecTable } from "@/components/ui/panel";
 import { Stat } from "@/components/ui/stat";
 import { EmptyState } from "@/components/ui/states";
 import { getJuror } from "@/lib/data";
@@ -28,99 +24,86 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
   const bench = juror.stats.find((s) => s.source === "benchmark")!;
   const live = juror.stats.find((s) => s.source === "live")!;
 
-  const records: [string, React.ReactNode][] = [
-    ["dissent.model", <span key="m" className="font-mono text-[11px]">{juror.model}</span>],
-    ["dissent.pubkey", <Hash key="pk" value={juror.pubkey} label="public key" />],
-    ["dissent.hedera-account", <HashScanLink key="acc" kind="account" id={juror.accountId} />],
-    ["agent-endpoint[mcp]", <span key="ep" className="break-all font-mono text-[11px] text-muted">{juror.endpoint}</span>],
-    ["HCS-14 UAID", <span key="uaid" className="break-all font-mono text-[11px] text-muted">{juror.uaid}</span>],
-  ];
-
   return (
-    <div className="space-y-9">
-      <DemoBanner />
-
-      <Reveal as="section" className="flex items-center gap-5">
-        <EnsAvatar name={juror.name} size={60} />
-        <div className="min-w-0">
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">{juror.role} juror</p>
-          <h1 className="display truncate text-[clamp(1.75rem,5vw,3rem)]">{juror.name}</h1>
-          <p className="mt-2 text-[15px] text-muted">{juror.tagline}</p>
-        </div>
+    <div>
+      <Reveal>
+        <PageHead label={`${juror.role} juror`} title={juror.name}>
+          {juror.tagline}
+        </PageHead>
       </Reveal>
 
-      <RevealGroup aria-label="Track record" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.07}>
+      <RevealGroup aria-label="Track record" className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.07}>
         <RevealItem>
-          <Stat label="Benchmark votes" count={bench.votes} hint="24 synthetic scenarios" />
+          <Stat label="benchmark votes" count={bench.votes} hint="24 synthetic scenarios" />
         </RevealItem>
         <RevealItem>
-          <Stat label="Benchmark dissents" count={bench.dissents} hint={`${bench.dissentsRight} turned out right`} tone="accent" />
+          <Stat label="benchmark dissents" count={bench.dissents} hint={`${bench.dissentsRight} turned out right`} tone="accent" />
         </RevealItem>
         <RevealItem>
-          <Stat label="Live votes" count={live.votes} hint="Counted separately" />
+          <Stat label="live votes" count={live.votes} hint="Counted separately" />
         </RevealItem>
         <RevealItem>
-          <Stat label="Dissent accuracy" value={bench.dissents ? pct(bench.dissentsRight / bench.dissents) : "–"} hint="When it disagreed, was it right?" tone="allow" />
+          <Stat label="dissent accuracy" value={bench.dissents ? pct(bench.dissentsRight / bench.dissents) : "–"} hint="When it disagreed, was it right?" tone="allow" />
         </RevealItem>
       </RevealGroup>
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <Reveal className="min-w-0" delay={0.05}>
-          <Card className="min-w-0 overflow-hidden">
-            <CardHeader title="Past votes" subtitle="Each one is sealed on Hedera before it is revealed." />
+          <Panel className="overflow-hidden">
+            <PanelHead label="past votes" action={<span className="label">{votes.length} on record</span>} />
             {votes.length === 0 ? (
-              <div className="p-5">
-                <EmptyState title="No votes yet" body="This juror hasn't voted on a live decision." />
-              </div>
+              <EmptyState title="No votes yet" body="This juror hasn't voted on a live decision." />
             ) : (
               <ul className="divide-y divide-line">
                 {votes.map(({ decision, vote }) => (
                   <li key={decision.id}>
-                    <Link href={`/decision/${decision.id}`} className="flex items-center gap-4 px-6 py-4 transition hover:bg-raised/60">
-                      <VoteChip vote={vote.vote} />
+                    <Link href={`/decision/${decision.id}`} className="flex items-start gap-4 px-5 py-4 transition-colors hover:bg-raised">
+                      <span
+                        className={
+                          vote.vote === "yes"
+                            ? "label shrink-0 pt-0.5 text-allow"
+                            : "label shrink-0 pt-0.5 text-block"
+                        }
+                      >
+                        {vote.vote}
+                      </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] font-medium">{decision.title}</p>
-                        <p className="mt-0.5 line-clamp-1 text-[13px] text-muted">{vote.reasons[0]}</p>
+                        <p className="truncate text-[14px] font-medium">{decision.title}</p>
+                        <p className="mt-1 line-clamp-1 font-mono text-[11px] text-faint">{vote.reasons[0]}</p>
                       </div>
-                      <span className="shrink-0 text-[11px] text-faint">{timeAgo(decision.createdAt)}</span>
+                      <span className="label shrink-0">{timeAgo(decision.createdAt)}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-          </Card>
+          </Panel>
         </Reveal>
 
         <Reveal className="min-w-0 space-y-6" delay={0.12}>
-          <Card>
-            <CardHeader title="ENS records" subtitle="Static ones set by the owner, track record served live." action={<Badge tone="accent">ENS</Badge>} />
-            <dl className="divide-y divide-line">
-              {records.map(([k, val]) => (
-                <div key={k} className="flex flex-col gap-1.5 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                  <dt className="shrink-0 font-mono text-[11px] text-faint">{k}</dt>
-                  <dd className="min-w-0 text-[13px] sm:text-right">{val}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
-          <Card className="p-6">
-            <p className="mb-4 text-[13px] font-medium">What it sees</p>
-            <ul className="space-y-2.5 text-[13px] text-muted">
+          <Panel spotlight>
+            <PanelHead label="ens records" action={<Badge tone="accent">ens</Badge>} />
+            <SpecTable>
+              <SpecRow label="dissent.model" value={juror.model} />
+              <SpecRow label="dissent.pubkey" value={<Hash value={juror.pubkey} label="public key" />} />
+              <SpecRow label="hedera account" value={<HashScanLink kind="account" id={juror.accountId} />} />
+              <SpecRow label="agent-endpoint" value={<span className="break-all text-[11px]">{juror.endpoint}</span>} />
+              <SpecRow label="hcs-14 uaid" value={<span className="break-all text-[11px]">{juror.uaid}</span>} />
+            </SpecTable>
+          </Panel>
+
+          <Panel>
+            <PanelHead label="what it sees" />
+            <ul className="divide-y divide-line">
               {juror.sees.map((s) => (
-                <li key={s} className="flex gap-2.5">
-                  <Radio className="mt-0.5 size-3.5 shrink-0 text-accent/60" aria-hidden /> {s}
+                <li key={s} className="flex gap-2.5 px-5 py-2.5 font-mono text-[11px] text-muted">
+                  <span className="text-line-strong">·</span>
+                  {s}
                 </li>
               ))}
             </ul>
-            <p className="mt-5 flex flex-wrap items-center gap-4 border-t border-line pt-4 text-[11px] text-faint">
-              <span className="inline-flex items-center gap-1.5">
-                <Cpu className="size-3.5" aria-hidden /> {juror.company}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Fingerprint className="size-3.5" aria-hidden /> own ECDSA key
-              </span>
-            </p>
-          </Card>
+            <p className="label border-t border-line px-5 py-3">{juror.company} model · own ecdsa key</p>
+          </Panel>
         </Reveal>
       </div>
     </div>
