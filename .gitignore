@@ -1,0 +1,78 @@
+# Secrets: never commit these. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+keys/
+secrets/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Hosting
+.vercel/
+
+# Smart contracts (Hardhat)
+contracts/artifacts/
+contracts/cache/
+contracts/types/
+contracts/ignition/deployments/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# AI tool local state (not part of the project)
+.claude/
+CLAUDE.md
+
+# Scratch space and private working notes
+tmp/
+scratch/
+docs/Dissent build checklist.md
+
+# Extra build/cache output
+.turbo/
+.cache/
+.eslintcache
+.parcel-cache/
+*.tgz
+
+# Package manager debug logs
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Hardhat local node / coverage
+contracts/coverage/
+contracts/coverage.json
+contracts/.openzeppelin/unknown-*.json
+
+# Env variants (templates stay tracked)
+.env*.local
+!.env.example
+
+# Misc OS/editor junk
+desktop.ini
+*.swp
+*~
+.vs/

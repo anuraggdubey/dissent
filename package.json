@@ -1,0 +1,33 @@
+{
+  "name": "dissent",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @dissent/web dev",
+    "dev:chain": "pnpm --filter @dissent/juror-chain dev",
+    "dev:source": "pnpm --filter @dissent/juror-source dev",
+    "dev:skeptic": "pnpm --filter @dissent/juror-skeptic dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run --passWithNoTests",
+    "format": "prettier --write .",
+    "db:generate": "pnpm --filter @dissent/shared db:generate",
+    "db:migrate": "pnpm --filter @dissent/shared db:migrate",
+    "setup:hedera": "pnpm --filter @dissent/scripts setup:hedera",
+    "setup:ens": "pnpm --filter @dissent/scripts setup:ens",
+    "setup:bloxchain": "pnpm --filter @dissent/scripts setup:bloxchain",
+    "verify": "pnpm --filter @dissent/scripts verify"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "prettier": {
+    "semi": true,
+    "singleQuote": false,
+    "printWidth": 100,
+    "trailingComma": "all"
+  }
+}

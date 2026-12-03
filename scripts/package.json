@@ -1,0 +1,26 @@
+{
+  "name": "@dissent/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup:hedera": "tsx setup-hedera.ts",
+    "setup:ens": "tsx setup-ens.ts",
+    "setup:bloxchain": "tsx setup-bloxchain.ts",
+    "verify": "tsx verify.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bloxchain/sdk": "^2.0.2",
+    "@dissent/shared": "workspace:*",
+    "@hashgraph/sdk": "^2.81.0",
+    "@hashgraphonline/standards-sdk": "^0.1.192",
+    "dotenv": "^18.0.10",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
