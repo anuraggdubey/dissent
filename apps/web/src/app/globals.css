@@ -1,1 +1,119 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Court palette: ink and ivory, one gold accent. Verdicts are the only saturated colours. */
+:root {
+  --canvas: #f6f3ec;
+  --surface: #fffdf8;
+  --raised: #efeadd;
+  --line: #ddd5c3;
+  --fg: #17171c;
+  --muted: #5f6070;
+  --accent: #8a6516;
+  --accent-soft: #f1e6c6;
+  --allow: #1b7a52;
+  --allow-soft: #d9efe4;
+  --block: #b92d33;
+  --block-soft: #f7dcdd;
+  --warn: #946200;
+  --warn-soft: #f6e9c8;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0a0c11;
+  --surface: #11141b;
+  --raised: #171b24;
+  --line: #242a37;
+  --fg: #ece9e0;
+  --muted: #8d92a3;
+  --accent: #d4ab52;
+  --accent-soft: #2a2312;
+  --allow: #45c08b;
+  --allow-soft: #102a20;
+  --block: #f0565c;
+  --block-soft: #331417;
+  --warn: #e0b04c;
+  --warn-soft: #2d2410;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-allow: var(--allow);
+  --color-allow-soft: var(--allow-soft);
+  --color-block: var(--block);
+  --color-block-soft: var(--block-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background: var(--canvas);
+  color: var(--fg);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+/* Subtle paper grain and a warm glow at the top of every page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 28rem at 50% -8rem, color-mix(in oklab, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at 100% 100%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 70%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--raised) 25%, color-mix(in oklab, var(--raised) 60%, var(--line)) 50%, var(--raised) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
