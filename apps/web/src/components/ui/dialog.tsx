@@ -20,21 +20,21 @@ export function Dialog({ open, onClose, title, description, children }: { open: 
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="dialog-title"
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-3xl border border-line bg-surface p-0 text-fg shadow-float backdrop:bg-fg/25 backdrop:backdrop-blur-sm"
     >
-      <div className="p-6">
+      <div className="p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="dialog-title" className="font-serif text-2xl tracking-tight">
+            <h2 id="dialog-title" className="display text-2xl">
               {title}
             </h2>
-            {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
+            {description && <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-muted hover:bg-raised hover:text-fg">
-            <X className="size-5" />
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1.5 text-muted transition hover:bg-raised hover:text-fg">
+            <X className="size-4.5" />
           </button>
         </div>
-        <div className="mt-5">{children}</div>
+        <div className="mt-6">{children}</div>
       </div>
     </dialog>
   );

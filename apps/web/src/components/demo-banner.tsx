@@ -3,8 +3,8 @@ import { MOCK_MODE } from "@/lib/mock";
 export function DemoBanner() {
   if (!MOCK_MODE) return null;
   return (
-    <div className="border-b border-warn/30 bg-warn-soft px-4 py-1.5 text-center text-xs text-warn">
-      Preview with sample data. Live Hedera, ENS and AI results are wired in as the backend lands.
-    </div>
+    <p className="mx-auto mb-6 w-fit rounded-full border border-warn/25 bg-warn-soft px-4 py-1.5 text-center text-[11px] font-medium text-warn">
+      Preview with sample data · live Hedera, ENS and AI results land with the backend
+    </p>
   );
 }

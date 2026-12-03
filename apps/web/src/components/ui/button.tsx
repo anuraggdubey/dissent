@@ -5,20 +5,20 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-canvas hover:brightness-110 shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent)_60%,black)_inset]",
-  secondary: "border border-line bg-surface text-fg hover:bg-raised",
+  primary: "bg-fg text-canvas hover:bg-fg/90 shadow-soft",
+  secondary: "border border-line bg-surface text-fg hover:border-line-strong hover:bg-raised shadow-soft",
   ghost: "text-muted hover:bg-raised hover:text-fg",
-  danger: "bg-block text-white hover:brightness-110",
+  danger: "bg-block text-white hover:brightness-110 shadow-soft",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-8 gap-1.5 px-3 text-sm",
-  md: "h-10 gap-2 px-4 text-sm",
-  lg: "h-12 gap-2.5 px-6 text-base",
+  sm: "h-8 gap-1.5 px-3.5 text-[13px]",
+  md: "h-10 gap-2 px-5 text-sm",
+  lg: "h-12 gap-2.5 px-7 text-[15px]",
 };
 
 export function buttonClasses(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex select-none items-center justify-center rounded-lg font-medium transition active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex select-none items-center justify-center rounded-full font-medium tracking-[-0.01em] transition-all duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
     variants[variant],
     sizes[size],
     className,

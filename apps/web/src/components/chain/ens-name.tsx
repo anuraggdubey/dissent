@@ -17,7 +17,7 @@ export function EnsAvatar({ name, size = 24 }: { name: string; size?: number }) 
       style={{
         width: size,
         height: size,
-        background: `conic-gradient(from ${h}deg, hsl(${h} 55% 55%), hsl(${(h + 70) % 360} 60% 45%), hsl(${(h + 140) % 360} 50% 60%), hsl(${h} 55% 55%))`,
+        background: `conic-gradient(from ${h}deg, hsl(${h} 70% 62%), hsl(${(h + 70) % 360} 72% 56%), hsl(${(h + 150) % 360} 65% 66%), hsl(${h} 70% 62%))`,
       }}
     />
   );
@@ -39,14 +39,16 @@ export function EnsName({
   const inner = (
     <>
       <EnsAvatar name={name} size={size} />
-      <span className="truncate font-medium">{name}</span>
+      <span className="truncate text-sm font-medium">{name}</span>
       {verified === true && <BadgeCheck className="size-4 shrink-0 text-accent" aria-label="Verified agent name" />}
-      {verified === false && <span className="shrink-0 rounded border border-warn/40 bg-warn-soft px-1.5 text-[10px] font-medium uppercase tracking-wide text-warn">unverified</span>}
+      {verified === false && (
+        <span className="shrink-0 rounded-full border border-warn/25 bg-warn-soft px-2 py-0.5 text-[10px] font-medium text-warn">unverified</span>
+      )}
     </>
   );
-  const cls = cn("inline-flex min-w-0 max-w-full items-center gap-2", className);
+  const cls = cn("inline-flex min-w-0 max-w-full items-center gap-2.5", className);
   return href ? (
-    <Link href={href} className={cn(cls, "hover:text-accent")}>
+    <Link href={href} className={cn(cls, "transition hover:text-accent")}>
       {inner}
     </Link>
   ) : (

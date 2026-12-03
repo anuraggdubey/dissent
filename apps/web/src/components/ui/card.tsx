@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 export function Card({ className, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl border border-line bg-surface/80 backdrop-blur-sm", className)} {...rest} />;
+  return <div className={cn("rounded-3xl border border-line bg-surface shadow-soft", className)} {...rest} />;
 }
 
 export function CardHeader({
@@ -16,9 +16,9 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-start justify-between gap-4 border-b border-line px-5 py-4", className)}>
+    <div className={cn("flex items-start justify-between gap-4 border-b border-line px-6 py-5", className)}>
       <div className="min-w-0">
-        <h2 className="font-serif text-lg leading-tight tracking-tight">{title}</h2>
+        <h2 className="headline text-[17px]">{title}</h2>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
       {action}
@@ -26,12 +26,20 @@ export function CardHeader({
   );
 }
 
+export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-muted shadow-soft", className)}>
+      {children}
+    </span>
+  );
+}
+
 export function SectionTitle({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-8">
-      {eyebrow && <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-accent">{eyebrow}</p>}
-      <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">{title}</h1>
-      {children && <p className="mt-3 max-w-2xl text-muted">{children}</p>}
+    <div className="mb-10">
+      {eyebrow && <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">{eyebrow}</p>}
+      <h1 className="display text-4xl sm:text-5xl">{title}</h1>
+      {children && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">{children}</p>}
     </div>
   );
 }

@@ -6,12 +6,12 @@ export function VoteChip({ vote, className }: { vote: "yes" | "no"; className?: 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold uppercase tracking-wider",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em]",
         yes ? "bg-allow-soft text-allow" : "bg-block-soft text-block",
         className,
       )}
     >
-      {yes ? <Check className="size-3.5" aria-hidden /> : <X className="size-3.5" aria-hidden />}
+      {yes ? <Check className="size-3" aria-hidden /> : <X className="size-3" aria-hidden />}
       {vote}
     </span>
   );

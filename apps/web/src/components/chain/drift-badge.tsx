@@ -12,7 +12,7 @@ export function checkDrift(v: Vault) {
 export function DriftBadge({ vault }: { vault: Vault }) {
   const d = checkDrift(vault);
   return d.ok ? (
-    <Badge tone="allow" dot>
+    <Badge tone="allow">
       <ShieldCheck className="size-3.5" aria-hidden /> ENS and key agree
     </Badge>
   ) : (

@@ -3,6 +3,7 @@
 import { CheckCircle2, Info, XCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useState } from "react";
+import { EASE } from "@/components/motion/primitives";
 import { cn } from "@/lib/cn";
 
 type Kind = "success" | "error" | "info";
@@ -28,25 +29,27 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex flex-col items-center gap-2 px-4" aria-live="polite">
         <AnimatePresence>
           {toasts.map((t) => {
             const Icon = icons[t.kind];
             return (
               <motion.div
                 key={t.id}
-                initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                layout
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8 }}
+                exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                transition={{ duration: 0.45, ease: EASE }}
                 className={cn(
-                  "pointer-events-auto flex items-center gap-2.5 rounded-xl border bg-surface px-4 py-3 text-sm shadow-xl",
-                  t.kind === "success" && "border-allow/40",
-                  t.kind === "error" && "border-block/40",
+                  "pointer-events-auto flex items-center gap-2.5 rounded-full border bg-surface px-5 py-3 text-sm shadow-float",
+                  t.kind === "success" && "border-allow/30",
+                  t.kind === "error" && "border-block/30",
                   t.kind === "info" && "border-line",
                 )}
                 role="status"
               >
-                <Icon className={cn("size-4", t.kind === "success" && "text-allow", t.kind === "error" && "text-block", t.kind === "info" && "text-accent")} />
+                <Icon className={cn("size-4 shrink-0", t.kind === "success" && "text-allow", t.kind === "error" && "text-block", t.kind === "info" && "text-accent")} />
                 {t.message}
               </motion.div>
             );
