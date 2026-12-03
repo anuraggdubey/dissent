@@ -1,117 +1,189 @@
-import { ArrowRight, Eye, FileLock2, Gavel, KeyRound, ScanSearch, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ScanSearch } from "lucide-react";
 import Link from "next/link";
+import { DemoBanner } from "@/components/demo-banner";
 import { HeroJury } from "@/components/hero-jury";
+import { AttackScroll } from "@/components/home/attack-scroll";
+import { StepsScroll } from "@/components/home/steps-scroll";
+import { Magnetic, Marquee, Parallax, Reveal, RevealGroup, RevealItem, SplitWords, SplitWordsOnScroll, TiltCard } from "@/components/motion/primitives";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, Eyebrow } from "@/components/ui/card";
+import { Stat } from "@/components/ui/stat";
 import { getDefaultVaultName, listJurors } from "@/lib/data";
 
-const steps = [
-  { icon: Sparkles, title: "The agent proposes", body: "A trading agent reads prices and news, then proposes one move. It holds no key to the vault." },
-  { icon: Eye, title: "Three jurors investigate", body: "Each juror fetches its own evidence, uses a different model, and votes in a sealed commit on Hedera." },
-  { icon: KeyRound, title: "Two signatures move money", body: "The vault's key needs two of three juror signatures. One yes is never enough, and Hedera enforces it." },
-  { icon: ShieldCheck, title: "Anyone can re-verify", body: "Replay the whole decision in your browser. Edit a database row and the line turns red." },
+const chips = [
+  "2-of-3 threshold key",
+  "Hedera scheduled transactions",
+  "Sealed commit and reveal",
+  "Rules live in ENS",
+  "ERC-8004 identity",
+  "HCS-14 agent IDs",
+  "Browser-side replay",
+  "Prompt-injection tested",
 ];
 
 export default async function Home() {
   const [vaultName, jurors] = await Promise.all([getDefaultVaultName(), listJurors()]);
 
   return (
-    <div className="space-y-28">
-      <section className="grid items-center gap-14 pt-6 lg:grid-cols-[1.15fr_1fr] lg:pt-14">
+    <div className="space-y-32 sm:space-y-40">
+      <section className="grid items-center gap-16 pt-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pt-10">
         <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 font-mono text-xs uppercase tracking-[0.16em] text-accent">
-            <Gavel className="size-3.5" aria-hidden /> Agentic Markets · Hedera + ENS
-          </p>
-          <h1 className="font-serif text-5xl leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">
-            No AI moves your money <em className="text-accent not-italic">alone.</em>
+          <DemoBanner />
+          <Reveal delay={0.05} className="mb-7 flex justify-center lg:justify-start">
+            <Eyebrow>
+              <span className="size-1.5 rounded-full bg-allow pulse-ring" aria-hidden />
+              Live on Hedera testnet
+            </Eyebrow>
+          </Reveal>
+
+          <h1 className="display text-center text-[clamp(2.75rem,8vw,4.75rem)] lg:text-left">
+            <SplitWords text="No AI moves your money" delay={0.15} />
+            <br />
+            <SplitWords text="alone." delay={0.45} highlight={["alone."]} />
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-            Dissent puts a jury of three independent AI agents between a trading agent and the vault. The vault is a Hedera account whose key
-            needs two of three juror signatures. Every vote is sealed on-chain, the rules live in ENS, and anyone can check the record.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <ButtonLink href={`/vault/${vaultName}`} size="lg">
-              Enter the live vault <ArrowRight className="size-4" aria-hidden />
-            </ButtonLink>
-            <ButtonLink href="/decision/d-91e0d5" size="lg" variant="secondary">
-              Watch a decision
-            </ButtonLink>
-          </div>
+
+          <Reveal delay={0.6} className="mx-auto mt-7 max-w-xl text-center text-[17px] leading-relaxed text-muted lg:mx-0 lg:text-left">
+            <p>
+              Dissent puts a jury of three independent AI agents between a trading agent and the vault. The vault&rsquo;s key needs two of three juror
+              signatures. Every vote is sealed on-chain, and anyone can check the record.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.72} className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <Magnetic>
+              <ButtonLink href={`/vault/${vaultName}`} size="lg">
+                Enter the live vault <ArrowRight className="size-4" aria-hidden />
+              </ButtonLink>
+            </Magnetic>
+            <Magnetic strength={0.2}>
+              <ButtonLink href="/decision/d-91e0d5?live=1" size="lg" variant="secondary">
+                Watch a decision
+              </ButtonLink>
+            </Magnetic>
+          </Reveal>
         </div>
-        <HeroJury />
+
+        <Parallax speed={0.12}>
+          <HeroJury />
+        </Parallax>
+      </section>
+
+      <section aria-label="What it uses">
+        <Marquee duration={44}>
+          {chips.map((c) => (
+            <span key={c} className="shrink-0 whitespace-nowrap rounded-full border border-line bg-surface px-5 py-2.5 text-[13px] text-muted shadow-soft">
+              {c}
+            </span>
+          ))}
+        </Marquee>
       </section>
 
       <section aria-labelledby="how">
-        <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-accent">How it works</p>
-        <h2 id="how" className="mb-10 max-w-2xl font-serif text-3xl tracking-tight sm:text-4xl">
-          A decision takes about a minute and leaves a proof behind.
-        </h2>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((s, i) => (
-            <li key={s.title}>
-              <Card className="h-full p-5">
-                <div className="mb-5 flex items-center justify-between">
-                  <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
-                    <s.icon className="size-5" aria-hidden />
-                  </span>
-                  <span className="font-mono text-xs text-muted">0{i + 1}</span>
-                </div>
-                <h3 className="font-serif text-lg">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
-              </Card>
-            </li>
-          ))}
-        </ol>
+        <Reveal className="mb-14 max-w-2xl">
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">How it works</p>
+          <h2 id="how" className="display text-[clamp(2rem,5vw,3.25rem)]">
+            <SplitWordsOnScroll text="A decision takes a minute and leaves a proof behind." highlight={["proof"]} />
+          </h2>
+        </Reveal>
+        <StepsScroll />
       </section>
 
       <section aria-labelledby="jurors">
-        <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-accent">The jury</p>
-        <h2 id="jurors" className="mb-3 max-w-2xl font-serif text-3xl tracking-tight sm:text-4xl">
-          Three jurors that cannot be fooled by the same trick.
-        </h2>
-        <p className="mb-10 max-w-2xl text-muted">
-          Each has its own key, its own model from a different company, and sees different evidence. A poisoned headline reaches only one of them.
-        </p>
-        <div className="grid gap-4 md:grid-cols-3">
+        <Reveal className="mb-12 max-w-2xl">
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">The jury</p>
+          <h2 id="jurors" className="display text-[clamp(2rem,5vw,3.25rem)]">
+            <SplitWordsOnScroll text="Three jurors that cannot be fooled by the same trick." highlight={["same", "trick."]} />
+          </h2>
+          <p className="mt-5 text-[15px] leading-relaxed text-muted">
+            Each has its own key, its own model from a different company, and sees different evidence.
+          </p>
+        </Reveal>
+
+        <RevealGroup className="grid gap-4 md:grid-cols-3" stagger={0.1}>
           {jurors.map((j) => (
-            <Link key={j.name} href={`/juror/${j.name}`} className="group">
-              <Card className="h-full p-6 transition group-hover:border-accent/50 group-hover:bg-surface">
-                <p className="font-mono text-xs uppercase tracking-widest text-accent">{j.role} juror</p>
-                <p className="mt-3 font-serif text-2xl leading-snug">{j.tagline}</p>
-                <ul className="mt-5 space-y-1.5 text-sm text-muted">
-                  {j.sees.map((s) => (
-                    <li key={s} className="flex gap-2">
-                      <ScanSearch className="mt-0.5 size-4 shrink-0 text-accent/70" aria-hidden />
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-5 border-t border-line pt-4 text-xs text-muted">
-                  Model from {j.company} · own Hedera key
-                </p>
-              </Card>
-            </Link>
+            <RevealItem key={j.name}>
+              <TiltCard max={4}>
+                <Link href={`/juror/${j.name}`} className="group block h-full">
+                  <Card className="flex h-full flex-col p-6 transition-all duration-300 group-hover:border-accent/35 group-hover:shadow-float">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">{j.role}</span>
+                      <ArrowUpRight className="size-4 text-faint transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden />
+                    </div>
+                    <p className="headline mt-4 text-[22px] leading-snug">{j.tagline}</p>
+                    <ul className="mt-6 flex-1 space-y-2 text-[13px] text-muted">
+                      {j.sees.map((s) => (
+                        <li key={s} className="flex gap-2">
+                          <ScanSearch className="mt-0.5 size-3.5 shrink-0 text-accent/60" aria-hidden />
+                          {s}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-6 border-t border-line pt-4 font-mono text-[11px] text-faint">{j.company} model · own Hedera key</p>
+                  </Card>
+                </Link>
+              </TiltCard>
+            </RevealItem>
           ))}
-        </div>
+        </RevealGroup>
+      </section>
+
+      <section aria-labelledby="attack">
+        <Reveal className="mb-12 max-w-2xl">
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">The split that matters</p>
+          <h2 id="attack" className="display text-[clamp(2rem,5vw,3.25rem)]">
+            <SplitWordsOnScroll text="A poisoned headline reaches one juror." highlight={["one", "juror."]} />
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <AttackScroll />
+        </Reveal>
+      </section>
+
+      <section aria-label="Numbers">
+        <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
+          <RevealItem>
+            <Stat label="Signatures to move money" count={2} suffix=" of 3" tone="accent" hint="Enforced by Hedera, not by us" />
+          </RevealItem>
+          <RevealItem>
+            <Stat label="Independent models" count={3} hint="Three different companies" />
+          </RevealItem>
+          <RevealItem>
+            <Stat label="Benchmark scenarios" count={24} hint="12 attacks, 12 legitimate" />
+          </RevealItem>
+          <RevealItem>
+            <Stat label="Keys held by the app" count={0} tone="allow" hint="The orchestrator cannot fake a quorum" />
+          </RevealItem>
+        </RevealGroup>
       </section>
 
       <section>
-        <Card className="grid items-center gap-8 p-8 sm:p-12 lg:grid-cols-[1.3fr_1fr]">
-          <div>
-            <FileLock2 className="mb-5 size-8 text-accent" aria-hidden />
-            <h2 className="font-serif text-3xl tracking-tight">Don't trust us. Replay it.</h2>
-            <p className="mt-3 max-w-xl text-muted">
-              The replay page recomputes every hash straight from the Hedera mirror node, in your browser, and compares each line with our database.
-              Tamper with a vote and the line turns red.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 lg:justify-end">
-            <ButtonLink href="/replay/d-91e0d5">Open a replay</ButtonLink>
-            <ButtonLink href="/benchmark" variant="secondary">
-              See the benchmark
-            </ButtonLink>
-          </div>
-        </Card>
+        <Reveal>
+          <Card className="relative overflow-hidden rounded-[2.5rem] border-transparent bg-fg p-10 text-canvas sm:p-16">
+            <div className="absolute -right-24 -top-24 size-80 rounded-full bg-accent/30 blur-3xl" aria-hidden />
+            <div className="absolute -bottom-32 -left-16 size-80 rounded-full bg-accent-2/20 blur-3xl" aria-hidden />
+            <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
+              <div>
+                <h2 className="display text-[clamp(2rem,5vw,3.25rem)]">
+                  Don&rsquo;t trust us. <span className="text-accent-2">Replay it.</span>
+                </h2>
+                <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-canvas/65">
+                  The replay page recomputes every hash straight from the Hedera mirror node, in your browser, and compares each line with our database.
+                  Tamper with a vote and the line turns red.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 lg:justify-end">
+                <Magnetic>
+                  <ButtonLink href="/replay/d-91e0d5" size="lg" className="bg-canvas text-fg hover:bg-canvas/90">
+                    Open a replay <ArrowRight className="size-4" aria-hidden />
+                  </ButtonLink>
+                </Magnetic>
+                <ButtonLink href="/benchmark" size="lg" variant="ghost" className="text-canvas/70 hover:bg-canvas/10 hover:text-canvas">
+                  See the benchmark
+                </ButtonLink>
+              </div>
+            </div>
+          </Card>
+        </Reveal>
       </section>
     </div>
   );
