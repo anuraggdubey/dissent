@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { shorten } from "@/lib/format";
 
@@ -14,11 +13,10 @@ export function HashScanLink({ kind, id, label, className }: { kind: Kind; id: s
       href={hashscanUrl(kind, id)}
       target="_blank"
       rel="noreferrer noopener"
-      className={cn("group inline-flex items-center gap-1 font-mono text-[11px] text-accent transition hover:text-accent-2", className)}
+      className={cn("font-mono text-[11px] text-accent underline decoration-accent/30 underline-offset-4 transition hover:decoration-accent", className)}
       title={`Open ${id} on HashScan`}
     >
       {label ?? shorten(id, 14, 8)}
-      <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
       <span className="sr-only">(opens HashScan)</span>
     </a>
   );

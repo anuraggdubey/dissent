@@ -20,13 +20,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#08080a" },
-    { media: "(prefers-color-scheme: light)", color: "#fcfcfb" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#070709" },
   ],
 };
 
-// Runs before paint so a saved theme never flashes.
-const themeScript = `try{var t=localStorage.getItem('dissent-theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
+// Dark is the default; only an explicit light preference flips it, before paint.
+const themeScript = `try{if(localStorage.getItem('dissent-theme')==='light')document.documentElement.classList.add('light')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -35,19 +35,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <div className="aurora" aria-hidden />
+        <div className="glow" aria-hidden />
         <div className="grid-bg" aria-hidden />
         <ThemeProvider>
           <ToastProvider>
             <ScrollProgress />
             <a
               href="#main"
-              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-canvas"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded focus:bg-fg focus:px-3 focus:py-2 focus:text-canvas"
             >
               Skip to content
             </a>
             <Nav />
-            <main id="main" className="mx-auto w-full max-w-6xl px-5 pb-28 pt-10 sm:px-8">
+            <main id="main" className="mx-auto w-full max-w-[72rem] px-5 pb-28 pt-12 sm:px-8">
               {children}
             </main>
             <Footer />

@@ -1,4 +1,3 @@
-import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Vault } from "@/lib/types";
 
@@ -11,13 +10,5 @@ export function checkDrift(v: Vault) {
 
 export function DriftBadge({ vault }: { vault: Vault }) {
   const d = checkDrift(vault);
-  return d.ok ? (
-    <Badge tone="allow">
-      <ShieldCheck className="size-3.5" aria-hidden /> ENS and key agree
-    </Badge>
-  ) : (
-    <Badge tone="block" dot>
-      <ShieldAlert className="size-3.5" aria-hidden /> Drift: refusing to run
-    </Badge>
-  );
+  return d.ok ? <Badge tone="allow" dot>ens and key agree</Badge> : <Badge tone="block" dot>drift · refusing to run</Badge>;
 }
