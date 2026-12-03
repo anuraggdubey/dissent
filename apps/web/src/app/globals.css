@@ -276,3 +276,32 @@ body::after {
   }
   .marquee-track, .scanning::after { animation: none; }
 }
+
+/* ── Hero atmosphere ────────────────────────────────────────────── */
+
+@keyframes drift-glow {
+  0%   { transform: translate3d(-12%, -6%, 0) scale(1); opacity: 0.55; }
+  50%  { transform: translate3d(12%, 6%, 0) scale(1.16); opacity: 0.85; }
+  100% { transform: translate3d(-12%, -6%, 0) scale(1); opacity: 0.55; }
+}
+
+/* A slow wash of light moving behind the headline. */
+.hero-glow {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 0;
+  width: 58rem;
+  height: 30rem;
+  margin-left: -29rem;
+  margin-top: -15rem;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(90px);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 26%, transparent), transparent);
+  animation: drift-glow 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow { animation: none; }
+}

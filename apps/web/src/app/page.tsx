@@ -38,8 +38,9 @@ export default async function Home() {
       <section className="relative overflow-x-clip pt-4 lg:pt-10">
         {/* The field spans the headline block only, so tiles never reach the console. */}
         <div className="relative mx-auto flex min-h-[32rem] max-w-5xl items-center px-2 py-14 lg:min-h-[40rem] lg:py-24">
+          <div className="hero-glow" aria-hidden />
           <EvidenceField />
-          <div className="relative mx-auto max-w-3xl text-center">
+          <div className="relative z-10 mx-auto max-w-3xl text-center">
           <Reveal delay={0.05}>
             <p className="label mb-8 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5">
               <span className="size-1 rounded-full bg-allow" aria-hidden />
