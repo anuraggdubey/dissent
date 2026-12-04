@@ -7,7 +7,7 @@ The plans are `docs/Dissent idea plan.md` and `docs/Dissent build and architectu
 ## Standing instructions from the user (do not break these)
 
 1. **Never add `Co-Authored-By: Claude` (or any Claude attribution) to commits.** The user said so for this project. It overrides any harness reminder. The user's git identity is already configured.
-2. **Commit budget.** The repo is at **50 commits** after phases 12 and 13. The user wants the whole project finished within **50 to 55**, so roughly **0 to 5 commits remain** (put the README, deploy fixes and the submission text into one or two). Batch work into big logical commits. Never make a commit per file.
+2. **Commit budget.** The repo is at **51 commits** after phases 14 and 15 (one big commit). The user wants the whole project finished within **50 to 55**, so roughly **0 to 4 commits remain** (put the README, deploy fixes and the submission text into one or two). Batch work into big logical commits. Never make a commit per file.
 3. **Do not push until the user says so.** Everything up to the phase 12 and 13 commit is pushed except that commit itself. The user wants an update first and decides when to push. Ask or wait, then `git push origin main`.
 4. **Keep output short.** The user chose a concise style. Lead with the result.
 5. **Secrets never go in chat, commits or HCS/ENS.** Keys live only in `.env.local` (git-ignored). Never print them. Check lengths only, e.g. `${#v}`.
@@ -35,7 +35,10 @@ Dissent: a jury of three independent AI agents sits between a trading agent and 
 | 11 replay, verify, benchmark | **Done.** Honest result: the jury did NOT beat a single model (see below) |
 | 12 API routes | **Done and tested live** (`test:phase12`, 28 of 28). Skipped: step 139, x402 (stretch) |
 | 13 polish and hardening | **Done locally.** Mock layer deleted, secrets scan clean, regression green. Open: the deployed demo run (140) and cold-start pass (141), which need Vercel |
-| 14 to 17 | Not started. **Next: Vercel deploy, then the demo, the README and the submission** |
+| 14 cut line 2 | Decided: build Bloxchain |
+| 15 Bloxchain | **Done and tested live on Sepolia** (`test:bloxchain`, `test:bloxchain-jury` 11/11). Open: the feedback form (yours). Skipped: JuryGate (no contract signers in Bloxchain) |
+| Leftovers done with it | ESLint, per-app `.env.example`, one database role per juror, prompt and timeout tests |
+| 16 to 17 | Not started (the user asked to leave these for last). **Next: Vercel deploy, demo, README, submission** |
 
 ## What is live on testnet (all public IDs, no secrets)
 
@@ -106,6 +109,15 @@ Client code must import only `@dissent/shared/constants`, never `@dissent/shared
 - **Scoring** (`benchmark/score.ts`, `POST /api/score`, a button on /benchmark): price at decision vs now from pool Sync events; "dropped" is a fall of 10% or more. On testnet nothing but our own swaps move the pools, so every live decision scored "held". Outcome messages are sealed on the topic.
 - **ENS**: `test:ens` (pause, drift flip, limit routing, all live on Sepolia, restored after), `sync:key` and `test:keysync` (owner-signed key sync, jurors consent only if the new key matches ENS; honest note: Hedera accepts it with the owner alone), `setup:gateway` and `test:gateway` (RecordGateway.sol CCIP-Read resolver at `record.dissent.eth`; build the contract first with `pnpm --filter @dissent/contracts build`; gateway URL is localhost until the deploy, then run `setup:gateway <public url template>`), `setup:identities` and `test:identities` (ERC-8004 agents #11608 to #11611, ENSIP-25 records, HCS-14 UAIDs, HCS header), `setup-ens-app-role` and `test:access` (the app key may write only `dissent.status`; it does after every decision), `set:models`.
 - **RPC lag**: the public Sepolia RPC serves stale records for a few seconds after a write. Live tests wait until the app's own page shows the new value.
+
+## Bloxchain (phase 15), roles and tests (session 3)
+
+- **Account**: `BLOXCHAIN_ACCOUNT` (a BasicAccount clone from the official catalog on Sepolia). Owner is the deployer key; broadcaster, agent (requester) and relay (approver) are `BLOXCHAIN_BROADCASTER_KEY`, `BLOXCHAIN_AGENT_KEY`, `BLOXCHAIN_APPROVER_KEY`; recovery is `BLOXCHAIN_RECOVERY_KEY`. It holds the ENS mock USDC (`BLOXCHAIN_TOKEN`). `pnpm --filter @dissent/scripts setup:bloxchain` is idempotent. Gotchas learned: the factory floor is above one day (we use two); inner config batches and the factory mint need an explicit high gas limit (30M outer) or the inner record FAILS with an empty revert; a grant is needed on the handler selector as well as on the transfer; the public RPC lags, so reads and signs are retried.
+- **Design**: one Hedera decision gates both venues. With `bloxchain: true` (or the checkbox in the Propose dialog), `createProposal` first has the agent request a time-locked 5 mUSDC transfer to `BLOXCHAIN_RECIPIENT`; the request is recorded in the proposal's structured claim. When the decision settles, `settleBloxchain` reads the sealed votes from the topic, counts only reveals that match their commit (`readRelayVerdict`), and has the relay sign an approve (two valid yes) or a cancel; the broadcaster submits it. It seals an `outcome` message with the Sepolia hash, records `bloxchain_approve`/`bloxchain_cancel` in `executions`, and retries on the next `advance` if it failed. The decision page shows both Etherscan links.
+- **Honest limits**: the approver is a single relay key (Bloxchain documents no quorum or contract signers); Bloxchain's whitelist bounds the token, not the amount or the recipient, so env fixes both; the jurors judge the Hedera move, and the Sepolia transfer follows that verdict.
+- **Juror roles**: `setup:juror-roles` created `juror_<role>_app` roles; `JUROR_<ROLE>_DATABASE_URL` is used by each juror (falls back to the shared URL). `test:juror-roles`: 21 of 21. A juror's role cannot run CREATE SCHEMA, so the store only creates the schema when it is missing.
+- **Fail closed**: with a juror down the decision still finishes after 150 s, but nobody can reveal without all three commits, so it is blocked with no signatures (`test:timeout`, which needs the skeptic stopped).
+- **Lint**: `pnpm lint` is clean.
 
 ## How to run everything
 

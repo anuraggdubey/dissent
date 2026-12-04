@@ -10,6 +10,8 @@ import { env } from "../hedera";
 /** What one tick did, filled in by the tools as the model calls them. */
 export interface TickState {
   vaultName: string;
+  /** Also gate a Sepolia transfer with this decision's verdict. */
+  bloxchain: boolean;
   /** Human-readable reasoning trace. Saved for people to read; never sent to a juror. */
   trace: string[];
   proposal: { decisionId: string; path: "petty" | "jury"; amount: string; symbol: string; status: string; executedTx?: string; error?: string } | null;
@@ -129,6 +131,7 @@ export function dissentPlugin(state: TickState): Plugin {
             // Numbers only: this goes to the jurors, so none of the agent's free text is allowed in.
             structuredClaim: { conviction: Number(p.conviction.toFixed(2)), expectedImpact: Number(s.impact.toFixed(4)), volatility: Number(row.volatility.vol.toFixed(4)) },
             agentTrace: state.trace.slice(0, 12).map((l) => l.slice(0, 500)),
+            bloxchain: state.bloxchain,
           });
           state.proposal = {
             decisionId: made.id,

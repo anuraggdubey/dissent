@@ -11,6 +11,8 @@
     "setup:pools": "tsx setup-pools.ts",
     "setup:allowances": "tsx setup-allowances.ts",
     "setup:petty": "tsx setup-petty.ts",
+    "setup:juror-roles": "tsx setup-juror-roles.ts",
+    "test:juror-roles": "tsx test-juror-roles.ts",
     "setup:identities": "tsx setup-identities.ts",
     "test:identities": "tsx test-identities.ts",
     "set:models": "tsx set-juror-models.ts",
@@ -22,6 +24,9 @@
     "test:resume": "tsx test-resume.ts",
     "test:agent": "tsx test-agent.ts",
     "test:tamper": "tsx test-tamper.ts",
+    "test:timeout": "tsx test-timeout.ts",
+    "test:bloxchain": "tsx test-bloxchain.ts",
+    "test:bloxchain-jury": "tsx test-bloxchain-jury.ts",
     "check:secrets": "tsx check-secrets.ts",
     "test:phase12": "tsx test-phase12.ts",
     "test:ens": "tsx test-ens-live.ts",
@@ -34,10 +39,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@bloxchain/contracts": "^2.0.0",
     "@bloxchain/sdk": "^2.0.2",
     "@dissent/shared": "workspace:*",
     "@hashgraph/sdk": "^2.81.0",
     "@hashgraphonline/standards-sdk": "^0.1.192",
+    "@neondatabase/serverless": "^1.2.2",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "viem": "^2.58.8"

@@ -151,6 +151,35 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
         )}
       </AnimatePresence>
 
+      {decision.evm && (
+        <div className="panel p-5">
+          <p className="cap">Sepolia treasury (Bloxchain)</p>
+          <p className="mt-1 text-[14px] text-muted">
+            The same decision also gated a transfer of {decision.evm.amount} mUSDC. {decision.evm.settled ? `The jury relay ${decision.evm.settled.action === "approve" ? "approved" : "cancelled"} it from the sealed votes.` : "Bloxchain is holding it until the relay settles."}
+          </p>
+          <dl className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-xl bg-fg/[0.05] px-3.5 py-2.5">
+              <dt className="cap">Request #{decision.evm.requestId}</dt>
+              <dd className="mt-1 break-all font-mono text-[11px]">
+                <a className="text-accent hover:underline" href={`https://sepolia.etherscan.io/tx/${decision.evm.requestTx}`} target="_blank" rel="noreferrer noopener">
+                  {decision.evm.requestTx}
+                </a>
+              </dd>
+            </div>
+            {decision.evm.settled && (
+              <div className="rounded-xl bg-fg/[0.05] px-3.5 py-2.5">
+                <dt className="cap">{decision.evm.settled.action === "approve" ? "Approved" : "Cancelled"} by the relay</dt>
+                <dd className="mt-1 break-all font-mono text-[11px]">
+                  <a className="text-accent hover:underline" href={`https://sepolia.etherscan.io/tx/${decision.evm.settled.tx}`} target="_blank" rel="noreferrer noopener">
+                    {decision.evm.settled.tx}
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           <ButtonLink href={`/replay/${decision.id}`} variant="secondary" size="sm">

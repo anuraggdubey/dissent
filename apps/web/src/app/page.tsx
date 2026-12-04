@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { EvidenceField } from "@/components/home/evidence-field";
 import { JuryConsole } from "@/components/home/jury-console";
 import { AttackScroll } from "@/components/home/attack-scroll";

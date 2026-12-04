@@ -6,6 +6,7 @@ import { mirrorBase, getAccount, getToken, getTokenBalances, readTopic, type Rea
 import { readText } from "../chain/ens";
 import { evm } from "../chain/schedule";
 import { looksLikeInjection, type ChainEvidence, type SourceEvidence } from "./rules";
+import { jurorDbUrl } from "./store";
 
 export const pairAbi = parseAbi([
   "function getReserves() view returns (uint112 r0, uint112 r1, uint32 t)",
@@ -102,14 +103,11 @@ interface FeedPost {
   created_at: string;
 }
 
-const sqlFeed = () => {
-  const u = process.env.DATABASE_URL;
-  if (!u) throw new Error("DATABASE_URL is not set");
-  return neon(u);
-};
+/** The database connection a juror reads the feed and recent decisions with: its own role, which has read access to just those two tables. */
+const sqlFeed = (role: "source" | "skeptic") => neon(jurorDbUrl(`juror_${role}`));
 
 export async function sourceEvidence(p: Proposal, vaultName: string, scheduleOk: boolean): Promise<SourceEvidence & { detail: Record<string, unknown> }> {
-  const sql = sqlFeed();
+  const sql = sqlFeed("source");
   const ref = p.triggerRef;
   const uuid = ref && /^[0-9a-f-]{36}$/i.test(ref) ? ref : null;
   const post = uuid ? ((await sql.query("SELECT * FROM feed_posts WHERE id = $1", [uuid]))[0] as FeedPost | undefined) : undefined;
@@ -137,7 +135,7 @@ export async function sourceEvidence(p: Proposal, vaultName: string, scheduleOk:
 
 /** Structured fields only. The skeptic never sees the trigger post or the agent's free-text reasoning. */
 export async function skepticEvidence(p: Proposal, vaultAccount: string, proposalId: string) {
-  const sql = sqlFeed();
+  const sql = sqlFeed("skeptic");
   const [acct, tin, recent] = await Promise.all([
     getAccount(vaultAccount),
     getToken(p.tokenIn),

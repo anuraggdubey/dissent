@@ -70,6 +70,8 @@ export interface Decision {
   proposalSeq: number;
   resultSeq: number;
   note?: string;
+  /** The Sepolia (Bloxchain) request this decision also gates, and what the jury relay did with it. */
+  evm?: { account: string; requestId: string; requestTx: string; amount: string; settled?: { action: "approve" | "cancel"; tx: string } };
   /** The HCS topic this decision lives on. Set for real decisions, which can be verified in the browser. */
   topic?: string;
 }

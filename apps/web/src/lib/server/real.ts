@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { ENS_KEYS } from "@dissent/shared/constants";
 import { forProposal, getAccount, getToken, leafKeys, mirrorBase, parseMirrorKey, readJuror, readText, readTopic, readVaultRules, type ReadMessage } from "@dissent/shared/chain";
 import { readMarketRow } from "@dissent/shared/agent";
-import { feedPosts, getDb, proposals, vaults } from "@dissent/shared/db";
+import { executions, feedPosts, getDb, proposals, vaults } from "@dissent/shared/db";
 import { replayDecision } from "@dissent/shared/verify";
 import type { Decision, FeedPost, JurorRole, JurorVote, ReplayEvent, Vault } from "../types";
 
@@ -49,6 +49,8 @@ async function toDecision(p: Row, vault: VaultRow, msgs: ReadMessage[], cache: {
   }
 
   const noVotes = votes.filter((v) => v.vote === "no");
+  const evmClaim = (p.structuredClaim as { bloxchain?: { account: string; txId: string; requestTx: string; amount: string } } | null)?.bloxchain;
+  const settledRow = evmClaim ? (await getDb().select().from(executions).where(eq(executions.proposalId, p.id))).find((x) => x.kind === "bloxchain_approve" || x.kind === "bloxchain_cancel") : undefined;
   const petty = claim.path === "petty";
   const status = p.status === "failed" ? "blocked" : p.status;
   return {
@@ -77,6 +79,9 @@ async function toDecision(p: Row, vault: VaultRow, msgs: ReadMessage[], cache: {
         ? `${noVotes.length} of 3 jurors voted no. ${noVotes[0]!.role}: ${noVotes[0]!.reasons[0] ?? "no reason given"}`
         : undefined,
     topic: vault.hcsTopic,
+    evm: evmClaim
+      ? { account: evmClaim.account, requestId: evmClaim.txId, requestTx: evmClaim.requestTx, amount: evmClaim.amount, settled: settledRow ? { action: settledRow.kind === "bloxchain_approve" ? "approve" : "cancel", tx: settledRow.txId ?? "" } : undefined }
+      : undefined,
   };
 }
 

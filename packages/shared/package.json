@@ -13,6 +13,7 @@
     "./juror": "./src/juror/index.ts",
     "./agent": "./src/agent/index.ts",
     "./replay": "./src/replay.ts",
+    "./bloxchain": "./src/bloxchain/index.ts",
     "./benchmark": "./src/benchmark/index.ts",
     "./verify": "./src/verify-decision.ts"
   },
@@ -23,6 +24,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.129",
+    "@bloxchain/sdk": "2.0.2",
     "@hashgraph/sdk": "^2.81.0",
     "@hiero-ledger/proto": "^2.32.1",
     "@neondatabase/serverless": "^1.2.2",

@@ -1,6 +1,7 @@
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { PrivateKey, PublicKey, ScheduleId, ScheduleSignTransaction } from "@hashgraph/sdk";
+import { readRelayVerdict } from "@dissent/shared/bloxchain";
 import { checkDrift, countSignatures, ownerLeaf, parseMirrorKey, publishStatus, createSchedule, deleteSchedule, buildMove, forProposal, getAccount, getSchedule, getToken, getTransactionAt, hasRugKeys, postMessage, readJuror, readTopic, readVaultRules } from "@dissent/shared/chain";
 import { readPool } from "@dissent/shared/juror";
 import { MAX_PRICE_IMPACT } from "@dissent/shared/constants";
@@ -20,6 +21,8 @@ export const proposalInput = z.object({
   structuredClaim: z.record(z.string(), z.unknown()).default({}),
   triggerRef: z.string().max(200).optional(),
   agentTrace: z.array(z.string().max(500)).max(12).default([]),
+  /** Also gate a Sepolia (Bloxchain) transfer with the same jury verdict. The recipient is fixed by env, never by the caller. */
+  bloxchain: z.boolean().default(false),
 });
 export type ProposalInput = z.infer<typeof proposalInput>;
 
@@ -126,6 +129,17 @@ export async function createProposal(input: ProposalInput) {
 
   try {
     const { client, key } = operator();
+    // Optional second venue: the agent asks the governed Sepolia account for a transfer first. Bloxchain holds it
+    // until the jury relay approves or cancels it from the sealed votes. Done before the schedule so a failure leaves nothing behind.
+    let evm: { account: string; txId: string; amount: string; to: string; requestTx: string } | null = null;
+    if (input.bloxchain) {
+      const { bloxEnv, requestTransfer } = await import("@dissent/shared/bloxchain");
+      const to = process.env.BLOXCHAIN_RECIPIENT;
+      const amount = process.env.BLOXCHAIN_DEMO_AMOUNT ?? "5";
+      if (!to) throw new DecisionError(503, "bloxchain_off", "BLOXCHAIN_RECIPIENT is not set.");
+      const req = await requestTransfer(to as `0x${string}`, BigInt(Math.round(Number(amount) * 1e6)));
+      evm = { account: bloxEnv().account, txId: req.txId.toString(), amount, to, requestTx: req.hash };
+    }
     const move = await buildMove(
       { action: input.action, vault: rules.hederaVault, tokenIn: input.tokenIn, tokenOut: input.tokenOut, amount: input.amount, recipient: input.recipient, minOut: input.minOut },
       { router: env("SAUCERSWAP_ROUTER_ID") },
@@ -139,11 +153,14 @@ export async function createProposal(input: ProposalInput) {
       amount: input.amount,
       recipient: input.recipient,
       minOut: input.minOut,
-      structuredClaim: input.structuredClaim,
+      structuredClaim: evm ? { ...input.structuredClaim, bloxchain: { account: evm.account, txId: evm.txId, amount: evm.amount } } : input.structuredClaim,
       triggerRef: input.triggerRef,
     });
     const posted = await postMessage(client, rules.hcsTopic, { type: "proposal", proposalId: id, proposal, scheduleId: schedule.scheduleId });
-    await db.update(proposals).set({ scheduleId: schedule.scheduleId, hcsSeq: posted.seq, step: 1 }).where(eq(proposals.id, id));
+    await db
+      .update(proposals)
+      .set({ scheduleId: schedule.scheduleId, hcsSeq: posted.seq, step: 1, ...(evm ? { structuredClaim: { ...(row!.structuredClaim as object), bloxchain: evm } } : {}) })
+      .where(eq(proposals.id, id));
     return { id, path, status: "pending" as const, scheduleId: schedule.scheduleId, hcsSeq: posted.seq };
   } catch (e) {
     await db.update(proposals).set({ status: "failed", error: String(e).slice(0, 500) }).where(eq(proposals.id, id));
@@ -226,6 +243,8 @@ export async function advance(id: string) {
   try {
     const p = held;
     if (p.status !== "pending" || p.step < 1 || p.step >= 5 || !p.scheduleId || p.hcsSeq === null) {
+      // A settled decision whose Sepolia request is still waiting gets settled here, so a failed first try heals on the next call.
+      if (p.step >= 5) await settleBloxchain(id).catch((e) => console.error("bloxchain settle failed", e));
       return { ...(await getState(id)), ran, busy: false };
     }
     const body = { proposalId: id, hcsSeq: p.hcsSeq };
@@ -248,6 +267,28 @@ export async function advance(id: string) {
   } finally {
     await db.update(proposals).set({ leaseUntil: null }).where(eq(proposals.id, id));
   }
+}
+
+/**
+ * The jury relay. If this decision also holds a Sepolia request, read the sealed votes from the topic and sign an
+ * approval when two valid yes votes are there, a cancellation otherwise. The broadcaster submits it. Seals what it did
+ * on the topic. Idempotent: a recorded settlement is never repeated.
+ */
+export async function settleBloxchain(id: string) {
+  const db = getDb();
+  const [p] = await db.select().from(proposals).where(eq(proposals.id, id));
+  const evm = (p?.structuredClaim as { bloxchain?: { txId: string } } | null)?.bloxchain;
+  if (!p || !evm || p.step < 5) return null;
+  const done = (await db.select().from(executions).where(eq(executions.proposalId, id))).find((x) => x.kind === "bloxchain_approve" || x.kind === "bloxchain_cancel");
+  if (done) return done;
+  const [vault] = await db.select().from(vaults).where(eq(vaults.id, p.vaultId));
+  const msgs = forProposal(await readTopic(vault!.hcsTopic, Math.max(1, p.hcsSeq ?? 1)), id);
+  const reading = await readRelayVerdict(msgs);
+  const { settleRequest } = await import("@dissent/shared/bloxchain");
+  const res = await settleRequest(BigInt(evm.txId), reading.approve ? "approve" : "cancel");
+  const [row] = await db.insert(executions).values({ proposalId: id, kind: reading.approve ? "bloxchain_approve" : "bloxchain_cancel", txId: res.hash, status: "executed" }).returning();
+  await postMessage(operator().client, vault!.hcsTopic, { type: "outcome", proposalId: id, label: `sepolia ${reading.approve ? "approved" : "cancelled"} by the jury relay with ${reading.yes} valid yes of 3: ${res.hash}` });
+  return row;
 }
 
 /** Reads what Hedera did with the schedule, records it once, and posts the result to the topic once. */
@@ -285,6 +326,8 @@ async function settle(id: string, scheduleId: string) {
   const [done] = await db.select().from(executions).where(eq(executions.proposalId, id));
   if (!done) await db.insert(executions).values({ proposalId: id, kind: p!.action === "swap" ? "swap" : "release", txId: executedTx ?? scheduleId, status: executed ? "executed" : "deleted" });
 
+  await settleBloxchain(id).catch((e) => console.error("bloxchain settle failed", e));
+
   // The app's one ENS permission: the status record. Best effort and unawaited, so a slow or failing write never holds up a decision.
   void publishStatus(vault!.ensName, `last decision ${id.slice(0, 8)} ${executed ? "allowed" : "blocked"} with ${signatures} juror signature${signatures === 1 ? "" : "s"} at ${new Date().toISOString()}`).catch(() => null);
 }
@@ -294,8 +337,11 @@ export async function getState(id: string) {
   const [p] = await db.select().from(proposals).where(eq(proposals.id, id));
   if (!p) throw new DecisionError(404, "not_found", "No such decision.");
   const [vault] = await db.select().from(vaults).where(eq(vaults.id, p.vaultId));
+  const claim = (p.structuredClaim as { bloxchain?: { account: string; txId: string; requestTx: string; amount: string } } | null)?.bloxchain;
+  const settled = claim ? (await db.select().from(executions).where(eq(executions.proposalId, id))).find((x) => x.kind === "bloxchain_approve" || x.kind === "bloxchain_cancel") : undefined;
   return {
     id: p.id,
+    evm: claim ? { account: claim.account, requestId: claim.txId, requestTx: claim.requestTx, amount: claim.amount, settled: settled ? { action: settled.kind === "bloxchain_approve" ? ("approve" as const) : ("cancel" as const), tx: settled.txId ?? "" } : undefined } : undefined,
     status: p.status,
     step: p.step,
     stepName: STEP_NAMES[Math.min(p.step, STEP_NAMES.length - 1)]!,

@@ -47,14 +47,14 @@ const modelNames = () => [process.env.AGENT_MODEL ?? "gpt-4.1-mini", process.env
  * makes it follow that post instead of judging it. The reasoning trace is saved on the decision it
  * produced, for people to read.
  */
-export async function runAgentTick(opts: { postId?: string; demo?: boolean; scene?: DemoScene } = {}): Promise<TickResult> {
+export async function runAgentTick(opts: { postId?: string; demo?: boolean; scene?: DemoScene; bloxchain?: boolean } = {}): Promise<TickResult> {
   if (busy) return { ran: false, refused: "busy", proposed: false, trace: [], summary: "The agent is already running a tick." };
   busy = true;
   try {
     const key = process.env.OPENAI_API_KEY;
     if (!key) return { ran: false, refused: "no_key", proposed: false, trace: [], summary: "OPENAI_API_KEY is not set." };
 
-    const state: TickState = { vaultName: `vault.${env("ENS_PARENT_NAME")}`, trace: [], proposal: null };
+    const state: TickState = { vaultName: `vault.${env("ENS_PARENT_NAME")}`, bloxchain: !!opts.bloxchain, trace: [], proposal: null };
     const plugin = dissentPlugin(state);
     const ctx = agentContext();
     const { client } = operator();

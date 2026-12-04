@@ -1,7 +1,6 @@
 import "./env";
 import {
   AccountId,
-  PrivateKey,
   TokenAssociateTransaction,
   TokenCreateTransaction,
   TokenSupplyType,

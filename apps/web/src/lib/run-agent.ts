@@ -20,7 +20,7 @@ interface Advance {
 
 const post = (url: string, body?: unknown) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
 
-export async function runAgent(body: { scene?: "legit" | "fake" | "injection"; postId?: string; demo?: boolean }, toast: Toast, router: Router) {
+export async function runAgent(body: { scene?: "legit" | "fake" | "injection"; postId?: string; demo?: boolean; bloxchain?: boolean }, toast: Toast, router: Router) {
   try {
     toast("The agent is reading the market and the feed", "info");
     const res = await post("/api/agent/tick", body);

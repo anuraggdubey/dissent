@@ -17,13 +17,14 @@ const scenes = [
 export function ProposeButton({ paused }: { paused: boolean }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [evm, setEvm] = useState(false);
   const router = useRouter();
   const toast = useToast();
 
   async function run(scene: (typeof scenes)[number]["id"]) {
     setOpen(false);
     setBusy(true);
-    await runAgent({ scene }, toast, router);
+    await runAgent({ scene, bloxchain: evm }, toast, router);
     setBusy(false);
   }
 
@@ -33,6 +34,13 @@ export function ProposeButton({ paused }: { paused: boolean }) {
         {busy ? "Agent working…" : "Propose a move"}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Propose a move" description="Run one of the three demo scenes through the jury.">
+        <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-xl bg-raised/60 p-4 text-[14px]">
+          <input type="checkbox" checked={evm} onChange={(e) => setEvm(e.target.checked)} className="mt-1 size-4 accent-[var(--accent)]" />
+          <span>
+            <span className="block font-medium">Also gate a Sepolia transfer</span>
+            <span className="mt-0.5 block text-muted">The agent also asks a Bloxchain account for a 5 mUSDC transfer. The jury relay approves or cancels it from the sealed votes.</span>
+          </span>
+        </label>
         <ul className="grid gap-3">
           {scenes.map((s) => (
             <li key={s.id}>

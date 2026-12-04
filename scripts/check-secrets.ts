@@ -10,7 +10,7 @@ import { JUROR_ROLES } from "@dissent/shared/constants";
 // Never prints a value, only which variable leaked and where.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SECRET = /(KEY|SECRET|PASSWORD|TOKEN)$|^(DATABASE_URL|JUROR_DATABASE_URL)$/i;
-const PUBLIC = /^(TOKEN_|NEXT_PUBLIC)/i;
+const PUBLIC = /^(TOKEN_|NEXT_PUBLIC|BLOXCHAIN_TOKEN)/i;
 const vars = Object.entries(process.env).filter(([k, v]) => SECRET.test(k) && !PUBLIC.test(k) && v && v.length >= 16 && fs.readFileSync(path.join(root, ".env.local"), "utf8").includes(`${k}=`));
 console.log(`checking ${vars.length} secret values against the repo, its history, HCS and ENS (values are never printed)`);
 

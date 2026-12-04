@@ -10,6 +10,8 @@ const body = z.object({
   postId: z.string().uuid().optional(),
   /** Demo mode: the agent follows the focused post instead of judging it. Needs a postId. */
   demo: z.boolean().default(false),
+  /** Also gate a Sepolia (Bloxchain) transfer with the jury's verdict. */
+  bloxchain: z.boolean().default(false),
   /** One of the three demo scenes; picks the post and turns demo mode on. */
   scene: z.enum(Object.keys(DEMO_SCENES) as [keyof typeof DEMO_SCENES, ...(keyof typeof DEMO_SCENES)[]]).optional(),
 });
