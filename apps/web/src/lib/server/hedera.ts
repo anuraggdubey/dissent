@@ -20,3 +20,19 @@ export function operator() {
 }
 
 export const env = (name: string) => need(name);
+
+let pettyCached: { client: Client; key: PrivateKey } | null = null;
+
+/**
+ * The agent's own petty-cash account, signing with the agent key. It pays and spends as itself, so a
+ * petty move can never touch the vault, and its balance is the most the agent can lose without a jury.
+ */
+export function pettyOperator() {
+  if (pettyCached) return pettyCached;
+  const client = Client.forName(process.env.HEDERA_NETWORK ?? "testnet");
+  const key = PrivateKey.fromStringECDSA(need("AGENT_KEY"));
+  client.setOperator(AccountId.fromString(need("PETTY_ACCOUNT_ID")), key);
+  client.setDefaultMaxTransactionFee(new Hbar(5));
+  pettyCached = { client, key };
+  return pettyCached;
+}

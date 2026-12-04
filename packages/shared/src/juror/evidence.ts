@@ -7,13 +7,13 @@ import { readText } from "../chain/ens";
 import { evm } from "../chain/schedule";
 import { looksLikeInjection, type ChainEvidence, type SourceEvidence } from "./rules";
 
-const pairAbi = parseAbi([
+export const pairAbi = parseAbi([
   "function getReserves() view returns (uint112 r0, uint112 r1, uint32 t)",
   "function token0() view returns (address)",
 ]);
 const factoryAbi = parseAbi(["function getPair(address a, address b) view returns (address)"]);
 
-async function ethCall(to: string, data: string): Promise<string> {
+export async function ethCall(to: string, data: string): Promise<string> {
   const res = await fetch(`${mirrorBase()}/contracts/call`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -41,10 +41,15 @@ export function priceImpact(reserveIn: number, reserveOut: number, amountIn: num
   return Math.max(0, 1 - out / amountIn / spot);
 }
 
+/** The pair contract address for two tokens, or null when no pool exists. */
+export async function findPair(factory: string, a: string, b: string): Promise<string | null> {
+  const pair = (await ethCall(longZero(factory), encodeFunctionData({ abi: factoryAbi, functionName: "getPair", args: [evm(a), evm(b)] }))).slice(-40);
+  return /^0+$/.test(pair) ? null : `0x${pair}`;
+}
+
 export async function readPool(factory: string, tokenIn: string, tokenOut: string, amountIn: number): Promise<PoolInfo | null> {
-  const pair = (await ethCall(longZero(factory), encodeFunctionData({ abi: factoryAbi, functionName: "getPair", args: [evm(tokenIn), evm(tokenOut)] }))).slice(-40);
-  if (/^0+$/.test(pair)) return null;
-  const to = `0x${pair}`;
+  const to = await findPair(factory, tokenIn, tokenOut);
+  if (!to) return null;
   const [res, t0] = await Promise.all([
     ethCall(to, encodeFunctionData({ abi: pairAbi, functionName: "getReserves" })),
     ethCall(to, encodeFunctionData({ abi: pairAbi, functionName: "token0" })),

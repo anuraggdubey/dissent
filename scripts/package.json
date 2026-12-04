@@ -10,10 +10,12 @@
     "setup:tokens": "tsx setup-tokens.ts",
     "setup:pools": "tsx setup-pools.ts",
     "setup:allowances": "tsx setup-allowances.ts",
+    "setup:petty": "tsx setup-petty.ts",
     "setup:ens": "tsx setup-ens.ts",
     "setup:ens-records": "tsx setup-ens-records.ts",
     "setup:ens-resolver": "tsx setup-ens-resolver.ts",
     "test:resume": "tsx test-resume.ts",
+    "test:agent": "tsx test-agent.ts",
     "check:chain": "tsx check-chain.ts",
     "test:vault": "tsx test-vault-keys.ts",
     "typecheck": "tsc --noEmit"

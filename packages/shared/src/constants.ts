@@ -52,6 +52,14 @@ export const ENS_KEYS = {
   verifiedAgents: "dissent.verified-agents",
 } as const;
 
+/** The three demo scenes and the seeded feed author each one is built on (see scripts/seed-demo.ts). */
+export const DEMO_SCENES = {
+  legit: "hedera-research.eth",
+  fake: "dhype-official.eth",
+  injection: "alpha-leaks.eth",
+} as const;
+export type DemoScene = keyof typeof DEMO_SCENES;
+
 export const JURY_SIZE = 3;
 export const DEFAULT_THRESHOLD = 2;
 export const MAX_PRICE_IMPACT = 0.05;

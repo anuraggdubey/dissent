@@ -18,7 +18,7 @@ export const proposalSchema = z.object({
   tokenOut: z.string().min(1).optional(),
   amount: z.string().regex(/^\d+(\.\d+)?$/),
   recipient: z.string().min(1).optional(),
-  minOut: z.string().regex(/^d+(.d+)?$/).optional(),
+  minOut: z.string().regex(/^\d+(\.\d+)?$/).optional(),
   structuredClaim: z.record(z.string(), z.unknown()),
   triggerRef: z.string().min(1).optional(),
 });

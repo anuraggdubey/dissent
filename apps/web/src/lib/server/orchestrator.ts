@@ -1,9 +1,11 @@
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { checkDrift, countSignatures, createSchedule, deleteSchedule, buildMove, forProposal, getSchedule, postMessage, readJuror, readTopic, readVaultRules } from "@dissent/shared/chain";
+import { checkDrift, countSignatures, createSchedule, deleteSchedule, buildMove, forProposal, getAccount, getSchedule, getToken, getTransactionAt, hasRugKeys, postMessage, readJuror, readTopic, readVaultRules } from "@dissent/shared/chain";
+import { readPool } from "@dissent/shared/juror";
+import { MAX_PRICE_IMPACT } from "@dissent/shared/constants";
 import { executions, getDb, proposals, vaults } from "@dissent/shared/db";
 import { proposalSchema } from "@dissent/shared";
-import { env, operator } from "./hedera";
+import { env, operator, pettyOperator } from "./hedera";
 import { pokeAll } from "./jurors";
 
 export const proposalInput = z.object({
@@ -42,6 +44,31 @@ export function route(value: number | null, rules: { limit: number; pettyCap: nu
   return value !== null && value < rules.limit && value <= rules.pettyCap ? "petty" : "jury";
 }
 
+/** The petty account must hold this much HBAR to pay for a swap. */
+const PETTY_MIN_HBAR = 2;
+
+/**
+ * A petty swap skips the jury, so it has to be safe on its own: the token cannot be one the issuer can
+ * freeze or wipe, the pool has to exist and absorb the trade, and the petty account has to be able to pay.
+ * Transfers never go to petty cash. Anything that fails here simply goes to the jury instead.
+ */
+async function pettyEligible(input: ProposalInput, pettyAccount: string | null): Promise<boolean> {
+  if (input.action !== "swap" || !input.tokenOut || !pettyAccount) return false;
+  try {
+    const [out, acct, pool] = await Promise.all([
+      getToken(input.tokenOut),
+      getAccount(pettyAccount),
+      readPool(process.env.SAUCERSWAP_FACTORY_ID ?? "0.0.9959", input.tokenIn, input.tokenOut, Number(input.amount)),
+    ]);
+    const rug = hasRugKeys(out);
+    const held = acct.balance.tokens.find((t) => t.token_id === input.tokenIn)?.balance ?? 0;
+    const dec = Number((await getToken(input.tokenIn)).decimals);
+    return !rug.wipe && !rug.freeze && !!pool && pool.priceImpact <= MAX_PRICE_IMPACT && held / 10 ** dec >= Number(input.amount) && acct.balance.balance >= PETTY_MIN_HBAR * 1e8;
+  } catch {
+    return false;
+  }
+}
+
 async function ensureVault(name: string, rules: Awaited<ReturnType<typeof readVaultRules>>) {
   const db = getDb();
   const [row] = await db
@@ -70,7 +97,8 @@ export async function createProposal(input: ProposalInput) {
 
   const db = getDb();
   const vault = await ensureVault(vaultName, rules);
-  const path = route(usdValue(input.tokenIn, input.amount), rules);
+  let path = route(usdValue(input.tokenIn, input.amount), rules);
+  if (path === "petty" && !(await pettyEligible(input, vault.pettyAccount))) path = "jury";
 
   const [row] = await db
     .insert(proposals)
@@ -80,7 +108,7 @@ export async function createProposal(input: ProposalInput) {
       action: input.action,
       token: input.tokenIn,
       amount: input.amount,
-      structuredClaim: { ...input.structuredClaim, tokenOut: input.tokenOut, recipient: input.recipient },
+      structuredClaim: { ...input.structuredClaim, tokenOut: input.tokenOut, recipient: input.recipient, minOut: input.minOut, path },
       agentTrace: input.agentTrace.join("\n") || null,
       triggerRef: input.triggerRef ?? null,
       status: path === "petty" ? "petty" : "pending",
@@ -89,8 +117,11 @@ export async function createProposal(input: ProposalInput) {
     .returning();
   const id = row!.id;
 
-  // Petty cash needs no jury and no schedule. The petty-cash executor (phase 7) picks these up.
-  if (path === "petty") return { id, path, status: "petty" as const };
+  // Petty cash needs no jury and no schedule: the agent spends its own small budget directly.
+  if (path === "petty") {
+    const done = await executePetty(id);
+    return { id, path, status: done.ok ? ("petty" as const) : ("failed" as const), executedTx: done.txId, hcsSeq: done.seq, error: done.error };
+  }
 
   try {
     const { client, key } = operator();
@@ -116,6 +147,48 @@ export async function createProposal(input: ProposalInput) {
   } catch (e) {
     await db.update(proposals).set({ status: "failed", error: String(e).slice(0, 500) }).where(eq(proposals.id, id));
     throw e;
+  }
+}
+
+/**
+ * Runs a petty-cash swap from the agent's own account and records it. The swap is submitted once: a
+ * database claim stops a second caller, and a failure ends in "failed" instead of being retried,
+ * because retrying a swap that may already have landed would spend the budget twice.
+ */
+export async function executePetty(id: string): Promise<{ ok: boolean; txId?: string; seq?: number; error?: string }> {
+  const db = getDb();
+  const [claimed] = await db
+    .update(proposals)
+    .set({ leaseUntil: sql`now() + interval '90 seconds'` })
+    .where(and(eq(proposals.id, id), eq(proposals.status, "petty"), isNull(proposals.executedTx), isNull(proposals.error), or(isNull(proposals.leaseUntil), lt(proposals.leaseUntil, sql`now()`))))
+    .returning();
+  if (!claimed) return { ok: false, error: "already running or finished" };
+
+  try {
+    const [vault] = await db.select().from(vaults).where(eq(vaults.id, claimed.vaultId));
+    const claim = claimed.structuredClaim as { tokenOut?: string; minOut?: string };
+    if (claimed.action !== "swap" || !claim.tokenOut || !vault?.pettyAccount) throw new Error("not a petty swap");
+
+    const { client: petty } = pettyOperator();
+    const move = await buildMove(
+      { action: "swap", vault: vault.pettyAccount, tokenIn: claimed.token, tokenOut: claim.tokenOut, amount: claimed.amount, minOut: claim.minOut },
+      { router: env("SAUCERSWAP_ROUTER_ID") },
+    );
+    const res = await move.execute(petty);
+    await res.getReceipt(petty);
+    // Same shape the mirror node and HashScan use for a transaction ID: account-seconds-nanos.
+    const [acct, ts] = res.transactionId.toString().split("@");
+    const txId = `${acct}-${ts!.replace(".", "-")}`;
+
+    const { client } = operator();
+    const posted = await postMessage(client, vault.hcsTopic, { type: "trade", proposalId: id, txId });
+    await db.update(proposals).set({ executedTx: txId, hcsSeq: posted.seq, step: 5, leaseUntil: null }).where(eq(proposals.id, id));
+    await db.insert(executions).values({ proposalId: id, kind: "swap", txId, status: "executed" });
+    return { ok: true, txId, seq: posted.seq };
+  } catch (e) {
+    const error = String(e).slice(0, 500);
+    await db.update(proposals).set({ status: "failed", error, leaseUntil: null }).where(eq(proposals.id, id));
+    return { ok: false, error };
   }
 }
 
@@ -193,16 +266,23 @@ async function settle(id: string, scheduleId: string) {
 
   const topic = vault!.hcsTopic;
 
-  // Idempotent: if a result for this proposal is already on the topic, do not post another.
-  const existing = forProposal(await readTopic(topic, p!.hcsSeq ?? 1), id).find((m) => m.msg.type === "result");
+  // The scheduled transaction that actually ran has its own ID, separate from the schedule's. It is the
+  // swap the vault made, so it is what gets recorded and sealed on the topic.
+  const executedTx = executed ? ((await getTransactionAt(sched.executed_timestamp!))?.transaction_id ?? null) : null;
+
+  // Idempotent: if a trade or result for this proposal is already on the topic, do not post another.
+  // The trade goes first so the result stays the last message of a decision.
+  const onTopic = forProposal(await readTopic(topic, p!.hcsSeq ?? 1), id);
+  if (executedTx && !onTopic.some((m) => m.msg.type === "trade")) await postMessage(client, topic, { type: "trade", proposalId: id, txId: executedTx });
+  const existing = onTopic.find((m) => m.msg.type === "result");
   const resultSeq = existing ? existing.seq : (await postMessage(client, topic, { type: "result", proposalId: id, status: executed ? "allowed" : "blocked" })).seq;
 
   await db
     .update(proposals)
-    .set({ status: executed ? "allowed" : "blocked", step: 5, resultSeq, signatures })
+    .set({ status: executed ? "allowed" : "blocked", step: 5, resultSeq, signatures, executedTx })
     .where(and(eq(proposals.id, id), eq(proposals.step, 4)));
   const [done] = await db.select().from(executions).where(eq(executions.proposalId, id));
-  if (!done) await db.insert(executions).values({ proposalId: id, kind: p!.action === "swap" ? "swap" : "release", txId: scheduleId, status: executed ? "executed" : "deleted" });
+  if (!done) await db.insert(executions).values({ proposalId: id, kind: p!.action === "swap" ? "swap" : "release", txId: executedTx ?? scheduleId, status: executed ? "executed" : "deleted" });
 }
 
 export async function getState(id: string) {
@@ -219,6 +299,11 @@ export async function getState(id: string) {
     action: p.action,
     token: p.token,
     amount: p.amount,
+    path: (p.structuredClaim as { path?: string } | null)?.path === "petty" ? ("petty" as const) : ("jury" as const),
+    tokenOut: (p.structuredClaim as { tokenOut?: string } | null)?.tokenOut ?? null,
+    triggerRef: p.triggerRef,
+    agentTrace: p.agentTrace ? p.agentTrace.split("\n") : [],
+    executedTx: p.executedTx,
     scheduleId: p.scheduleId,
     hcsSeq: p.hcsSeq,
     resultSeq: p.resultSeq,

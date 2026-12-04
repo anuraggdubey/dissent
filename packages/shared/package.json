@@ -10,7 +10,8 @@
     "./constants": "./src/constants.ts",
     "./chain": "./src/chain/index.ts",
     "./db": "./src/db/index.ts",
-    "./juror": "./src/juror/index.ts"
+    "./juror": "./src/juror/index.ts",
+    "./agent": "./src/agent/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

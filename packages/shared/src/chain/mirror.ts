@@ -59,6 +59,20 @@ export interface TopicMessage {
   running_hash: string;
 }
 
+export interface MirrorTransaction {
+  transaction_id: string;
+  consensus_timestamp: string;
+  name: string;
+  result: string;
+  scheduled: boolean;
+}
+
+/** The transaction that reached consensus at exactly this timestamp. For an executed schedule this is the scheduled transaction itself. */
+export async function getTransactionAt(consensusTimestamp: string): Promise<MirrorTransaction | null> {
+  const out = await get<{ transactions: MirrorTransaction[] }>(`/transactions?timestamp=${consensusTimestamp}`);
+  return out.transactions.find((t) => t.scheduled) ?? out.transactions[0] ?? null;
+}
+
 export const getAccount = (id: string) => get<MirrorAccount>(`/accounts/${id}`);
 export const getToken = (id: string) => get<MirrorToken>(`/tokens/${id}`);
 export const getSchedule = (id: string) => get<MirrorSchedule>(`/schedules/${id}`);

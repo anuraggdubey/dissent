@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.129",
     "@bloxchain/sdk": "^2.0.2",
     "@dissent/shared": "workspace:*",
     "@hashgraph/sdk": "^2.81.0",
