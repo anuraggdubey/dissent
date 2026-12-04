@@ -1,12 +1,10 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EASE } from "@/components/motion/primitives";
 import { Mark } from "@/components/mark";
-import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/cn";
 import type { Site } from "@/lib/server/site";
 
@@ -46,7 +44,6 @@ const readout = (site: Site): [string, string, "allow" | "block" | "muted"][] =>
 
 export function Sidebar({ site }: { site: Site }) {
   const pathname = usePathname();
-  const { theme, toggle } = useTheme();
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-canvas lg:flex">
@@ -113,14 +110,6 @@ export function Sidebar({ site }: { site: Site }) {
         <Link href="/" className="label transition-colors hover:text-fg">
           ← back to site
         </Link>
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="grid size-7 place-items-center rounded text-faint transition hover:bg-raised hover:text-fg"
-        >
-          {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
-        </button>
       </div>
     </aside>
   );

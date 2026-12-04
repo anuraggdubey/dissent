@@ -1,13 +1,12 @@
 "use client";
 
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Mark } from "@/components/mark";
 import { EASE } from "@/components/motion/primitives";
-import { useTheme } from "@/components/theme-provider";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import type { Site } from "@/lib/server/site";
@@ -23,7 +22,6 @@ const linksFor = (site: Site) => [
 export function Nav({ site }: { site: Site }) {
   const links = linksFor(site);
   const pathname = usePathname();
-  const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
   const [stuck, setStuck] = useState(false);
   const { scrollY } = useScroll();
@@ -57,14 +55,6 @@ export function Nav({ site }: { site: Site }) {
         </nav>
 
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="grid size-8 place-items-center rounded text-faint transition hover:bg-raised hover:text-fg"
-          >
-            {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
-          </button>
           <ButtonLink href={`/vault/${site.vaultName}`} size="sm" className="hidden sm:inline-flex">
             Open vault
           </ButtonLink>

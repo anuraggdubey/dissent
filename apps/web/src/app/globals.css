@@ -1,30 +1,7 @@
 @import "tailwindcss";
 
-@custom-variant light (&:where(.light, .light *));
-
-/* Pitch black datasheet. Chrome is monochrome; colour only ever means a verdict. */
+/* Light paper datasheet. Chrome is monochrome; colour only ever means a verdict. */
 :root {
-  --canvas: #050506;
-  --surface: #0b0b0d;
-  --raised: #121215;
-  --line: #1b1b20;
-  --line-strong: #2c2c36;
-  --fg: #ededf0;
-  --muted: #8b8b96;
-  --faint: #55555f;
-  --accent: #6e8cff;
-  --accent-dim: #2a3159;
-  --allow: #4ade80;
-  --allow-dim: #14301f;
-  --block: #ff5f57;
-  --block-dim: #341416;
-  --warn: #f0c04a;
-  --warn-dim: #2f2611;
-  --grain: 0.035;
-  color-scheme: dark;
-}
-
-.light {
   --canvas: #f7f7f5;
   --surface: #ffffff;
   --raised: #f0f0ed;
@@ -136,48 +113,30 @@ body::after {
 /* Plate: the old lit, graded panel. Kept only for the hero console. */
 .plate {
   position: relative;
-  background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--fg) 3%, var(--surface)), var(--surface) 42%);
-  border: 1px solid var(--line);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--fg) 9%, transparent),
-    0 1px 1px rgb(0 0 0 / 0.5),
-    0 12px 32px -14px rgb(0 0 0 / 0.9);
-}
-
-/* A hairline of light across the top edge, brightest in the middle. */
-.plate::after {
-  content: ;
-  position: absolute;
-  inset-inline: 12%;
-  top: -1px;
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--fg) 26%, transparent), transparent);
-}
-
-.light .plate {
   background: linear-gradient(to bottom, #fff, var(--surface) 40%);
+  border: 1px solid var(--line);
   box-shadow:
     inset 0 1px 0 #fff,
     0 1px 1px rgb(16 16 19 / 0.04),
     0 10px 28px -16px rgb(16 16 19 / 0.18);
 }
 
-.light .plate::after {
+/* A hairline of light across the top edge, brightest in the middle. */
+.plate::after {
+  content: "";
+  position: absolute;
+  inset-inline: 12%;
+  top: -1px;
+  height: 1px;
+  pointer-events: none;
   background: linear-gradient(to right, transparent, rgb(16 16 19 / 0.08), transparent);
 }
 
 /* Card: flat, rounded, generous. No lit edges, no gradients, no glow. Hierarchy comes from type and space. */
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-}
-
-.light .panel {
   background: #fff;
-  border-color: color-mix(in oklab, var(--fg) 7%, transparent);
+  border: 1px solid color-mix(in oklab, var(--fg) 7%, transparent);
+  border-radius: 24px;
 }
 
 /* Quiet sentence-case label for cards. The mono caps .label stays for the hero and nav. */
@@ -197,14 +156,10 @@ body::after {
 }
 
 /* Tinted card faces for verdicts and figures. */
-.tint-allow { background: color-mix(in oklab, var(--allow) 9%, var(--surface)); border-color: color-mix(in oklab, var(--allow) 22%, transparent); }
-.tint-block { background: color-mix(in oklab, var(--block) 9%, var(--surface)); border-color: color-mix(in oklab, var(--block) 22%, transparent); }
-.tint-warn { background: color-mix(in oklab, var(--warn) 9%, var(--surface)); border-color: color-mix(in oklab, var(--warn) 24%, transparent); }
-.tint-accent { background: color-mix(in oklab, var(--accent) 10%, var(--surface)); border-color: color-mix(in oklab, var(--accent) 22%, transparent); }
-.light .tint-allow { background: color-mix(in oklab, var(--allow) 8%, #fff); }
-.light .tint-block { background: color-mix(in oklab, var(--block) 7%, #fff); }
-.light .tint-warn { background: color-mix(in oklab, var(--warn) 9%, #fff); }
-.light .tint-accent { background: color-mix(in oklab, var(--accent) 8%, #fff); }
+.tint-allow { background: color-mix(in oklab, var(--allow) 8%, #fff); border-color: color-mix(in oklab, var(--allow) 22%, transparent); }
+.tint-block { background: color-mix(in oklab, var(--block) 7%, #fff); border-color: color-mix(in oklab, var(--block) 22%, transparent); }
+.tint-warn { background: color-mix(in oklab, var(--warn) 9%, #fff); border-color: color-mix(in oklab, var(--warn) 24%, transparent); }
+.tint-accent { background: color-mix(in oklab, var(--accent) 8%, #fff); border-color: color-mix(in oklab, var(--accent) 22%, transparent); }
 
 /* Spotlight that tracks the pointer; --mx/--my are set in JS. */
 .spotlight {
@@ -327,13 +282,8 @@ body::after {
    natively: no JS follower, no lag. Only on devices with a real pointer. */
 @media (pointer: fine) {
   :root {
-    --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 2.2 L4 20.4 L8.9 15.7 L11.9 22.6 L15.3 21.1 L12.4 14.4 L18.4 14.4 Z' fill='%23ffffff' stroke='%23000000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2;
-    --cursor-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 2.2 L4 20.4 L8.9 15.7 L11.9 22.6 L15.3 21.1 L12.4 14.4 L18.4 14.4 Z' fill='%236e8cff' stroke='%23ffffff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2;
-  }
-
-  .light {
-    /* Inverted on paper, so the arrow still reads. */
     --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 2.2 L4 20.4 L8.9 15.7 L11.9 22.6 L15.3 21.1 L12.4 14.4 L18.4 14.4 Z' fill='%23101013' stroke='%23ffffff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2;
+    --cursor-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 2.2 L4 20.4 L8.9 15.7 L11.9 22.6 L15.3 21.1 L12.4 14.4 L18.4 14.4 Z' fill='%236e8cff' stroke='%23ffffff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2;
   }
 
   html,
