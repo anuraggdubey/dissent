@@ -8,21 +8,70 @@ import { EASE } from "@/components/motion/primitives";
 import { Button } from "@/components/ui/button";
 import { Hash } from "@/components/ui/hash";
 import { Panel, PanelHead } from "@/components/ui/panel";
+import { hashLines, type RawLine } from "@dissent/shared/replay";
 import { cn } from "@/lib/cn";
 import type { Decision, ReplayEvent } from "@/lib/types";
 
 type RowState = "waiting" | "checking" | "match" | "edited";
 
-export function ReplayView({ decision, events }: { decision: Decision; events: ReplayEvent[] }) {
+const sha256 = async (s: string) => {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+};
+
+/** Fetches the decision's messages straight from the mirror node and hashes them in this browser. */
+async function recompute(v: { topic: string; mirror: string; proposalId: string }, fromSeq: number): Promise<Map<number, string>> {
+  const lines: RawLine[] = [];
+  let url: string | null = `${v.mirror}/topics/${v.topic}/messages?sequencenumber=gte:${fromSeq}&limit=100&order=asc`;
+  while (url && lines.length < 1000) {
+    const res: Response = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`mirror node answered ${res.status}`);
+    const page: { messages: { sequence_number: number; message: string }[]; links?: { next?: string | null } } = await res.json();
+    for (const m of page.messages) {
+      try {
+        const bytes = Uint8Array.from(atob(m.message), (c) => c.charCodeAt(0));
+        const msg = JSON.parse(new TextDecoder().decode(bytes));
+        if (msg?.proposalId === v.proposalId) lines.push({ seq: m.sequence_number, msg });
+      } catch {
+        /* not one of ours */
+      }
+    }
+    url = page.links?.next ? new URL(page.links.next, v.mirror).toString() : null;
+  }
+  return hashLines(lines, sha256);
+}
+
+export function ReplayView({ decision, events, verify }: { decision: Decision; events: ReplayEvent[]; verify?: { topic: string; mirror: string; proposalId: string } }) {
   const [tamper, setTamper] = useState(false);
   const [progress, setProgress] = useState(0);
   const [runId, setRunId] = useState(0);
+  // Hashes this browser computed itself from Hedera. Null while fetching; "failed" if the mirror node was unreachable.
+  const [live, setLive] = useState<Map<number, string> | "failed" | null>(verify ? null : new Map());
+
+  useEffect(() => {
+    if (!verify) return;
+    let cancelled = false;
+    setLive(null);
+    recompute(verify, Math.min(...events.map((e) => e.seq)))
+      .then((m) => !cancelled && setLive(m))
+      .catch(() => !cancelled && setLive("failed"));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runId, verify?.proposalId]);
 
   // Tampering rewrites one revealed vote in the database copy, which is what the real check catches.
   const tamperedIndex = events.findIndex((e) => e.type === "reveal");
-  const rows = events.map((e, i) => (tamper && i === tamperedIndex ? { ...e, dbHash: e.hash.replace(/^.{6}/, "ffffff") } : e));
+  const hederaHash = (e: ReplayEvent) => (live instanceof Map && live.size > 0 ? (live.get(e.seq) ?? "missing from hedera") : e.hash);
+  const rows = events.map((e, i) => {
+    const base = { ...e, hash: hederaHash(e) };
+    return tamper && i === tamperedIndex ? { ...base, dbHash: base.hash.replace(/^.{6}/, "ffffff") } : base;
+  });
+  const ready = live !== null;
 
   useEffect(() => {
+    if (!ready) return;
     setProgress(0);
     const id = setInterval(() => {
       setProgress((p) => {
@@ -35,7 +84,7 @@ export function ReplayView({ decision, events }: { decision: Decision; events: R
     }, 280);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runId, tamper, events.length]);
+  }, [runId, tamper, events.length, ready]);
 
   const stateOf = (i: number): RowState =>
     i >= progress ? (i === progress ? "checking" : "waiting") : rows[i]!.hash === rows[i]!.dbHash ? "match" : "edited";
@@ -67,13 +116,15 @@ export function ReplayView({ decision, events }: { decision: Decision; events: R
               !finished ? "text-fg" : bad ? "text-block" : "text-allow",
             )}
           >
-            {!finished ? "Recomputing from the mirror node…" : bad ? `${bad} line${bad > 1 ? "s were" : " was"} edited` : "Every line matches Hedera"}
+            {!finished ? "Recomputing from the mirror node…" : live === "failed" ? "Could not reach the mirror node from this browser" : bad ? `${bad} line${bad > 1 ? "s were" : " was"} edited` : "Every line matches Hedera"}
           </p>
           <p className="label mt-3 flex flex-wrap items-center gap-2">
             <span className="tabular">
               {checked} / {rows.length} messages checked
             </span>
-            · topic <HashScanLink kind="topic" id="0.0.11716767" />
+            · topic <HashScanLink kind="topic" id={verify?.topic ?? "0.0.11716767"} />
+            {verify && live instanceof Map && <span className="text-allow">· hashes computed in your browser</span>}
+            {live === "failed" && <span className="text-warn">· showing the server's check instead</span>}
           </p>
         </div>
         <div className="h-px bg-line" aria-hidden>

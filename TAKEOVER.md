@@ -30,7 +30,9 @@ Dissent: a jury of three independent AI agents sits between a trading agent and 
 | 6 jurors | **Done and tested live with real OpenAI models.** Committed, not pushed |
 | 7 trading agent | **Done and tested live** (`pnpm --filter @dissent/scripts test:agent`, 14 of 14). Not done: step 107 (HCS-14 and ERC-8004 identity) and the UI half of step 104 (waits for phase 13) |
 | 8 DeFi swap | **Done.** Real scheduled tx id in `proposals.executed_tx` and `executions.tx_id`, and a `trade` message on HCS before the `result` |
-| 9 to 17 | Not started. **Next: phase 10 and 11** |
+| 9 cut line 1 | Decision step, not work: full jury works (test-jury 7/7, test-agent 14/14), so it is kept |
+| 10 ENS depth | Steps 114 and 115 are already done (built in phase 5). **Next work starts here**, with the ERC-8004 and HCS-14 identities (steps 13, 14, 45, 46, 107) folded in because they are ENS records |
+| 11 to 17 | Not started |
 
 ## What is live on testnet (all public IDs, no secrets)
 

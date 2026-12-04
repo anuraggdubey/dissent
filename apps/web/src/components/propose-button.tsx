@@ -45,7 +45,10 @@ export function ProposeButton({ paused }: { paused: boolean }) {
       const res = await post("/api/agent/tick", { scene });
       const tick = (await res.json()) as Tick;
       if (!res.ok || !tick.proposed || !tick.decisionId) return toast(tick.error ?? tick.summary ?? "The agent did not propose a move", "error");
-      if (tick.path === "petty") return toast(tick.summary ?? "Petty cash swap executed", "success");
+      if (tick.path === "petty") {
+        toast(tick.summary ?? "Petty cash swap executed", "success");
+        return router.push(`/decision/${tick.decisionId}`);
+      }
 
       toast(`${tick.summary} The jury is voting`, "success");
       let state: Advance = {};
@@ -54,6 +57,7 @@ export function ProposeButton({ paused }: { paused: boolean }) {
         if (!state.done) await new Promise((r) => setTimeout(r, 1500));
       }
       toast(state.done ? `Decision ${state.status} with ${state.signatures} juror signature${state.signatures === 1 ? "" : "s"}` : "The jury is still working; check back shortly", state.status === "allowed" ? "success" : "error");
+      if (state.done) router.push(`/decision/${tick.decisionId}`);
     } catch {
       toast("Could not reach the agent", "error");
     } finally {

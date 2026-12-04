@@ -11,7 +11,9 @@
     "./chain": "./src/chain/index.ts",
     "./db": "./src/db/index.ts",
     "./juror": "./src/juror/index.ts",
-    "./agent": "./src/agent/index.ts"
+    "./agent": "./src/agent/index.ts",
+    "./replay": "./src/replay.ts",
+    "./verify": "./src/verify-decision.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -23,7 +23,7 @@ export default async function ReplayPage({ params }: { params: Promise<{ id: str
           </Link>
         </PageHead>
       </Reveal>
-      <ReplayView decision={replay.decision} events={replay.events} />
+      <ReplayView decision={replay.decision} events={replay.events} verify={replay.verify} />
     </div>
   );
 }

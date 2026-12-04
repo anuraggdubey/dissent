@@ -70,11 +70,13 @@ export interface Decision {
   proposalSeq: number;
   resultSeq: number;
   note?: string;
+  /** The HCS topic this decision lives on. Set for real decisions, which can be verified in the browser. */
+  topic?: string;
 }
 
 export interface ReplayEvent {
   seq: number;
-  type: "proposal" | "evidence_hash" | "commit" | "reveal" | "signature" | "result";
+  type: "proposal" | "evidence_hash" | "commit" | "reveal" | "signature" | "result" | "trade";
   juror?: string;
   consensusAt: string;
   summary: string;
