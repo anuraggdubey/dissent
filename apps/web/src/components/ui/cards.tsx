@@ -104,7 +104,7 @@ export function MediaCard({
 
       <div className={cn("flex flex-1 flex-col px-5 pb-5", token ? "pt-4" : "pt-5")}>
         <p className="cap text-accent first-letter:uppercase">{eyebrow}</p>
-        <h3 className="title mt-2 text-[1.75rem]">{title}</h3>
+        <h3 className="mt-2 text-[1.25rem] font-medium leading-tight tracking-[-0.03em]">{title}</h3>
 
         {points && (
           <ul className="mt-5 space-y-2.5">
@@ -167,7 +167,7 @@ export function SplitCard({
 
       <div className="flex flex-col p-6 sm:p-8">
         <p className="cap text-accent">{eyebrow}</p>
-        <h3 className="title mt-3 text-[clamp(1.9rem,3.2vw,2.75rem)]">{title}</h3>
+        <h3 className="mt-2 text-[clamp(1.4rem,2.4vw,1.75rem)] font-medium leading-tight tracking-[-0.03em]">{title}</h3>
         <div className="mt-5 flex-1">{children}</div>
         {action && (
           <Link
@@ -227,11 +227,11 @@ export function PlanCard({
         {featured && <span className="rounded-full bg-accent-dim px-2.5 py-1 text-[12px] font-medium text-accent">Dissent</span>}
       </div>
 
-      <div className="px-5 py-7 text-center">
+      <div className="px-5 py-5 text-center">
         <p className="cap first-letter:uppercase">{figureLabel}</p>
-        <p className="title mt-2 text-[3.5rem] text-allow">
+        <p className="mt-1 text-[2.25rem] font-medium leading-none tracking-[-0.04em] text-allow">
           {figure}
-          <span className="text-[1.25rem] text-faint"> / {figureOf}</span>
+          <span className="text-[1rem] text-faint"> / {figureOf}</span>
         </p>
       </div>
 
@@ -269,7 +269,7 @@ export function FigureCard({
       ref={ref}
       onPointerMove={onPointerMove}
       className={cn(
-        "flex h-full flex-col justify-between rounded-3xl border border-line bg-surface p-6",
+        "flex h-full flex-col justify-between rounded-2xl border border-line bg-surface p-5",
         tone === "allow" && "tint-allow",
         tone === "block" && "tint-block",
         tone === "accent" && "tint-accent",
@@ -277,8 +277,8 @@ export function FigureCard({
       )}
     >
       <p className="cap">{label}</p>
-      <p className={cn("title mt-8 text-[clamp(2.5rem,5vw,3.5rem)]", tone === "allow" && "text-allow", tone === "block" && "text-block", tone === "accent" && "text-accent")}>{children}</p>
-      {hint && <p className="mt-3 text-[13px] leading-snug text-muted">{hint}</p>}
+      <p className={cn("mt-5 text-[2rem] font-medium leading-none tracking-[-0.04em]", tone === "allow" && "text-allow", tone === "block" && "text-block", tone === "accent" && "text-accent")}>{children}</p>
+      {hint && <p className="mt-2 text-[13px] leading-snug text-muted">{hint}</p>}
     </div>
   );
 }

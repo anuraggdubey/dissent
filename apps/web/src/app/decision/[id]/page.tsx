@@ -28,7 +28,7 @@ export default async function DecisionPage({ params, searchParams }: { params: P
           ← {decision.vaultName}
         </Link>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <h1 className="title text-[clamp(2rem,6vw,3.25rem)]">{decision.title}</h1>
+          <h1 className="text-[clamp(1.5rem,4vw,2rem)] font-medium leading-tight tracking-[-0.035em]">{decision.title}</h1>
           <StatusBadge status={decision.status} />
         </div>
         <p className="mt-3 text-[15px] text-muted">
@@ -44,8 +44,8 @@ export default async function DecisionPage({ params, searchParams }: { params: P
             label="Trigger"
             action={decision.trigger.verified ? <Badge tone="accent">Verified name</Badge> : <Badge tone="warn">Unverified</Badge>}
           />
-          <div className="px-6 pb-6 pt-3">
-            <blockquote className="text-[18px] leading-snug tracking-[-0.01em] sm:text-[20px]">{decision.trigger.text}</blockquote>
+          <div className="px-5 pb-5 pt-2">
+            <blockquote className="text-[15px] leading-relaxed">{decision.trigger.text}</blockquote>
             <p className="cap mt-4">{decision.trigger.author}</p>
           </div>
         </Panel>
@@ -58,9 +58,9 @@ export default async function DecisionPage({ params, searchParams }: { params: P
           <PanelHead label="Agent reasoning" action={<span className="cap">Never sent to jurors</span>} />
           <ol className="divide-y divide-line">
             {decision.agentTrace.map((t, i) => (
-              <li key={t} className="flex gap-4 px-6 py-3.5">
+              <li key={t} className="flex gap-4 px-5 py-3">
                 <span className="cap w-6 shrink-0 tabular-nums">{i + 1}</span>
-                <p className="text-[14px] leading-relaxed text-muted">{t}</p>
+                <p className="text-[13px] leading-relaxed text-muted">{t}</p>
               </li>
             ))}
           </ol>

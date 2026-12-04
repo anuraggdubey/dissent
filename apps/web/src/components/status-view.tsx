@@ -24,15 +24,15 @@ export function StatusView({ initial }: { initial: StatusCheck[] }) {
 
   return (
     <div className="space-y-4">
-      <Panel className={cn("p-6 transition-colors sm:p-10", ok ? "tint-allow" : "tint-block")}>
+      <Panel className={cn("p-5 transition-colors sm:p-6", ok ? "tint-allow" : "tint-block")}>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div aria-live="polite">
             <p className="cap flex items-center gap-2">
               <span className={cn("size-2 rounded-full", ok ? "bg-allow" : "bg-block")} aria-hidden />
               System status
             </p>
-            <p className="title mt-5 text-[clamp(2.25rem,7vw,4rem)]">{ok ? "All systems operational" : "Needs attention"}</p>
-            <p className="mt-3 text-[15px] text-muted">
+            <p className="mt-3 text-[1.5rem] font-medium tracking-[-0.03em]">{ok ? "All systems operational" : "Needs attention"}</p>
+            <p className="mt-1 text-[14px] text-muted">
               {passing} of {checks.length} checks passing
             </p>
           </div>
@@ -42,7 +42,7 @@ export function StatusView({ initial }: { initial: StatusCheck[] }) {
         </div>
       </Panel>
 
-      <Panel className="overflow-hidden pb-2">
+      <Panel className="overflow-hidden pb-1">
         <PanelHead label="Dependencies" />
         <ul className="px-6">
           {checks.map((c, i) => (
@@ -51,7 +51,7 @@ export function StatusView({ initial }: { initial: StatusCheck[] }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, delay: i * 0.05, ease: EASE }}
-              className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line py-4 last:border-0"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line py-3 last:border-0"
             >
               <span className="order-1 flex basis-full items-center gap-3 sm:basis-0 sm:flex-1">
                 <span className={cn("size-2 shrink-0 rounded-full", loading ? "animate-pulse bg-faint" : c.ok ? "bg-allow" : "bg-block")} aria-hidden />

@@ -103,9 +103,9 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
             aria-live="polite"
-            className={cn("panel p-6 sm:p-10", allowed && "tint-allow", !allowed && !petty && "tint-block")}
+            className={cn("panel p-5 sm:p-6", allowed && "tint-allow", !allowed && !petty && "tint-block")}
           >
-            <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="cap flex items-center gap-2">
                   <span className={cn("size-2 rounded-full", allowed ? "bg-allow" : petty ? "bg-faint" : "bg-block")} aria-hidden />
@@ -115,11 +115,11 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, ease: EASE, delay: 0.1 }}
-                  className="title mt-5 text-[clamp(3rem,11vw,5.5rem)]"
+                  className="mt-2 text-[1.75rem] font-medium tracking-[-0.03em]"
                 >
                   {allowed ? "Allowed" : petty ? "Petty cash" : "Blocked"}
                 </motion.p>
-                <p className="mt-4 max-w-xl text-[16px] leading-snug text-muted">
+                <p className="mt-1.5 max-w-xl text-[14px] leading-snug text-muted">
                   {petty
                     ? "Under the ENS pettyCap: no jury needed."
                     : allowed
@@ -129,7 +129,7 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
               </div>
               <dl className="grid shrink-0 gap-2 sm:min-w-56">
                 {decision.executedTx && (
-                  <div className="rounded-2xl bg-fg/[0.05] px-4 py-3">
+                  <div className="rounded-xl bg-fg/[0.05] px-3.5 py-2.5">
                     <dt className="cap">Swap transaction</dt>
                     <dd className="mt-1">
                       <HashScanLink kind="transaction" id={decision.executedTx} />
@@ -137,7 +137,7 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
                   </div>
                 )}
                 {decision.scheduleId !== "n/a" && (
-                  <div className="rounded-2xl bg-fg/[0.05] px-4 py-3">
+                  <div className="rounded-xl bg-fg/[0.05] px-3.5 py-2.5">
                     <dt className="cap">Schedule</dt>
                     <dd className="mt-1">
                       <HashScanLink kind="schedule" id={decision.scheduleId} />
@@ -146,7 +146,7 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
                 )}
               </dl>
             </div>
-            {decision.note && <p className="mt-8 max-w-3xl border-t border-fg/10 pt-5 text-[14px] leading-relaxed text-muted">{decision.note}</p>}
+            {decision.note && <p className="mt-5 max-w-3xl border-t border-fg/10 pt-4 text-[13px] leading-relaxed text-muted">{decision.note}</p>}
           </motion.section>
         )}
       </AnimatePresence>

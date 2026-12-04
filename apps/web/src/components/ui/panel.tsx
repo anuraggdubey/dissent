@@ -41,8 +41,8 @@ export function PanelHead({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pb-2 pt-5 sm:px-6 sm:pt-6", className)}>
-      <h2 className="text-[17px] font-medium tracking-[-0.02em] first-letter:uppercase">{label}</h2>
+    <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pb-1.5 pt-4 sm:px-5 sm:pt-5", className)}>
+      <h2 className="text-[15px] font-medium tracking-[-0.02em] first-letter:uppercase">{label}</h2>
       {action}
     </div>
   );
@@ -61,7 +61,7 @@ export function SpecRow({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center justify-between gap-4 border-b border-line px-6 py-3.5 last:border-0", className)}>
+    <div className={cn("flex items-center justify-between gap-4 border-b border-line px-5 py-3 last:border-0", className)}>
       <dt className="cap">{label}</dt>
       <dd className={cn("tabular min-w-0 text-right text-[14px] text-fg", mono && "font-mono text-[13px]")}>{value}</dd>
     </div>
@@ -85,10 +85,10 @@ export function PageHead({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-col gap-6 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         <p className="cap mb-3 text-accent">{label}</p>
-        <h1 className="title text-[clamp(2rem,6vw,3.5rem)]">{title}</h1>
+        <h1 className="text-[clamp(1.5rem,4vw,2rem)] font-medium leading-tight tracking-[-0.035em]">{title}</h1>
         {children && <div className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">{children}</div>}
       </div>
       {action}

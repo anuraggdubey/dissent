@@ -29,15 +29,15 @@ export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; d
       layout
       transition={{ duration: 0.45, ease: EASE }}
       className={cn(
-        "panel flex flex-col p-5 transition-colors duration-500 sm:p-6",
+        "panel flex flex-col p-4 transition-colors duration-500 sm:p-5",
         revealed && (showDissent ? "tint-warn" : v.vote === "yes" ? "tint-allow" : "tint-block"),
       )}
       aria-label={`${short} juror`}
     >
       <header className="flex items-center justify-between gap-3">
         <Link href={`/juror/${v.juror}`} className="flex min-w-0 items-center gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-[14px] font-medium uppercase">{short[0]}</span>
-          <span className="truncate text-[17px] font-medium capitalize tracking-[-0.02em]">{short}</span>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-raised text-[13px] font-medium uppercase">{short[0]}</span>
+          <span className="truncate text-[15px] font-medium capitalize tracking-[-0.02em]">{short}</span>
         </Link>
         <AnimatePresence mode="wait" initial={false}>
           {showDissent ? (
@@ -52,7 +52,7 @@ export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; d
         </AnimatePresence>
       </header>
 
-      <div className="relative mt-5 flex-1 sm:mt-6 sm:min-h-[11rem]">
+      <div className="relative mt-4 flex-1 sm:min-h-[8.5rem]">
         <AnimatePresence mode="wait" initial={false}>
           {stage < 2 && (
             <motion.p key="wait" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="cap pt-12 text-center">
@@ -82,8 +82,8 @@ export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; d
           {revealed && (
             <motion.div key="reveal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="space-y-5">
               <div className="flex items-end justify-between gap-3">
-                <span className={cn("title text-[3.25rem] capitalize", showDissent ? "text-warn" : v.vote === "yes" ? "text-allow" : "text-block")}>{v.vote}</span>
-                <span className="cap pb-2">{Math.round(v.confidence * 100)}% sure</span>
+                <span className={cn("text-[1.5rem] font-medium tracking-[-0.03em] capitalize", showDissent ? "text-warn" : v.vote === "yes" ? "text-allow" : "text-block")}>{v.vote}</span>
+                <span className="cap pb-1">{Math.round(v.confidence * 100)}% sure</span>
               </div>
               <div className="h-1 overflow-hidden rounded-full bg-fg/10" aria-hidden>
                 <motion.div
@@ -114,7 +114,7 @@ export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; d
         </AnimatePresence>
       </div>
 
-      <div className="mt-6 h-6">
+      <div className="mt-4 h-5">
         {stage >= 5 && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className={cn("flex items-center gap-1.5 text-[13px] font-medium", v.signed ? "text-allow" : "text-faint")}>
             {v.signed ? (
