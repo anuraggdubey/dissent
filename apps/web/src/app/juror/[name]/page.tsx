@@ -50,7 +50,7 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
       <div className="grid items-stretch gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Reveal className="flex min-w-0 flex-col" delay={0.05}>
           <Panel className="flex h-full flex-col overflow-hidden">
-            <PanelHead label="past votes" action={<span className="label">{votes.length} on record</span>} />
+            <PanelHead label="past votes" action={<span className="cap">{votes.length} on record</span>} />
             {votes.length === 0 ? (
               <EmptyState title="No votes yet" body="This juror hasn't voted on a live decision." />
             ) : (
@@ -82,7 +82,7 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
 
         <Reveal className="flex min-w-0 flex-col gap-4" delay={0.12}>
           <Panel spotlight>
-            <PanelHead label="ens records" action={<Badge tone="accent">ens</Badge>} />
+            <PanelHead label="ENS records" action={<Badge tone="accent">ENS</Badge>} />
             <SpecTable>
               <SpecRow label="dissent.model" value={juror.model} />
               <SpecRow label="dissent.pubkey" value={<Hash value={juror.pubkey} label="public key" />} />

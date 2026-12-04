@@ -98,8 +98,8 @@ export default async function Home() {
 
       <section aria-labelledby="how">
         <Reveal className="mb-16 max-w-2xl">
-          <p className="label mb-5 text-accent">
-            <span className="text-line-strong">// </span>how it works
+          <p className="cap mb-4 text-accent">
+            how it works
           </p>
           <h2 id="how" className="display text-[clamp(2rem,5vw,3.25rem)]">
             <SplitWordsOnScroll text="A decision takes a minute and leaves a proof behind." highlight={["proof"]} />
@@ -110,8 +110,8 @@ export default async function Home() {
 
       <section aria-labelledby="spec">
         <Reveal className="mb-10 max-w-2xl">
-          <p className="label mb-5 text-accent">
-            <span className="text-line-strong">// </span>the guarantee
+          <p className="cap mb-4 text-accent">
+            the guarantee
           </p>
           <h2 id="spec" className="display text-[clamp(2rem,5vw,3rem)]">
             <SplitWordsOnScroll text="The app cannot fake a quorum." highlight={["cannot"]} />
@@ -133,7 +133,7 @@ export default async function Home() {
             <dl className="mt-6 border-t border-line">
               {SPEC.map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-4 border-b border-line py-2.5">
-                  <dt className="label">{k}</dt>
+                  <dt className="cap">{k}</dt>
                   <dd className="tabular font-mono text-[13px]">{v}</dd>
                 </div>
               ))}
@@ -144,8 +144,8 @@ export default async function Home() {
 
       <section aria-labelledby="jurors">
         <Reveal className="mb-12 max-w-2xl">
-          <p className="label mb-5 text-accent">
-            <span className="text-line-strong">// </span>the jury
+          <p className="cap mb-4 text-accent">
+            the jury
           </p>
           <h2 id="jurors" className="display text-[clamp(2rem,5vw,3.25rem)]">
             <SplitWordsOnScroll text="Three jurors that cannot be fooled by the same trick." highlight={["same", "trick"]} />
@@ -169,8 +169,8 @@ export default async function Home() {
                 token={<span className="text-[13px] font-semibold uppercase">{j.role[0]}</span>}
                 footer={
                   <>
-                    <span className="label">{j.company} model</span>
-                    <span className="label text-accent">own key →</span>
+                    <span className="cap">{j.company} model</span>
+                    <span className="cap text-accent">Own key →</span>
                   </>
                 }
               />
@@ -181,8 +181,8 @@ export default async function Home() {
 
       <section aria-labelledby="attack">
         <Reveal className="mb-12 max-w-2xl">
-          <p className="label mb-5 text-accent">
-            <span className="text-line-strong">// </span>the split that matters
+          <p className="cap mb-4 text-accent">
+            the split that matters
           </p>
           <h2 id="attack" className="display text-[clamp(2rem,5vw,3.25rem)]">
             <SplitWordsOnScroll text="A poisoned headline reaches one juror." highlight={["one", "juror"]} />
@@ -212,8 +212,7 @@ export default async function Home() {
 
       <section>
         <Reveal>
-          <Panel spotlight className="relative overflow-hidden px-8 py-14 sm:px-14 sm:py-20">
-            <div className="absolute -right-32 -top-32 size-96 rounded-full bg-accent/10 blur-[90px]" aria-hidden />
+          <Panel className="tint-accent relative overflow-hidden px-7 py-12 sm:px-14 sm:py-16">
             <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
               <div>
                 <h2 className="display text-[clamp(2rem,5vw,3.25rem)]">

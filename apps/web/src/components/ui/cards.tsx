@@ -47,8 +47,8 @@ export function VisualBand({
       <span className="absolute inset-0 bg-gradient-to-b from-canvas/20 via-transparent to-surface" />
       {(left || right) && (
         <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 py-3">
-          {left && <span className="label text-fg/80">{left}</span>}
-          {right && <span className="label text-fg/80">{right}</span>}
+          {left && <span className="text-[12px] font-medium text-fg/85 first-letter:uppercase">{left}</span>}
+          {right && <span className="tabular text-[12px] font-medium text-fg/85">{right}</span>}
         </div>
       )}
       {children}
@@ -90,7 +90,7 @@ export function MediaCard({
       ref={ref}
       onPointerMove={onPointerMove}
       className={cn(
-        "spotlight group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-300 hover:border-line-strong",
+        "spotlight group relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-colors duration-300 hover:border-line-strong",
         className,
       )}
     >
@@ -103,21 +103,21 @@ export function MediaCard({
       )}
 
       <div className={cn("flex flex-1 flex-col px-5 pb-5", token ? "pt-4" : "pt-5")}>
-        <p className="label text-accent">{eyebrow}</p>
-        <h3 className="headline mt-3 text-[1.45rem]">{title}</h3>
+        <p className="cap text-accent first-letter:uppercase">{eyebrow}</p>
+        <h3 className="title mt-2 text-[1.75rem]">{title}</h3>
 
         {points && (
-          <ul className="mt-5 space-y-2">
+          <ul className="mt-5 space-y-2.5">
             {points.map((p) => (
-              <li key={p} className="flex gap-2.5 font-mono text-[11px] leading-relaxed text-muted">
-                <span className="text-line-strong">·</span>
+              <li key={p} className="flex items-start gap-3 text-[14px] leading-snug text-muted">
+                <span className="mt-[7px] size-1 shrink-0 rounded-full bg-faint" aria-hidden />
                 {p}
               </li>
             ))}
           </ul>
         )}
 
-        {footer && <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4 text-[12px]">{footer}</div>}
+        {footer && <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4 text-[13px]">{footer}</div>}
       </div>
     </div>
   );
@@ -160,14 +160,14 @@ export function SplitCard({
         <Image src={image} alt="" fill sizes="(max-width:1024px) 100vw, 560px" className="object-cover opacity-65 transition-transform duration-[1200ms] group-hover:scale-105" />
         <span className="absolute inset-0 bg-gradient-to-br from-canvas/30 via-transparent to-canvas/55" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 py-4">
-          {topLeft && <span className="label text-fg/80">{topLeft}</span>}
-          {topRight && <span className="label text-fg/80">{topRight}</span>}
+          {topLeft && <span className="text-[12px] font-medium text-fg/85 first-letter:uppercase">{topLeft}</span>}
+          {topRight && <span className="text-[12px] font-medium text-fg/85 first-letter:uppercase">{topRight}</span>}
         </div>
       </div>
 
       <div className="flex flex-col p-6 sm:p-8">
-        <p className="label text-accent">{eyebrow}</p>
-        <h3 className="display mt-4 text-[clamp(1.6rem,3vw,2.25rem)]">{title}</h3>
+        <p className="cap text-accent">{eyebrow}</p>
+        <h3 className="title mt-3 text-[clamp(1.9rem,3.2vw,2.75rem)]">{title}</h3>
         <div className="mt-5 flex-1">{children}</div>
         {action && (
           <Link
@@ -214,7 +214,7 @@ export function PlanCard({
   return (
     <div
       className={cn(
-        "flex h-full flex-col overflow-hidden rounded-2xl border bg-surface",
+        "flex h-full flex-col overflow-hidden rounded-3xl border bg-surface",
         featured ? "border-accent/45" : "border-line",
         className,
       )}
@@ -222,14 +222,14 @@ export function PlanCard({
       <div className={cn("flex items-center justify-between gap-3 border-b px-5 py-4", featured ? "border-accent/30 bg-accent/10" : "border-line bg-raised/50")}>
         <div>
           <p className={cn("text-[14px] font-semibold", featured && "text-accent")}>{name}</p>
-          <p className="label mt-1">{note}</p>
+          <p className="cap mt-1">{note}</p>
         </div>
-        {featured && <span className="label rounded-full border border-accent/40 px-2.5 py-1 text-accent">dissent</span>}
+        {featured && <span className="rounded-full bg-accent-dim px-2.5 py-1 text-[12px] font-medium text-accent">Dissent</span>}
       </div>
 
       <div className="px-5 py-7 text-center">
-        <p className="label">{figureLabel}</p>
-        <p className="display mt-2 text-[3.25rem] text-allow">
+        <p className="cap first-letter:uppercase">{figureLabel}</p>
+        <p className="title mt-2 text-[3.5rem] text-allow">
           {figure}
           <span className="text-[1.25rem] text-faint"> / {figureOf}</span>
         </p>
@@ -238,8 +238,8 @@ export function PlanCard({
       <dl className="flex-1 border-t border-line">
         {rows.map((r) => (
           <div key={r.label} className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 last:border-0">
-            <dt className="label">{r.label}</dt>
-            <dd className={cn("tabular font-mono text-[13px]", r.tone === "allow" && "text-allow", r.tone === "block" && "text-block")}>{r.value}</dd>
+            <dt className="cap first-letter:uppercase">{r.label}</dt>
+            <dd className={cn("tabular text-[14px]", r.tone === "allow" && "text-allow", r.tone === "block" && "text-block")}>{r.value}</dd>
           </div>
         ))}
       </dl>
@@ -268,20 +268,17 @@ export function FigureCard({
     <div
       ref={ref}
       onPointerMove={onPointerMove}
-      className={cn("spotlight flex h-full flex-col justify-between rounded-2xl border border-line bg-surface px-5 py-5 transition-colors hover:border-line-strong", className)}
+      className={cn(
+        "flex h-full flex-col justify-between rounded-3xl border border-line bg-surface p-6",
+        tone === "allow" && "tint-allow",
+        tone === "block" && "tint-block",
+        tone === "accent" && "tint-accent",
+        className,
+      )}
     >
-      <p className="label">{label}</p>
-      <p
-        className={cn(
-          "display mt-6 text-[2.5rem]",
-          tone === "allow" && "text-allow",
-          tone === "block" && "text-block",
-          tone === "accent" && "text-accent",
-        )}
-      >
-        {children}
-      </p>
-      {hint && <p className="mt-2 text-[12px] text-faint">{hint}</p>}
+      <p className="cap">{label}</p>
+      <p className={cn("title mt-8 text-[clamp(2.5rem,5vw,3.5rem)]", tone === "allow" && "text-allow", tone === "block" && "text-block", tone === "accent" && "text-accent")}>{children}</p>
+      {hint && <p className="mt-3 text-[13px] leading-snug text-muted">{hint}</p>}
     </div>
   );
 }

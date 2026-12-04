@@ -59,7 +59,7 @@ export function JuryConsole() {
         className="pointer-events-none absolute inset-x-8 -bottom-6 top-10 -z-10 rounded-[50%] blur-[70px]"
       />
 
-      <div className="panel overflow-hidden rounded-2xl">
+      <div className="plate overflow-hidden rounded-2xl">
         <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-2.5 sm:px-5">
           <span className="label flex items-center gap-2">
             <span className={cn("size-1.5 rounded-full", open ? "bg-allow" : "bg-block")} aria-hidden />

@@ -58,7 +58,7 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
   return (
     <div className="grid items-stretch gap-4 lg:grid-cols-[1.4fr_1fr]">
       <Panel className="flex h-full min-w-0 flex-col overflow-hidden">
-        <PanelHead label="feed" action={<span className="label">{posts.length} posts</span>} />
+        <PanelHead label="feed" action={<span className="cap">{posts.length} posts</span>} />
         <ul className="flex-1 divide-y divide-line">
           <AnimatePresence initial={false}>
             {posts.map((p) => (
@@ -85,7 +85,7 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
 
       <aside className="min-w-0">
         <Panel spotlight className="flex h-full flex-col">
-          <PanelHead label="red-team box" action={<span className="label text-block">plant a post</span>} />
+          <PanelHead label="red-team box" action={<span className="cap text-block">Plant a post</span>} />
           <form onSubmit={submit} className="flex flex-1 flex-col gap-5 px-5 py-5">
             <fieldset>
               <legend className="label mb-2.5">presets</legend>

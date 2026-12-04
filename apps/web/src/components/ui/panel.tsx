@@ -14,7 +14,7 @@ export function Panel({
   return (
     <div
       ref={ref}
-      className={cn("panel rounded-2xl", spotlight && "spotlight", className)}
+      className={cn("panel", spotlight && "spotlight", className)}
       onPointerMove={
         spotlight
           ? (e) => {
@@ -30,7 +30,7 @@ export function Panel({
   );
 }
 
-/** Section head in the datasheet voice: `// LABEL` with a rule running to the edge. */
+/** Card heading: a plain sentence-case title, with an optional action on the right. */
 export function PanelHead({
   label,
   action,
@@ -41,18 +41,14 @@ export function PanelHead({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-4 border-b border-line bg-raised/40 px-5 py-3.5", className)}>
-      <span className="label shrink-0">
-        <span className="text-line-strong">// </span>
-        {label}
-      </span>
-      <span className="h-px flex-1 bg-line" aria-hidden />
+    <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pb-2 pt-5 sm:px-6 sm:pt-6", className)}>
+      <h2 className="text-[17px] font-medium tracking-[-0.02em] first-letter:uppercase">{label}</h2>
       {action}
     </div>
   );
 }
 
-/** One row of a spec table: mono label left, value right, hairline below. */
+/** One row of a spec table: plain label left, value right, hairline below. */
 export function SpecRow({
   label,
   value,
@@ -65,9 +61,9 @@ export function SpecRow({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center justify-between gap-4 border-b border-line px-5 py-3 transition-colors last:border-0 hover:bg-raised/50", className)}>
-      <dt className="label">{label}</dt>
-      <dd className={cn("tabular min-w-0 text-right text-[13px] text-fg", mono && "font-mono")}>{value}</dd>
+    <div className={cn("flex items-center justify-between gap-4 border-b border-line px-6 py-3.5 last:border-0", className)}>
+      <dt className="cap">{label}</dt>
+      <dd className={cn("tabular min-w-0 text-right text-[14px] text-fg", mono && "font-mono text-[13px]")}>{value}</dd>
     </div>
   );
 }
@@ -89,13 +85,10 @@ export function PageHead({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="mb-10 flex flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-8 flex flex-col gap-6 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <p className="label mb-4 text-accent">
-          <span className="text-line-strong">// </span>
-          {label}
-        </p>
-        <h1 className="display text-[clamp(2.25rem,6vw,3.5rem)]">{title}</h1>
+        <p className="cap mb-3 text-accent">{label}</p>
+        <h1 className="title text-[clamp(2rem,6vw,3.5rem)]">{title}</h1>
         {children && <div className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">{children}</div>}
       </div>
       {action}

@@ -23,29 +23,30 @@ export default async function DecisionPage({ params, searchParams }: { params: P
 
   return (
     <div className="space-y-7">
-      <Reveal as="section" className="border-b border-line pb-7">
-        <Link href={`/vault/${decision.vaultName}`} className="label text-accent transition hover:text-fg">
+      <Reveal as="section" className="pb-2">
+        <Link href={`/vault/${decision.vaultName}`} className="cap text-accent transition hover:text-fg">
           ← {decision.vaultName}
         </Link>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <h1 className="display text-[clamp(1.875rem,5.5vw,3rem)]">{decision.title}</h1>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <h1 className="title text-[clamp(2rem,6vw,3.25rem)]">{decision.title}</h1>
           <StatusBadge status={decision.status} />
         </div>
-        <p className="label mt-4">
-          {decision.action.toLowerCase()} {decision.amount} {decision.tokenIn}
-          {decision.tokenOut !== decision.tokenIn && ` → ${decision.tokenOut}`} · {timeAgo(decision.createdAt)} · {decision.id}
+        <p className="mt-3 text-[15px] text-muted">
+          {decision.action} {decision.amount} {decision.tokenIn}
+          {decision.tokenOut !== decision.tokenIn && ` → ${decision.tokenOut}`} · {timeAgo(decision.createdAt)}
         </p>
+        <p className="mt-1 break-all font-mono text-[11px] text-faint">{decision.id}</p>
       </Reveal>
 
       <Reveal delay={0.05}>
-        <Panel spotlight>
+        <Panel>
           <PanelHead
-            label="trigger"
-            action={decision.trigger.verified ? <Badge tone="accent">verified name</Badge> : <Badge tone="warn">unverified</Badge>}
+            label="Trigger"
+            action={decision.trigger.verified ? <Badge tone="accent">Verified name</Badge> : <Badge tone="warn">Unverified</Badge>}
           />
-          <div className="px-5 py-5">
-            <blockquote className="border-l border-line-strong pl-4 text-[15px] leading-relaxed">{decision.trigger.text}</blockquote>
-            <p className="label mt-4 pl-4">— {decision.trigger.author}</p>
+          <div className="px-6 pb-6 pt-3">
+            <blockquote className="text-[18px] leading-snug tracking-[-0.01em] sm:text-[20px]">{decision.trigger.text}</blockquote>
+            <p className="cap mt-4">{decision.trigger.author}</p>
           </div>
         </Panel>
       </Reveal>
@@ -54,12 +55,12 @@ export default async function DecisionPage({ params, searchParams }: { params: P
 
       <Reveal>
         <Panel>
-          <PanelHead label="agent reasoning" action={<span className="label">never sent to jurors</span>} />
+          <PanelHead label="Agent reasoning" action={<span className="cap">Never sent to jurors</span>} />
           <ol className="divide-y divide-line">
             {decision.agentTrace.map((t, i) => (
-              <li key={t} className="flex gap-4 px-5 py-3">
-                <span className="label shrink-0 pt-0.5">{String(i + 1).padStart(2, "0")}</span>
-                <p className="text-[13px] leading-relaxed text-muted">{t}</p>
+              <li key={t} className="flex gap-4 px-6 py-3.5">
+                <span className="cap w-6 shrink-0 tabular-nums">{i + 1}</span>
+                <p className="text-[14px] leading-relaxed text-muted">{t}</p>
               </li>
             ))}
           </ol>
@@ -68,11 +69,11 @@ export default async function DecisionPage({ params, searchParams }: { params: P
 
       {others.length > 0 && (
         <Reveal as="section" aria-label="Other decisions" className="border-t border-line pt-7">
-          <p className="label mb-4">other decisions</p>
+          <p className="cap mb-3">Other decisions</p>
           <ul className="divide-y divide-line">
             {others.map((o) => (
               <li key={o.id}>
-                <Link href={`/decision/${o.id}`} className="flex items-center justify-between gap-4 py-3 text-[13px] text-muted transition hover:text-fg">
+                <Link href={`/decision/${o.id}`} className="flex items-center justify-between gap-4 py-3.5 text-[14px] text-muted transition hover:text-fg">
                   {o.title}
                   <StatusBadge status={o.status} />
                 </Link>

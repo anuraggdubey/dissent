@@ -54,24 +54,24 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
       <div className="grid items-stretch gap-4 lg:grid-cols-[1.45fr_1fr]">
         <Reveal className="flex min-w-0 flex-col" delay={0.05}>
           <Panel className="overflow-hidden">
-            <PanelHead label="latest decisions" action={<span className="label">{decisions.length} total</span>} />
+            <PanelHead label="Latest decisions" action={<span className="cap">{decisions.length} total</span>} />
             {decisions.length === 0 ? (
               <EmptyState title="No decisions yet" body="Propose a move and watch the jury work." />
             ) : (
               <ul className="divide-y divide-line">
                 {decisions.map((d) => (
                   <li key={d.id}>
-                    <Link href={`/decision/${d.id}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-raised">
+                    <Link href={`/decision/${d.id}`} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-raised sm:gap-4 sm:px-6">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[14px] font-medium">{d.title}</p>
-                        <p className="mt-1 font-mono text-[11px] text-faint">
+                        <p className="truncate text-[15px] font-medium tracking-[-0.01em]">{d.title}</p>
+                        <p className="mt-1 text-[13px] leading-snug text-muted">
                           {d.action.toLowerCase()} {d.amount} {d.tokenIn}
                           {d.tokenOut !== d.tokenIn && ` → ${d.tokenOut}`} · {timeAgo(d.createdAt)}
                         </p>
                       </div>
-                      {d.votes.length > 0 && <span className="label hidden shrink-0 sm:block">{d.votes.filter((v) => v.vote === "yes").length}/3 yes</span>}
+                      {d.votes.length > 0 && <span className="cap hidden shrink-0 sm:block">{d.votes.filter((v) => v.vote === "yes").length}/3 yes</span>}
                       <StatusBadge status={d.status} />
-                      <ArrowUpRight className="size-3.5 shrink-0 text-faint transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg" aria-hidden />
+                      <ArrowUpRight className="hidden size-3.5 shrink-0 text-faint transition-all sm:block group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg" aria-hidden />
                     </Link>
                   </li>
                 ))}
@@ -79,7 +79,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
             )}
           </Panel>
           <Panel className="mt-4">
-            <PanelHead label="jurors" />
+            <PanelHead label="Jurors" />
             <ul className="divide-y divide-line">
               {vault.rules.jurors.map((j) => (
                 <li key={j} className="px-5 py-3">
@@ -92,7 +92,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
 
         <Reveal className="flex min-w-0 flex-col gap-4" delay={0.12}>
           <Panel spotlight>
-            <PanelHead label="rules" action={<Badge tone="accent">ens</Badge>} />
+            <PanelHead label="Rules" action={<Badge tone="accent">ens</Badge>} />
             <SpecTable>
               <SpecRow label="dissent.limit" value={`${formatUsd(vault.rules.limit)} to need a jury`} />
               <SpecRow label="dissent.pettyCap" value={`${formatUsd(vault.rules.pettyCap)} petty cash`} />
@@ -102,7 +102,7 @@ export default async function VaultPage({ params }: { params: Promise<{ name: st
           </Panel>
 
           <Panel spotlight className="flex flex-1 flex-col">
-            <PanelHead label="the key" />
+            <PanelHead label="The key" />
             <pre className="overflow-x-auto border-b border-line px-5 py-4 font-mono text-[11px] leading-relaxed text-muted">
               <code>
                 <span className="text-fg">KeyList(1 of 2)</span>

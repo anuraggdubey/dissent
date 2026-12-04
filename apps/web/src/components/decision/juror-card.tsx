@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { EASE } from "@/components/motion/primitives";
@@ -10,106 +11,100 @@ import type { JurorVote } from "@/lib/types";
 
 export type Stage = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
+const FLAG_TEXT: Record<string, string> = {
+  wipe_key: "Wipe key",
+  thin_pool: "Thin pool",
+  unverified_source: "Unverified source",
+  injection_attempt: "Injection attempt",
+  schedule_mismatch: "Schedule mismatch",
+};
+
 export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; dissent: boolean }) {
   const revealed = stage >= 4;
   const showDissent = dissent && revealed;
-  const short = v.juror.split(".")[0];
+  const short = v.juror.split(".")[0]!;
 
   return (
     <motion.article
       layout
       transition={{ duration: 0.45, ease: EASE }}
       className={cn(
-        "panel relative flex flex-col overflow-hidden rounded-xl transition-colors duration-500",
-        stage === 2 && "scanning",
-        showDissent && "border-warn/45",
-        revealed && !showDissent && (v.vote === "yes" ? "border-allow/25" : "border-block/25"),
+        "panel flex flex-col p-5 transition-colors duration-500 sm:p-6",
+        revealed && (showDissent ? "tint-warn" : v.vote === "yes" ? "tint-allow" : "tint-block"),
       )}
       aria-label={`${short} juror`}
     >
-      <header className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
-        <Link href={`/juror/${v.juror}`} className="label text-fg transition hover:text-accent">
-          {short}
+      <header className="flex items-center justify-between gap-3">
+        <Link href={`/juror/${v.juror}`} className="flex min-w-0 items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-[14px] font-medium uppercase">{short[0]}</span>
+          <span className="truncate text-[17px] font-medium capitalize tracking-[-0.02em]">{short}</span>
         </Link>
         <AnimatePresence mode="wait" initial={false}>
           {showDissent ? (
             <motion.span key="d" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <Badge tone="warn">dissent</Badge>
+              <Badge tone="warn">Dissent</Badge>
             </motion.span>
           ) : (
-            <motion.span key="s" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="label">
-              {stage < 2 ? "idle" : stage === 2 ? "working" : stage === 3 ? "sealed" : "revealed"}
+            <motion.span key="s" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="cap shrink-0">
+              {stage < 2 ? "Idle" : stage === 2 ? "Working" : stage === 3 ? "Sealed" : "Revealed"}
             </motion.span>
           )}
         </AnimatePresence>
       </header>
 
-      <div className="relative min-h-[10.5rem] flex-1 px-4 py-4">
+      <div className="relative mt-5 flex-1 sm:mt-6 sm:min-h-[11rem]">
         <AnimatePresence mode="wait" initial={false}>
           {stage < 2 && (
-            <motion.p key="wait" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pt-10 text-center font-mono text-[11px] text-faint">
-              waiting for the proposal
+            <motion.p key="wait" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="cap pt-12 text-center">
+              Waiting for the proposal
             </motion.p>
           )}
 
           {stage === 2 && (
-            <motion.div key="inv" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-2 pt-2">
-              {["reading proposal from hcs", "fetching evidence", "checking ens rules", "running model"].map((line, i) => (
-                <motion.p
-                  key={line}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: i * 0.35 }}
-                  className="font-mono text-[11px] text-muted"
-                >
-                  <span className="text-accent">›</span> {line}
-                  {i === 3 && <span className="blink">_</span>}
-                </motion.p>
+            <motion.ul key="inv" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-2.5 pt-1">
+              {["Reading the proposal from HCS", "Fetching its own evidence", "Checking the ENS rules", "Asking its model"].map((line, i) => (
+                <motion.li key={line} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.35 }} className="flex items-center gap-2.5 text-[14px] text-muted">
+                  <span className={cn("size-1.5 rounded-full bg-accent", i === 3 && "blink")} aria-hidden />
+                  {line}
+                </motion.li>
               ))}
-            </motion.div>
+            </motion.ul>
           )}
 
           {stage === 3 && (
-            <motion.div key="sealed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3 pt-6 text-center">
-              <p className="label">commit sealed</p>
+            <motion.div key="sealed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3 pt-8 text-center">
+              <p className="text-[15px] font-medium">Vote sealed</p>
               <Hash value={v.commit} label="commit hash" className="justify-center" />
-              <p className="label">hcs #{v.commitSeq}</p>
+              <p className="cap">HCS message {v.commitSeq}</p>
             </motion.div>
           )}
 
           {revealed && (
-            <motion.div key="reveal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="space-y-3.5">
-              <div className="flex items-baseline justify-between">
-                <span className={cn("display text-[2rem] uppercase", v.vote === "yes" ? "text-allow" : "text-block")}>{v.vote}</span>
-                <span className="label">{Math.round(v.confidence * 100)}% sure</span>
+            <motion.div key="reveal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="space-y-5">
+              <div className="flex items-end justify-between gap-3">
+                <span className={cn("title text-[3.25rem] capitalize", showDissent ? "text-warn" : v.vote === "yes" ? "text-allow" : "text-block")}>{v.vote}</span>
+                <span className="cap pb-2">{Math.round(v.confidence * 100)}% sure</span>
               </div>
-              <div className="h-px bg-line" aria-hidden>
+              <div className="h-1 overflow-hidden rounded-full bg-fg/10" aria-hidden>
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${v.confidence * 100}%` }}
                   transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
-                  className={cn("h-px", v.vote === "yes" ? "bg-allow" : "bg-block")}
+                  className={cn("h-full rounded-full", v.vote === "yes" ? "bg-allow" : "bg-block")}
                 />
               </div>
-              <ul className="space-y-1.5">
+              <ul className="space-y-2.5">
                 {v.reasons.map((r, i) => (
-                  <motion.li
-                    key={r}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.25 + i * 0.08 }}
-                    className="flex gap-2 font-mono text-[11px] leading-relaxed text-muted"
-                  >
-                    <span className="text-line-strong">·</span>
+                  <motion.li key={r} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 + i * 0.08 }} className="text-[14px] leading-snug text-fg/85">
                     {r}
                   </motion.li>
                 ))}
               </ul>
               {v.flags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                <div className="flex flex-wrap gap-1.5">
                   {v.flags.map((f, i) => (
                     <motion.span key={f} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 + i * 0.07 }}>
-                      <Badge tone="block">{f}</Badge>
+                      <Badge tone="block">{FLAG_TEXT[f] ?? f}</Badge>
                     </motion.span>
                   ))}
                 </div>
@@ -119,14 +114,21 @@ export function JurorCard({ v, stage, dissent }: { v: JurorVote; stage: Stage; d
         </AnimatePresence>
       </div>
 
-      {stage < 5 && <div className="mt-auto h-9 shrink-0 border-t border-line" aria-hidden />}
-      {stage >= 5 && (
-        <motion.footer initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className="mt-auto h-9 shrink-0 border-t border-line px-4 py-2.5">
-          <p className={cn("label", v.signed ? "text-allow" : "text-faint")}>
-            {v.signed ? "✓ signed the schedule" : v.vote === "no" ? "voted no · did not sign" : "did not sign"}
-          </p>
-        </motion.footer>
-      )}
+      <div className="mt-6 h-6">
+        {stage >= 5 && (
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className={cn("flex items-center gap-1.5 text-[13px] font-medium", v.signed ? "text-allow" : "text-faint")}>
+            {v.signed ? (
+              <>
+                <Check className="size-3.5" aria-hidden /> Signed the schedule
+              </>
+            ) : v.vote === "no" ? (
+              "Voted no, did not sign"
+            ) : (
+              "Did not sign"
+            )}
+          </motion.p>
+        )}
+      </div>
     </motion.article>
   );
 }

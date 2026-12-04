@@ -23,39 +23,45 @@ export function StatusView({ initial }: { initial: StatusCheck[] }) {
   }
 
   return (
-    <div className="space-y-5">
-      <Panel className={cn("relative overflow-hidden transition-colors", ok ? "border-allow/30" : "border-block/30")}>
-        <div className={cn("absolute -top-32 left-0 size-96 rounded-full blur-[90px]", ok ? "bg-allow/10" : "bg-block/10")} aria-hidden />
-        <div className="relative flex flex-col gap-5 px-6 py-8 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-4">
+      <Panel className={cn("p-6 transition-colors sm:p-10", ok ? "tint-allow" : "tint-block")}>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div aria-live="polite">
-            <p className="label mb-3">system</p>
-            <p className={cn("display text-[clamp(2rem,6vw,3rem)]", ok ? "text-allow" : "text-block")}>{ok ? "ALL GREEN" : "ATTENTION"}</p>
-            <p className="label mt-3 tabular">
-              {passing} / {checks.length} checks passing
+            <p className="cap flex items-center gap-2">
+              <span className={cn("size-2 rounded-full", ok ? "bg-allow" : "bg-block")} aria-hidden />
+              System status
+            </p>
+            <p className="title mt-5 text-[clamp(2.25rem,7vw,4rem)]">{ok ? "All systems operational" : "Needs attention"}</p>
+            <p className="mt-3 text-[15px] text-muted">
+              {passing} of {checks.length} checks passing
             </p>
           </div>
-          <Button variant="secondary" size="sm" onClick={recheck} disabled={loading}>
-            {loading ? <Loader2 className="size-3 animate-spin" aria-hidden /> : <RefreshCw className="size-3" aria-hidden />} re-check
+          <Button variant="secondary" size="sm" onClick={recheck} disabled={loading} className="self-start sm:self-auto">
+            {loading ? <Loader2 className="size-3 animate-spin" aria-hidden /> : <RefreshCw className="size-3" aria-hidden />} Re-check
           </Button>
         </div>
       </Panel>
 
-      <Panel className="overflow-hidden">
-        <PanelHead label="dependencies" />
-        <ul className="divide-y divide-line">
+      <Panel className="overflow-hidden pb-2">
+        <PanelHead label="Dependencies" />
+        <ul className="px-6">
           {checks.map((c, i) => (
             <motion.li
               key={c.id}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, delay: i * 0.05, ease: EASE }}
-              className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-raised"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line py-4 last:border-0"
             >
-              <span className={cn("size-1.5 shrink-0 rounded-full", loading ? "animate-pulse bg-faint" : c.ok ? "bg-allow" : "bg-block")} aria-hidden />
-              <span className="w-40 shrink-0 text-[13px] font-medium">{c.label}</span>
-              <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-faint">{c.detail}</span>
-              <span className="label shrink-0 tabular">{c.latencyMs} ms</span>
-              <span className={cn("label w-8 shrink-0 text-right", c.ok ? "text-allow" : "text-block")}>{c.ok ? "ok" : "down"}</span>
+              <span className="order-1 flex basis-full items-center gap-3 sm:basis-0 sm:flex-1">
+                <span className={cn("size-2 shrink-0 rounded-full", loading ? "animate-pulse bg-faint" : c.ok ? "bg-allow" : "bg-block")} aria-hidden />
+                <span className="min-w-0 text-[15px] font-medium tracking-[-0.01em]">{c.label}</span>
+              </span>
+              <span className="tabular order-3 text-[13px] text-faint sm:order-2">{c.latencyMs} ms</span>
+              <span className={cn("order-4 w-24 rounded-full px-2.5 py-1 text-center text-[12px] font-medium leading-none sm:order-3", c.ok ? "bg-allow-dim text-allow" : "bg-block-dim text-block")}>
+                {c.ok ? "Operational" : "Down"}
+              </span>
+              <p className="order-2 basis-full break-words pl-5 text-[13px] leading-snug text-muted sm:order-4">{c.detail}</p>
             </motion.li>
           ))}
         </ul>

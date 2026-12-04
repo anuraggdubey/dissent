@@ -50,24 +50,24 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
     <div className="space-y-6">
       {jury && (
         <>
-          <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 border-y border-line py-3" aria-label="Progress">
+          <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 rounded-2xl bg-raised px-3 py-2.5" aria-label="Progress">
             {STEPS.map((s, i) => {
               const state = stage > i ? "done" : stage === i ? "active" : "todo";
               return (
                 <li key={s} className="flex items-center">
                   <span
                     className={cn(
-                      "label px-2.5 py-1 transition-colors duration-300",
+                      "px-2 py-1 text-[13px] font-medium capitalize transition-colors duration-300",
                       state === "done" && "text-accent",
                       state === "active" && "text-fg",
-                      state === "todo" && "text-line-strong",
+                      state === "todo" && "text-faint",
                     )}
                     aria-current={state === "active" ? "step" : undefined}
                   >
                     {state === "active" && <span className="mr-1.5 inline-block size-1 rounded-full bg-accent align-middle" />}
                     {s}
                   </span>
-                  {i < STEPS.length - 1 && <span className="text-line-strong" aria-hidden>/</span>}
+                  {i < STEPS.length - 1 && <span className="text-line-strong" aria-hidden>·</span>}
                 </li>
               );
             })}
@@ -103,31 +103,23 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
             aria-live="polite"
-            className={cn(
-              "panel relative overflow-hidden rounded-xl px-7 py-10 sm:px-10 sm:py-14",
-              allowed && "border-allow/30",
-              !allowed && !petty && "border-block/30",
-            )}
+            className={cn("panel p-6 sm:p-10", allowed && "tint-allow", !allowed && !petty && "tint-block")}
           >
-            <div
-              className={cn(
-                "absolute -top-40 left-1/2 size-[32rem] -translate-x-1/2 rounded-full blur-[100px]",
-                allowed ? "bg-allow/12" : petty ? "bg-fg/5" : "bg-block/12",
-              )}
-              aria-hidden
-            />
-            <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="label mb-4">verdict</p>
+                <p className="cap flex items-center gap-2">
+                  <span className={cn("size-2 rounded-full", allowed ? "bg-allow" : petty ? "bg-faint" : "bg-block")} aria-hidden />
+                  Verdict
+                </p>
                 <motion.p
-                  initial={{ opacity: 0, letterSpacing: "0.2em" }}
-                  animate={{ opacity: 1, letterSpacing: "-0.04em" }}
-                  transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-                  className={cn("display text-[clamp(3rem,11vw,6rem)]", allowed ? "text-allow" : petty ? "text-fg" : "text-block")}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, ease: EASE, delay: 0.1 }}
+                  className="title mt-5 text-[clamp(3rem,11vw,5.5rem)]"
                 >
-                  {allowed ? "ALLOWED" : petty ? "PETTY CASH" : "BLOCKED"}
+                  {allowed ? "Allowed" : petty ? "Petty cash" : "Blocked"}
                 </motion.p>
-                <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted">
+                <p className="mt-4 max-w-xl text-[16px] leading-snug text-muted">
                   {petty
                     ? "Under the ENS pettyCap: no jury needed."
                     : allowed
@@ -135,31 +127,31 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
                       : `${decision.signatures} signature${decision.signatures === 1 ? "" : "s"}, two needed. The scheduled transaction never executed.`}
                 </p>
               </div>
-              <dl className="shrink-0 space-y-2.5">
+              <dl className="grid shrink-0 gap-2 sm:min-w-56">
                 {decision.executedTx && (
-                  <div className="flex items-center justify-between gap-6 sm:justify-end">
-                    <dt className="label">swap</dt>
-                    <dd>
+                  <div className="rounded-2xl bg-fg/[0.05] px-4 py-3">
+                    <dt className="cap">Swap transaction</dt>
+                    <dd className="mt-1">
                       <HashScanLink kind="transaction" id={decision.executedTx} />
                     </dd>
                   </div>
                 )}
                 {decision.scheduleId !== "n/a" && (
-                  <div className="flex items-center justify-between gap-6 sm:justify-end">
-                    <dt className="label">schedule</dt>
-                    <dd>
+                  <div className="rounded-2xl bg-fg/[0.05] px-4 py-3">
+                    <dt className="cap">Schedule</dt>
+                    <dd className="mt-1">
                       <HashScanLink kind="schedule" id={decision.scheduleId} />
                     </dd>
                   </div>
                 )}
               </dl>
             </div>
-            {decision.note && <p className="relative mt-9 max-w-3xl border-t border-line pt-5 text-[13px] leading-relaxed text-muted">{decision.note}</p>}
+            {decision.note && <p className="mt-8 max-w-3xl border-t border-fg/10 pt-5 text-[14px] leading-relaxed text-muted">{decision.note}</p>}
           </motion.section>
         )}
       </AnimatePresence>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           <ButtonLink href={`/replay/${decision.id}`} variant="secondary" size="sm">
             <FileSearch className="size-3.5" aria-hidden /> verify in replay
@@ -171,10 +163,10 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
         <OwnerOverride decisionId={decision.id} status={decision.status} />
       </div>
 
-      <p className="label">
-        jurors never see the agent&rsquo;s reasoning, only structured fields ·{" "}
+      <p className="text-[13px] text-faint">
+        Jurors never see the agent&rsquo;s reasoning, only structured fields ·{" "}
         <Link href={`/replay/${decision.id}`} className="text-accent hover:underline">
-          how is this verified?
+          How is this verified?
         </Link>
       </p>
     </div>

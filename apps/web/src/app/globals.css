@@ -133,9 +133,8 @@ body::after {
 
 /* ── Surfaces ───────────────────────────────────────────────────── */
 
-/* Panel: a plate lifted off the page. A lit top edge, a graded face and a
-   real shadow give it weight that a 1px border alone never does. */
-.panel {
+/* Plate: the old lit, graded panel. Kept only for the hero console. */
+.plate {
   position: relative;
   background:
     linear-gradient(to bottom, color-mix(in oklab, var(--fg) 3%, var(--surface)), var(--surface) 42%);
@@ -147,7 +146,7 @@ body::after {
 }
 
 /* A hairline of light across the top edge, brightest in the middle. */
-.panel::after {
+.plate::after {
   content: ;
   position: absolute;
   inset-inline: 12%;
@@ -157,7 +156,7 @@ body::after {
   background: linear-gradient(to right, transparent, color-mix(in oklab, var(--fg) 26%, transparent), transparent);
 }
 
-.light .panel {
+.light .plate {
   background: linear-gradient(to bottom, #fff, var(--surface) 40%);
   box-shadow:
     inset 0 1px 0 #fff,
@@ -165,9 +164,47 @@ body::after {
     0 10px 28px -16px rgb(16 16 19 / 0.18);
 }
 
-.light .panel::after {
+.light .plate::after {
   background: linear-gradient(to right, transparent, rgb(16 16 19 / 0.08), transparent);
 }
+
+/* Card: flat, rounded, generous. No lit edges, no gradients, no glow. Hierarchy comes from type and space. */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+
+.light .panel {
+  background: #fff;
+  border-color: color-mix(in oklab, var(--fg) 7%, transparent);
+}
+
+/* Quiet sentence-case label for cards. The mono caps .label stays for the hero and nav. */
+.cap::first-letter { text-transform: uppercase; }
+.cap {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--muted);
+}
+
+/* Card titles and figures: regular weight, tight tracking, large. */
+.title {
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+/* Tinted card faces for verdicts and figures. */
+.tint-allow { background: color-mix(in oklab, var(--allow) 9%, var(--surface)); border-color: color-mix(in oklab, var(--allow) 22%, transparent); }
+.tint-block { background: color-mix(in oklab, var(--block) 9%, var(--surface)); border-color: color-mix(in oklab, var(--block) 22%, transparent); }
+.tint-warn { background: color-mix(in oklab, var(--warn) 9%, var(--surface)); border-color: color-mix(in oklab, var(--warn) 24%, transparent); }
+.tint-accent { background: color-mix(in oklab, var(--accent) 10%, var(--surface)); border-color: color-mix(in oklab, var(--accent) 22%, transparent); }
+.light .tint-allow { background: color-mix(in oklab, var(--allow) 8%, #fff); }
+.light .tint-block { background: color-mix(in oklab, var(--block) 7%, #fff); }
+.light .tint-warn { background: color-mix(in oklab, var(--warn) 9%, #fff); }
+.light .tint-accent { background: color-mix(in oklab, var(--accent) 8%, #fff); }
 
 /* Spotlight that tracks the pointer; --mx/--my are set in JS. */
 .spotlight {

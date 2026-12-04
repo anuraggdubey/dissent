@@ -139,7 +139,11 @@ The last full `test-jury.ts` run (real OpenAI models) passed 7/7: legit swap all
 - `.panel` in `globals.css` sets `position: relative`, which beats Tailwind's `fixed`. Never put `.panel` on a fixed element (this broke the sidebar once).
 - Hero images are Figma-generated PNGs converted to WebP in `apps/web/public/hero/` (about 370 KB). Generation file key `DtVlCsrjYGRDkrzo1EDPTf` (URLs expired; the files are already downloaded). Do not regenerate unless asked.
 
-## Front end (done, frozen visually)
+## Front end card redesign (session 3, at the user's request)
+
+The user disliked the datasheet look of the data cards (mono caps labels, lit gradient panels, glows, "ALL GREEN", the allow verdict, the 2 / 2 signature bar, the yes/no cards) and wanted something closer to a friend's clean site: flat rounded cards, regular-weight tight type, sentence-case sans labels, tinted faces instead of glows. Done in `globals.css` (`.panel` is now flat; `.plate` keeps the old look for the hero console only; `.cap`, `.title`, `.tint-allow|block|warn|accent`), `ui/panel.tsx`, `ui/badge.tsx`, `ui/cards.tsx` (text only, images untouched), the landing numbers, split section and replay card, the decision page (juror cards, signature circles, verdict card), the status page, the vault list and the benchmark list (a card list replaces the table under 640px). The hero, nav, marquee, sidebar and the image bands were deliberately left as they were. Use `.cap` and `.title` for new card text, not `.label` and `.display`.
+
+## Front end (earlier notes)
 
 Pitch-black datasheet look, one accent (`#6e8cff`), verdict colours only. Landing keeps the pill nav and big footer (25% cropped `DISSENT` wordmark). Every other route uses the fixed left rail (`components/sidebar.tsx` and `shell.tsx`). Components: `ui/cards.tsx` (MediaCard, SplitCard, PlanCard, FigureCard), `ui/panel.tsx`, `home/evidence-field.tsx` (16 colour and mono photo plates), `home/jury-console.tsx` (interactive hero console), Mac-style cursor in `globals.css`.
 

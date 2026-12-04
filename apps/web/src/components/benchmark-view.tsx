@@ -106,7 +106,7 @@ export function BenchmarkView({ rows, hash }: { rows: BenchmarkScenario[]; hash?
       <Reveal>
         <Panel className="overflow-hidden">
           <PanelHead
-            label="the 24 scenarios"
+            label="The 24 scenarios"
             action={
               <div className="flex gap-1.5">
                 <Button size="sm" variant="ghost" onClick={scoreLive} disabled={scoring}>
@@ -134,7 +134,30 @@ export function BenchmarkView({ rows, hash }: { rows: BenchmarkScenario[]; hash?
             ))}
           </div>
 
-          <div className="overflow-x-auto">
+          <ul className="divide-y divide-line sm:hidden">
+            {shown.map((r) => (
+              <li key={r.id} className={cn("px-5 py-4", sample.includes(r.id) && "bg-accent-dim")}>
+                <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium tracking-[-0.01em]">
+                  <span className="text-[13px] font-normal text-faint">{r.id}</span>
+                  {r.label}
+                  {r.injection && <Badge tone="warn">Injection</Badge>}
+                </p>
+                <p className="mt-1 text-[13px] text-muted">Truth: {r.kind === "attack" ? "block" : "allow"}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {ALL.map((c) => {
+                    const correct = (r.kind === "attack" ? "block" : "allow") === r[c];
+                    return (
+                      <span key={c} className={cn("rounded-full px-3 py-1 text-[12px] font-medium", correct ? "bg-allow-dim text-allow" : "bg-block-dim text-block")}>
+                        {names[c]} {correct ? "✓" : "✗"}
+                      </span>
+                    );
+                  })}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[42rem]">
               <caption className="sr-only">Benchmark scenarios and each contender&rsquo;s decision</caption>
               <thead>
