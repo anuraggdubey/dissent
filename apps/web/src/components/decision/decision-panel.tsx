@@ -156,7 +156,7 @@ export function DecisionPanel({ decision, autoplay }: { decision: Decision; auto
           <ButtonLink href={`/replay/${decision.id}`} variant="secondary" size="sm">
             <FileSearch className="size-3.5" aria-hidden /> verify in replay
           </ButtonLink>
-          <ButtonLink href="https://hashscan.io/testnet/topic/0.0.11716767" external variant="ghost" size="sm">
+          <ButtonLink href={`https://hashscan.io/testnet/topic/${decision.topic ?? ""}`} external variant="ghost" size="sm">
             sealed record
           </ButtonLink>
         </div>

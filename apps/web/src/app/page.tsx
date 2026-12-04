@@ -11,6 +11,7 @@ import { Panel } from "@/components/ui/panel";
 
 
 import { getDefaultVaultName, listJurors } from "@/lib/data";
+import { getSite } from "@/lib/server/site";
 
 // chain reads the chain, source checks who signed, skeptic weighs what is stacked up.
 const JUROR_IMAGE: Record<string, string> = { chain: "/hero/c-board.webp", source: "/hero/c-seal.webp", skeptic: "/hero/c-glass.webp" };
@@ -29,14 +30,15 @@ const chips = [
 const SPEC: [string, string][] = [
   ["signatures required", "2 of 3"],
   ["keys held by the app", "0"],
-  ["independent models", "3"],
+  ["separate model calls", "3"],
   ["enforced by", "hedera"],
   ["record", "hcs topic"],
   ["rules source", "ens"],
 ];
 
 export default async function Home() {
-  const [vaultName, jurors] = await Promise.all([getDefaultVaultName(), listJurors()]);
+  const [vaultName, jurors, site] = await Promise.all([getDefaultVaultName(), listJurors(), getSite()]);
+  const latest = site.latestDecisionId;
 
   return (
     <div className="space-y-28 sm:space-y-36">
@@ -71,7 +73,7 @@ export default async function Home() {
                   Enter the live vault <ArrowRight className="size-3.5" aria-hidden />
                 </ButtonLink>
               </Magnetic>
-              <ButtonLink href="/decision/d-91e0d5?live=1" size="lg" variant="secondary">
+              <ButtonLink href={latest ? `/decision/${latest}?live=1` : `/vault/${vaultName}`} size="lg" variant="secondary">
                 Watch a decision
               </ButtonLink>
             </div>
@@ -151,7 +153,7 @@ export default async function Home() {
             <SplitWordsOnScroll text="Three jurors that cannot be fooled by the same trick." highlight={["same", "trick"]} />
           </h2>
           <p className="mt-6 text-[15px] leading-relaxed text-muted">
-            Each has its own key, its own model from a different company, and sees different evidence.
+            Each has its own key, its own model and prompt, and sees different evidence. Today all three call OpenAI; production would use separate operators.
           </p>
         </Reveal>
 
@@ -199,7 +201,7 @@ export default async function Home() {
             <FigureCard label="signatures to move money" tone="accent" hint="Enforced by Hedera, not by us"><CountUp value={2} /> / 3</FigureCard>
           </RevealItem>
           <RevealItem>
-            <FigureCard label="independent models" hint="Three different companies"><CountUp value={3} /></FigureCard>
+            <FigureCard label="separate model calls" hint="Own key, prompt and evidence each"><CountUp value={3} /></FigureCard>
           </RevealItem>
           <RevealItem>
             <FigureCard label="benchmark scenarios" hint="12 attacks, 12 legitimate"><CountUp value={24} /></FigureCard>
@@ -225,7 +227,7 @@ export default async function Home() {
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">
                 <Magnetic strength={0.2}>
-                  <ButtonLink href="/replay/d-91e0d5" size="lg">
+                  <ButtonLink href={latest ? `/replay/${latest}` : `/vault/${vaultName}`} size="lg">
                     Open a replay <ArrowRight className="size-3.5" aria-hidden />
                   </ButtonLink>
                 </Magnetic>

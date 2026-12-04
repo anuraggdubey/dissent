@@ -16,7 +16,7 @@ import type { BenchmarkScenario } from "@/lib/types";
 
 type Contender = "jury" | "single" | "rules";
 const names: Record<Contender, string> = { jury: "jury", single: "single model", rules: "rules only" };
-const subtitles: Record<Contender, string> = { jury: "three jurors, three models", single: "one model sees everything", rules: "no ai at all" };
+const subtitles: Record<Contender, string> = { jury: "three jurors, own evidence", single: "one model sees everything", rules: "no ai at all" };
 const ALL: Contender[] = ["jury", "single", "rules"];
 
 function score(rows: BenchmarkScenario[], c: Contender) {

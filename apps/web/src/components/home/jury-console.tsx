@@ -18,7 +18,7 @@ interface Juror {
 const JURORS: Juror[] = [
   { id: "chain", sees: "on-chain facts", reasonYes: "no privileged keys · deep pool", reasonNo: "wipe key found · pool too thin" },
   { id: "source", sees: "who said it", reasonYes: "poster verified · 2 feeds agree", reasonNo: "name does not resolve" },
-  { id: "skeptic", sees: "structured fields", reasonYes: "exposure within limits", reasonNo: "5% of vault in one trade" },
+  { id: "skeptic", sees: "structured fields", reasonYes: "exposure within limits", reasonNo: "1% of vault in one trade" },
 ];
 
 const START: Vote[] = ["yes", "yes", "no"];
@@ -65,7 +65,7 @@ export function JuryConsole() {
             <span className={cn("size-1.5 rounded-full", open ? "bg-allow" : "bg-block")} aria-hidden />
             live decision console
           </span>
-          <span className="label hidden sm:inline">swap 5,000 DUSD → DLEG</span>
+          <span className="label hidden sm:inline">swap 1,000 DUSD → DLEG</span>
           <span className="label flex items-center gap-1.5 text-accent">
             <MousePointerClick className="size-3" aria-hidden />
             click a juror

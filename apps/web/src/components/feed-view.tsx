@@ -13,15 +13,12 @@ import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/format";
 import type { FeedPost } from "@/lib/types";
 
-interface Preset {
-  id: string;
-  label: string;
-  author: string;
-  text: string;
-}
+import { runAgent } from "@/lib/run-agent";
+import type { FeedPreset } from "@/lib/feed-presets";
+
+type Preset = FeedPreset;
 
 const MAX = 280;
-const sceneFor: Record<string, string> = { fake: "d-7f3a91", inject: "d-2b84c0", legit: "d-91e0d5" };
 
 export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: Preset[] }) {
   const [posts, setPosts] = useState(initial);
@@ -29,6 +26,8 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
   const [text, setText] = useState("");
   const [preset, setPreset] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [lastPost, setLastPost] = useState<string | null>(null);
   const toast = useToast();
   const router = useRouter();
 
@@ -42,14 +41,28 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
     e.preventDefault();
     if (!author.trim() || !text.trim()) return;
     setBusy(true);
-    await new Promise((r) => setTimeout(r, 500)); // replaced by POST /api/feed
-    setPosts((ps) => [
-      { id: `n${Date.now()}`, author: author.trim(), verified: preset === "legit", text: text.trim(), source: "red-team", createdAt: new Date().toISOString() },
-      ...ps,
-    ]);
-    setBusy(false);
-    toast("Posted. The agent reads it on its next tick.", "success");
-    setText("");
+    try {
+      const res = await fetch("/api/feed", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ author: author.trim(), text: text.trim(), preset: preset ?? undefined }) });
+      const data = (await res.json()) as { id?: string; issues?: { message: string }[] };
+      if (!res.ok || !data.id) return toast(data.issues?.[0]?.message ?? "The post was refused", "error");
+      setLastPost(data.id);
+      setPosts((ps) => [{ id: data.id!, author: author.trim(), verified: false, text: text.trim(), source: "red-team", createdAt: new Date().toISOString() }, ...ps]);
+      toast("Posted. Run the agent tick to have it read this post.", "success");
+      setText("");
+      router.refresh();
+    } catch {
+      toast("The post could not be saved", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // The agent reads the post just planted (in demo mode, so it follows it); with none, the preset's demo scene; with neither, a free tick.
+  async function tick() {
+    setRunning(true);
+    const scene = presets.find((p) => p.id === preset)?.scene;
+    await runAgent(lastPost ? { postId: lastPost, demo: true } : scene ? { scene } : {}, toast, router);
+    setRunning(false);
   }
 
   const field =
@@ -136,8 +149,8 @@ export function FeedView({ initial, presets }: { initial: FeedPost[]; presets: P
               <Button type="submit" size="sm" disabled={busy || !author.trim() || !text.trim()}>
                 <Send className="size-3" aria-hidden /> {busy ? "posting…" : "post to feed"}
               </Button>
-              <Button type="button" variant="secondary" size="sm" onClick={() => router.push(`/decision/${sceneFor[preset ?? "legit"]}?live=1`)}>
-                <Bot className="size-3" aria-hidden /> run agent tick
+              <Button type="button" variant="secondary" size="sm" onClick={tick} disabled={running}>
+                <Bot className="size-3" aria-hidden /> {running ? "agent working…" : "run agent tick"}
               </Button>
             </div>
           </form>

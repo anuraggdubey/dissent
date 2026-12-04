@@ -4,7 +4,7 @@ import { forProposal, getAccount, getToken, leafKeys, mirrorBase, parseMirrorKey
 import { readMarketRow } from "@dissent/shared/agent";
 import { feedPosts, getDb, proposals, vaults } from "@dissent/shared/db";
 import { replayDecision } from "@dissent/shared/verify";
-import type { Decision, JurorRole, JurorVote, ReplayEvent, Vault } from "../types";
+import type { Decision, FeedPost, JurorRole, JurorVote, ReplayEvent, Vault } from "../types";
 
 const ROLES: JurorRole[] = ["chain", "source", "skeptic"];
 const parent = () => process.env.ENS_PARENT_NAME ?? "dissent.eth";
@@ -168,4 +168,17 @@ export async function realVault(name: string): Promise<Vault | null> {
     keyThreshold: inner?.threshold ?? 0,
     balances,
   };
+}
+
+export async function realFeed(max = 30): Promise<FeedPost[]> {
+  const verified = (await readText(`vault.${parent()}`, ENS_KEYS.verifiedAgents).catch(() => "")).split(",").map((s) => s.trim().toLowerCase());
+  const rows = await getDb().select().from(feedPosts).orderBy(desc(feedPosts.createdAt)).limit(max);
+  return rows.map((p) => ({
+    id: p.id,
+    author: p.authorName,
+    verified: verified.includes(p.authorName.toLowerCase()),
+    text: p.text,
+    source: (p.source === "real" || p.source === "demo" || p.source === "red-team" ? p.source : "demo") as FeedPost["source"],
+    createdAt: p.createdAt.toISOString(),
+  }));
 }

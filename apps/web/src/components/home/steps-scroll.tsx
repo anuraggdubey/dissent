@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 
 const steps = [
   { title: "The agent proposes", body: "A trading agent reads prices and news, then proposes one move. It holds no key to the vault, so it can only ask." },
-  { title: "Three jurors investigate", body: "Each juror fetches its own evidence, runs a different company's model, and posts a sealed commit to Hedera before anyone reveals." },
+  { title: "Three jurors investigate", body: "Each juror fetches its own evidence, runs its own model, and posts a sealed commit to Hedera before anyone reveals." },
   { title: "Two signatures move money", body: "The vault's key is a 2-of-3 threshold over the juror keys. One yes is never enough, and Hedera enforces it, not our code." },
   { title: "Anyone can re-verify", body: "Replay the decision in your browser from the mirror node. Edit a row in our database and that line turns red." },
 ];

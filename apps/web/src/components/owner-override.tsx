@@ -1,6 +1,7 @@
 "use client";
 
 import { ShieldCheck, ShieldX } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -13,23 +14,37 @@ export function OwnerOverride({ decisionId, status }: { decisionId: string; stat
   const [action, setAction] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
-  const disabled = status === "allowed" || status === "petty";
+  const router = useRouter();
+  // The owner can cancel a decision still in flight, or approve one the jury has blocked.
+  const canApprove = status === "blocked";
+  const canCancel = status === "pending";
 
   async function confirm() {
+    if (!action) return;
     setBusy(true);
-    await new Promise((r) => setTimeout(r, 900)); // replaced by the signed override request
-    setBusy(false);
-    setAction(null);
-    toast(action === "approve" ? "Owner approval signed and submitted" : "Schedule deleted: the money will not move", "success");
+    try {
+      const res = await fetch(`/api/decisions/${decisionId}/override`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, demo: true }) });
+      const data = (await res.json()) as { message?: string };
+      if (!res.ok) toast(data.message ?? "The override failed", "error");
+      else {
+        toast(action === "approve" ? "Owner approval signed and submitted" : "Schedule deleted: the money will not move", "success");
+        router.refresh();
+      }
+    } catch {
+      toast("The override failed", "error");
+    } finally {
+      setBusy(false);
+      setAction(null);
+    }
   }
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="secondary" size="sm" disabled={disabled} onClick={() => setAction("approve")}>
+        <Button variant="secondary" size="sm" disabled={!canApprove} onClick={() => setAction("approve")}>
           <ShieldCheck className="size-4" aria-hidden /> Approve as owner
         </Button>
-        <Button variant="ghost" size="sm" disabled={disabled} onClick={() => setAction("cancel")}>
+        <Button variant="ghost" size="sm" disabled={!canCancel} onClick={() => setAction("cancel")}>
           <ShieldX className="size-4" aria-hidden /> Cancel move
         </Button>
       </div>
@@ -39,7 +54,7 @@ export function OwnerOverride({ decisionId, status }: { decisionId: string; stat
         title={action === "approve" ? "Approve without the jury?" : "Cancel this move?"}
         description={
           action === "approve"
-            ? `The owner key can sign alone. This bypasses the jury's verdict on ${decisionId} and is recorded on the topic as an override.`
+            ? `The owner key can sign alone. This runs the blocked move anyway and is sealed on the topic as an owner override. In this demo the server signs with the demo owner key.`
             : `The scheduled transaction for ${decisionId} will be deleted. Nothing moves, and the cancellation is recorded on the topic.`
         }
       >

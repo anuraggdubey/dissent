@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BenchmarkView } from "@/components/benchmark-view";
 import { Reveal } from "@/components/motion/primitives";
 import { PageHead } from "@/components/ui/panel";
+import { EmptyState } from "@/components/ui/states";
 import { getBenchmark, getBenchmarkMeta } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Benchmark" };
@@ -16,7 +17,11 @@ export default async function BenchmarkPage() {
           guarantee. The result hash is stamped on Hedera.
         </PageHead>
       </Reveal>
-      <BenchmarkView rows={rows} hash={meta.hash} />
+      {rows.length === 0 ? (
+        <EmptyState title="No benchmark run yet" body="Run pnpm --filter @dissent/scripts bench once to store the first run and stamp its hash on Hedera." />
+      ) : (
+        <BenchmarkView rows={rows} hash={meta.hash} />
+      )}
     </div>
   );
 }

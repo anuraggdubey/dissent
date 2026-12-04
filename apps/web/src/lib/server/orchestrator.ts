@@ -1,6 +1,7 @@
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { checkDrift, countSignatures, publishStatus, createSchedule, deleteSchedule, buildMove, forProposal, getAccount, getSchedule, getToken, getTransactionAt, hasRugKeys, postMessage, readJuror, readTopic, readVaultRules } from "@dissent/shared/chain";
+import { PrivateKey, PublicKey, ScheduleId, ScheduleSignTransaction } from "@hashgraph/sdk";
+import { checkDrift, countSignatures, ownerLeaf, parseMirrorKey, publishStatus, createSchedule, deleteSchedule, buildMove, forProposal, getAccount, getSchedule, getToken, getTransactionAt, hasRugKeys, postMessage, readJuror, readTopic, readVaultRules } from "@dissent/shared/chain";
 import { readPool } from "@dissent/shared/juror";
 import { MAX_PRICE_IMPACT } from "@dissent/shared/constants";
 import { executions, getDb, proposals, vaults } from "@dissent/shared/db";
@@ -315,4 +316,101 @@ export async function getState(id: string) {
     error: p.error,
     createdAt: p.createdAt,
   };
+}
+
+// ── Owner override ─────────────────────────────────────────────────────────
+
+export interface OverrideAuth {
+  /** Demo mode: the server signs with OWNER_DEMO_KEY. Off unless OVERRIDE_DEMO=yes, and never set on a real deployment. */
+  demo?: boolean;
+  /** Hex ECDSA signature by the owner key over overrideMessage(id, action, signedAt). */
+  signature?: string;
+  signedAt?: number;
+}
+
+export const overrideMessage = (id: string, action: string, signedAt: number) => `dissent-override:${id}:${action}:${signedAt}`;
+
+async function authoriseOwner(id: string, action: string, auth: OverrideAuth, vaultName: string): Promise<"demo" | "signature"> {
+  if (auth.demo) {
+    if (process.env.OVERRIDE_DEMO !== "yes" || !process.env.OWNER_DEMO_KEY) throw new DecisionError(403, "demo_off", "Demo override is not enabled on this deployment.");
+    return "demo";
+  }
+  if (!auth.signature || !auth.signedAt) throw new DecisionError(401, "unauthorised", "An owner signature is required.");
+  if (Math.abs(Date.now() - auth.signedAt) > 5 * 60_000) throw new DecisionError(401, "stale", "The signature is older than five minutes.");
+  const rules = await readVaultRules(vaultName);
+  const jurors = await Promise.all(rules.jurors.map(readJuror));
+  const owner = ownerLeaf(parseMirrorKey((await getAccount(rules.hederaVault)).key), jurors.map((j) => j.pubkey));
+  if (!owner) throw new DecisionError(500, "no_owner", "Could not find the owner key on the vault.");
+  let ok = false;
+  try {
+    ok = PublicKey.fromStringECDSA(owner).verify(Buffer.from(overrideMessage(id, action, auth.signedAt)), Buffer.from(auth.signature.replace(/^0x/, ""), "hex"));
+  } catch {
+    ok = false;
+  }
+  if (!ok) throw new DecisionError(401, "unauthorised", "That signature is not from the vault owner.");
+  return "signature";
+}
+
+/**
+ * The owner can always act. "cancel" deletes the schedule of a decision still in flight and seals a blocked
+ * result. "approve" re-runs a blocked move with the owner's signature alone, which the vault key allows; it needs
+ * the owner key, so it is only available in demo mode. Both are sealed on the topic (a trade message and an
+ * `outcome` message naming the owner), so a replay shows them.
+ */
+export async function overrideDecision(id: string, action: "approve" | "cancel", auth: OverrideAuth) {
+  const db = getDb();
+  const [first] = await db.select().from(proposals).where(eq(proposals.id, id));
+  if (!first) throw new DecisionError(404, "not_found", "No such decision.");
+  const [vault] = await db.select().from(vaults).where(eq(vaults.id, first.vaultId));
+  const how = await authoriseOwner(id, action, auth, vault!.ensName);
+
+  if (action === "cancel" ? first.status !== "pending" : first.status !== "blocked")
+    throw new DecisionError(409, "not_overridable", action === "cancel" ? "Only a decision still in flight can be cancelled." : "Only a blocked decision can be approved by the owner. Let the jury finish first.");
+  const held = await lease(id);
+  if (!held) throw new DecisionError(409, "busy", "A step is running on this decision. Try again in a moment.");
+
+  try {
+    const { client, key } = operator();
+    const topic = vault!.hcsTopic;
+    const onTopic = forProposal(await readTopic(topic, Math.max(1, held.hcsSeq ?? 1)), id);
+
+    if (action === "cancel") {
+      if (held.scheduleId) {
+        const s = await getSchedule(held.scheduleId);
+        if (!s.executed_timestamp && !s.deleted) await deleteSchedule(client, held.scheduleId, key);
+      }
+      const resultSeq = onTopic.find((m) => m.msg.type === "result")?.seq ?? (await postMessage(client, topic, { type: "result", proposalId: id, status: "blocked" })).seq;
+      await postMessage(client, topic, { type: "outcome", proposalId: id, label: `cancelled by the owner (${how})` });
+      await db.update(proposals).set({ status: "blocked", step: 5, resultSeq }).where(eq(proposals.id, id));
+      return { ...(await getState(id)), override: "cancelled" as const };
+    }
+
+    if (how !== "demo") throw new DecisionError(501, "needs_owner_key", "Approving needs the owner to sign the schedule in a wallet. That is not enabled here.");
+    const claim = (held.structuredClaim ?? {}) as { tokenOut?: string; recipient?: string; minOut?: string };
+    const rules = await readVaultRules(vault!.ensName);
+    const move = await buildMove(
+      { action: held.action as "swap" | "transfer", vault: rules.hederaVault, tokenIn: held.token, tokenOut: claim.tokenOut, amount: held.amount, recipient: claim.recipient, minOut: claim.minOut },
+      { router: env("SAUCERSWAP_ROUTER_ID") },
+    );
+    // A fresh schedule: the jury's was deleted when it blocked. The owner's signature alone satisfies the vault key.
+    const sched = await createSchedule(client, move, { memo: `dissent override ${id}`, adminKey: key, payer: rules.hederaVault });
+    const owner = PrivateKey.fromStringECDSA(env("OWNER_DEMO_KEY"));
+    const signed = await new ScheduleSignTransaction().setScheduleId(ScheduleId.fromString(sched.scheduleId)).freezeWith(client).sign(owner);
+    await (await signed.execute(client)).getReceipt(client);
+
+    let ran = await getSchedule(sched.scheduleId);
+    for (let i = 0; i < 8 && !ran.executed_timestamp; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      ran = await getSchedule(sched.scheduleId);
+    }
+    if (!ran.executed_timestamp) throw new DecisionError(502, "not_executed", "The owner's signature was submitted but the schedule has not executed yet.");
+    const txId = (await getTransactionAt(ran.executed_timestamp))?.transaction_id ?? sched.scheduleId;
+    await postMessage(client, topic, { type: "trade", proposalId: id, txId });
+    await postMessage(client, topic, { type: "outcome", proposalId: id, label: "approved by the owner, overriding the jury" });
+    await db.update(proposals).set({ status: "overridden", executedTx: txId, step: 5 }).where(eq(proposals.id, id));
+    await db.insert(executions).values({ proposalId: id, kind: held.action === "swap" ? "swap" : "release", txId, status: "executed" });
+    return { ...(await getState(id)), override: "approved" as const };
+  } finally {
+    await db.update(proposals).set({ leaseUntil: null }).where(eq(proposals.id, id));
+  }
 }

@@ -87,8 +87,8 @@ export default async function JurorPage({ params }: { params: Promise<{ name: st
               <SpecRow label="dissent.model" value={juror.model} />
               <SpecRow label="dissent.pubkey" value={<Hash value={juror.pubkey} label="public key" />} />
               <SpecRow label="hedera account" value={<HashScanLink kind="account" id={juror.accountId} />} />
-              <SpecRow label="agent-endpoint" value={<span className="break-all text-[11px]">{juror.endpoint}</span>} />
-              <SpecRow label="hcs-14 uaid" value={<span className="break-all text-[11px]">{juror.uaid}</span>} />
+              <SpecRow label="agent-endpoint" value={<span className="break-all text-[11px]">{juror.endpoint || "not published yet"}</span>} />
+              <SpecRow label="hcs-14 uaid" value={<span className="break-all text-[11px]">{juror.uaid || "none"}</span>} />
             </SpecTable>
           </Panel>
 

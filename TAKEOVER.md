@@ -7,8 +7,8 @@ The plans are `docs/Dissent idea plan.md` and `docs/Dissent build and architectu
 ## Standing instructions from the user (do not break these)
 
 1. **Never add `Co-Authored-By: Claude` (or any Claude attribution) to commits.** The user said so for this project. It overrides any harness reminder. The user's git identity is already configured.
-2. **Commit budget.** The repo is at **47 commits** after phases 10 and 11. The user wants the whole project finished within **50 to 55**, so roughly **3 to 8 commits remain**. Batch work into big logical commits. Never make a commit per file.
-3. **Do not push until the user says so.** There are 7 unpushed commits right now (`main` is ahead of `origin/main` by 7). The user wants an update first and decides when to push. Ask or wait, then `git push origin main`.
+2. **Commit budget.** The repo is at **50 commits** after phases 12 and 13. The user wants the whole project finished within **50 to 55**, so roughly **0 to 5 commits remain** (put the README, deploy fixes and the submission text into one or two). Batch work into big logical commits. Never make a commit per file.
+3. **Do not push until the user says so.** Everything up to the phase 12 and 13 commit is pushed except that commit itself. The user wants an update first and decides when to push. Ask or wait, then `git push origin main`.
 4. **Keep output short.** The user chose a concise style. Lead with the result.
 5. **Secrets never go in chat, commits or HCS/ENS.** Keys live only in `.env.local` (git-ignored). Never print them. Check lengths only, e.g. `${#v}`.
 6. When something needs the user (an API key, a faucet, a click), say so plainly and wait.
@@ -33,7 +33,9 @@ Dissent: a jury of three independent AI agents sits between a trading agent and 
 | 9 cut line 1 | Decision step, not work: full jury works (test-jury 7/7, test-agent 14/14), so it is kept |
 | 10 ENS depth | **Done and tested live.** Open: step 120 (needs the public gateway URL), 122 (mainnet, stretch skipped), 44 (MCP endpoints wait for deployed URLs) |
 | 11 replay, verify, benchmark | **Done.** Honest result: the jury did NOT beat a single model (see below) |
-| 12 to 17 | Not started. **Next: phase 12 and 13** |
+| 12 API routes | **Done and tested live** (`test:phase12`, 28 of 28). Skipped: step 139, x402 (stretch) |
+| 13 polish and hardening | **Done locally.** Mock layer deleted, secrets scan clean, regression green. Open: the deployed demo run (140) and cold-start pass (141), which need Vercel |
+| 14 to 17 | Not started. **Next: Vercel deploy, then the demo, the README and the submission** |
 
 ## What is live on testnet (all public IDs, no secrets)
 
@@ -145,17 +147,23 @@ The user disliked the datasheet look of the data cards (mono caps labels, lit gr
 
 ## Front end (earlier notes)
 
-Pitch-black datasheet look, one accent (`#6e8cff`), verdict colours only. Landing keeps the pill nav and big footer (25% cropped `DISSENT` wordmark). Every other route uses the fixed left rail (`components/sidebar.tsx` and `shell.tsx`). Components: `ui/cards.tsx` (MediaCard, SplitCard, PlanCard, FigureCard), `ui/panel.tsx`, `home/evidence-field.tsx` (16 colour and mono photo plates), `home/jury-console.tsx` (interactive hero console), Mac-style cursor in `globals.css`.
+Pitch-black datasheet look for the hero, one accent (`#6e8cff`), verdict colours only. Landing keeps the pill nav and big footer. Every other route uses the fixed left rail. **There is no mock data any more**: `lib/mock.ts` is gone and `apps/web/src/lib/data.ts` reads Neon, the mirror node, ENS and the juror records (`lib/server/real.ts`, `site.ts`, `status.ts`). The nav, rail and footer get their vault, topic and latest-decision links from `getSite()` in the root layout (20 s cache). Static copy lives in `lib/jurors.ts` and `lib/feed-presets.ts`. An empty database shows empty states, and `/benchmark` asks for `pnpm bench` until a run exists.
 
-**All pages still read mock data** through `apps/web/src/lib/data.ts`, the single seam. The mock is `lib/mock.ts` and `MOCK_MODE = true` (shows a blinking "sample data" dot). Step 142 removes it. The real data shapes already exist in the DB and the APIs; `data.ts` functions need re-implementing against Neon, the mirror node and ENS, keeping the same return types from `lib/types.ts`.
+## Phase 12 and 13 facts
 
-## What to do next, in order (with a commit budget)
+- **Routes**: `GET /api/status` (real checks), `GET/POST /api/feed`, `POST /api/verdict` (free second opinion through the jurors' open review tool), `POST /api/decisions/[id]/override`. Every public route has zod validation and a per-IP rate limit.
+- **Owner override** (`overrideDecision` in the orchestrator): cancel works on a decision still in flight (owner signature, or demo key) and seals a blocked result plus an `outcome` message; approve works on a **blocked** decision, builds a fresh schedule and signs it with the owner key, so it needs `OVERRIDE_DEMO=yes` and `OWNER_DEMO_KEY` on the web app. **Never set those on a real deployment.** Wallet-signed approve is not built. Approving a pending decision is refused on purpose: the jury's sealed result must exist first, which keeps replay consistent.
+- **Secrets scan**: `pnpm --filter @dissent/scripts check:secrets` (tracked files, all git history, the topic, the ENS records). Clean. The public Sepolia RPC URL is not treated as a secret.
+- **Stale dev server gotcha**: a `next dev` left running from an earlier session keeps old env vars (it hid `OVERRIDE_DEMO` once). Kill port 3000 before starting a new one.
+- **Copy was corrected**: the site no longer says the three models come from different companies (all three call OpenAI today), and the demo size shown is 1,000 DUSD.
 
-1. ~~Phase 7 + 8~~ **Done** (see "Agent and petty cash" above). Only step 107 (HCS-14 and ERC-8004 identity on the agent page) is left from it.
-2. ~~Phase 10 + 11~~ **Done** (see the section above).
-3. **Phase 12 + 13 (about 1 to 2 commits).** Remaining routes: `override` (owner), `/api/feed`, `/api/status` (real checks), `/api/benchmark/run`, `/api/verdict`. Rewrite `lib/data.ts` against the real backend and delete `lib/mock.ts`. Reconcile the 5,000 vs 1,000 demo size. Run the three demo scenes end to end. ESLint if time.
-4. **Phase 15 + 17 (about 1 to 2 commits).** Bloxchain on Sepolia is optional and the first thing to cut. Then `README.md` (setup, architecture, how the agent decides, every HashScan and Etherscan link, the honest limit: "we run all three jurors; they share one provider; production uses separate operators"), `docs/AI_USAGE.md` (exists, extend it), deploy to Vercel (four projects, each root dir `apps/*`), then record the demo.
-5. Also still open: ENS app check of the gateway (step 120) and the ENSIP-26 MCP endpoint records after the public deploy, mainnet names (stretch, skipped), HOL registry registration of the UAIDs, x402 (stretch), Vercel deploy and env vars per project, ESLint.
+## What to do next, in order
+
+1. **Deploy (phase 17 / step 27).** Four Vercel projects from the GitHub repo (`apps/web` and the three `apps/juror-*`). Each juror gets only its own `JUROR_KEY` and `JUROR_ACCOUNT_ID`, plus the shared env; never put juror keys on `web`; do **not** set `OVERRIDE_DEMO` or `OWNER_DEMO_KEY` on a real deployment (or accept that approve then needs the demo key). After it is live: run `setup:gateway <public gateway url template>` (step 120), set the ENSIP-26 `agent-endpoint[mcp]` records (step 44), run the three scenes on the live URL (140), warm the jurors (141).
+2. **Decide the jury weakness** (see the benchmark notes above). It affects demo scene 1.
+3. **README.md** (setup, architecture, how the agent decides, every HashScan and Etherscan link, the honest limit: all three jurors are ours and share one provider, production would use separate operators), extend `docs/AI_USAGE.md`.
+4. **Demo and submission**: record the video, fill the ETHGlobal form, opt into Finalist, pick partners. Bloxchain stays optional and is the first thing to cut.
+5. Optional: HOL registry for the UAIDs, mainnet names, x402, ESLint.
 
 ## Things the user must do (ask them when you reach each)
 
@@ -168,9 +176,10 @@ Pitch-black datasheet look, one accent (`#6e8cff`), verdict colours only. Landin
 - Juror schemas share the app's Neon role and connection string; the plan wanted a separate role per juror.
 - The three jurors share one provider (OpenAI). Say so in the README.
 - Unit test for "timeout counts as a no" is covered only by the 150 s grace logic, not by a live test.
+- Wallet-signed owner approve is not built; the demo key does it. No separate trader page exists in the front end.
 - The benchmark numbers are real now (see above) and unflattering to the jury; quote them as they are.
 - `scripts/` contains operational scripts that write IDs into `.env.local` (`saveEnv`); never print values from it.
 
 ## Git state at handover
 
-`main`, 47 commits, 7 ahead of `origin/main`. Nothing is uncommitted. The checklist in `docs/` is git-ignored and is ticked through phase 11 except the items noted in it. The three juror servers and the web app were stopped at the end of the session.
+`main`, 50 commits. The phase 12 and 13 commit is local until the user says push. Nothing else is uncommitted. The checklist in `docs/` is git-ignored and ticked to 121 of 177. All servers were stopped at the end of the session.

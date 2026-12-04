@@ -8,15 +8,15 @@ import { EASE } from "@/components/motion/primitives";
 import { Mark } from "@/components/mark";
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/cn";
-import { MOCK_MODE } from "@/lib/mock";
+import type { Site } from "@/lib/server/site";
 
-const GROUPS = [
+const groups = (site: Site) => [
   {
     label: "vault",
     items: [
-      { href: "/vault/vault.dissent.eth", label: "Overview", match: "/vault" },
-      { href: "/decision/d-91e0d5", label: "Decisions", match: "/decision" },
-      { href: "/replay/d-91e0d5", label: "Replay", match: "/replay" },
+      { href: `/vault/${site.vaultName}`, label: "Overview", match: "/vault" },
+      { href: site.latestDecisionId ? `/decision/${site.latestDecisionId}` : `/vault/${site.vaultName}`, label: "Decisions", match: "/decision" },
+      { href: site.latestDecisionId ? `/replay/${site.latestDecisionId}` : `/vault/${site.vaultName}`, label: "Replay", match: "/replay" },
     ],
   },
   {
@@ -30,21 +30,21 @@ const GROUPS = [
   {
     label: "jury",
     items: [
-      { href: "/juror/chain.jury.dissent.eth", label: "Chain", match: "/juror/chain" },
-      { href: "/juror/source.jury.dissent.eth", label: "Source", match: "/juror/source" },
-      { href: "/juror/skeptic.jury.dissent.eth", label: "Skeptic", match: "/juror/skeptic" },
+      { href: `/juror/chain.jury.${site.vaultName.replace(/^vault\./, "")}`, label: "Chain", match: "/juror/chain" },
+      { href: `/juror/source.jury.${site.vaultName.replace(/^vault\./, "")}`, label: "Source", match: "/juror/source" },
+      { href: `/juror/skeptic.jury.${site.vaultName.replace(/^vault\./, "")}`, label: "Skeptic", match: "/juror/skeptic" },
     ],
   },
 ];
 
 /** The readout a console would carry: what is live, right now. */
-const READOUT: [string, string, "allow" | "muted"][] = [
-  ["vault", "0.0.11716765", "muted"],
-  ["topic", "#133", "muted"],
-  ["drift", "ok", "allow"],
+const readout = (site: Site): [string, string, "allow" | "block" | "muted"][] => [
+  ["vault", site.vaultAccount || "n/a", "muted"],
+  ["topic", site.latestSeq ? `#${site.latestSeq}` : "n/a", "muted"],
+  ["drift", site.driftOk === null ? "unknown" : site.driftOk ? "ok" : "drift", site.driftOk ? "allow" : site.driftOk === false ? "block" : "muted"],
 ];
 
-export function Sidebar() {
+export function Sidebar({ site }: { site: Site }) {
   const pathname = usePathname();
   const { theme, toggle } = useTheme();
 
@@ -55,11 +55,10 @@ export function Sidebar() {
           <Mark className="size-4" />
           Dissent
         </Link>
-        {MOCK_MODE && <span className="ml-auto size-1 rounded-full bg-warn blink" aria-label="Sample data" />}
       </div>
 
       <nav aria-label="Console" className="flex-1 overflow-y-auto py-5">
-        {GROUPS.map((g) => (
+        {groups(site).map((g) => (
           <div key={g.label} className="mb-6 last:mb-0">
             <p className="label pb-2.5 pl-8 pr-5">
               <span className="text-line-strong">// </span>
@@ -101,10 +100,10 @@ export function Sidebar() {
           live
         </p>
         <dl className="space-y-1.5">
-          {READOUT.map(([k, v, tone]) => (
+          {readout(site).map(([k, v, tone]) => (
             <div key={k} className="flex items-baseline justify-between gap-3">
               <dt className="label">{k}</dt>
-              <dd className={cn("font-mono text-[11px]", tone === "allow" ? "text-allow" : "text-muted")}>{v}</dd>
+              <dd className={cn("font-mono text-[11px]", tone === "allow" ? "text-allow" : tone === "block" ? "text-block" : "text-muted")}>{v}</dd>
             </div>
           ))}
         </dl>

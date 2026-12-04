@@ -4,6 +4,7 @@ import "./globals.css";
 import { Shell } from "@/components/shell";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
+import { getSite } from "@/lib/server/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
@@ -26,7 +27,8 @@ export const viewport: Viewport = {
 // Dark is the default; only an explicit light preference flips it, before paint.
 const themeScript = `try{if(localStorage.getItem('dissent-theme')==='light')document.documentElement.classList.add('light')}catch(e){}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const site = await getSite();
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrains.variable}`}>
       <head>
@@ -43,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             >
               Skip to content
             </a>
-            <Shell>{children}</Shell>
+            <Shell site={site}>{children}</Shell>
           </ToastProvider>
         </ThemeProvider>
       </body>

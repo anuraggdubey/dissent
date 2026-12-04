@@ -122,7 +122,7 @@ export function ReplayView({ decision, events, verify }: { decision: Decision; e
             <span className="tabular">
               {checked} / {rows.length} messages checked
             </span>
-            · topic <HashScanLink kind="topic" id={verify?.topic ?? "0.0.11716767"} />
+            · topic <HashScanLink kind="topic" id={verify?.topic ?? ""} />
             {verify && live instanceof Map && <span className="text-allow">· hashes computed in your browser</span>}
             {live === "failed" && <span className="text-warn">· showing the server's check instead</span>}
           </p>

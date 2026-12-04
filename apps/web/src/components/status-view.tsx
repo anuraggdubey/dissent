@@ -17,9 +17,13 @@ export function StatusView({ initial }: { initial: StatusCheck[] }) {
 
   async function recheck() {
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 900)); // replaced by GET /api/status
-    setChecks((cs) => cs.map((c) => ({ ...c, latencyMs: Math.max(30, Math.round(c.latencyMs * (0.8 + Math.random() * 0.4))) })));
-    setLoading(false);
+    try {
+      const res = await fetch("/api/status", { cache: "no-store" });
+      const data = (await res.json()) as { checks?: StatusCheck[] };
+      if (data.checks) setChecks(data.checks);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

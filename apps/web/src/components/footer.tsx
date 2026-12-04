@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { HashScanLink } from "@/components/chain/hashscan-link";
 import { Mark } from "@/components/mark";
+import type { Site } from "@/lib/server/site";
 
-const cols = [
+const colsFor = (site: Site) => {
+  const parent = site.vaultName.replace(/^vault\./, "");
+  const latest = site.latestDecisionId;
+  return [
   {
     title: "Product",
     links: [
-      ["Vault", "/vault/vault.dissent.eth"],
-      ["Decisions", "/decision/d-91e0d5"],
-      ["Replay", "/replay/d-91e0d5"],
+      ["Vault", `/vault/${site.vaultName}`],
+      ["Decisions", latest ? `/decision/${latest}` : `/vault/${site.vaultName}`],
+      ["Replay", latest ? `/replay/${latest}` : `/vault/${site.vaultName}`],
     ],
   },
   {
@@ -22,22 +26,24 @@ const cols = [
   {
     title: "Jury",
     links: [
-      ["Chain juror", "/juror/chain.jury.dissent.eth"],
-      ["Source juror", "/juror/source.jury.dissent.eth"],
-      ["Skeptic juror", "/juror/skeptic.jury.dissent.eth"],
+      ["Chain juror", `/juror/chain.jury.${parent}`],
+      ["Source juror", `/juror/source.jury.${parent}`],
+      ["Skeptic juror", `/juror/skeptic.jury.${parent}`],
     ],
   },
   {
     title: "Chain",
     links: [
-      ["Vault account", "https://hashscan.io/testnet/account/0.0.11716765"],
-      ["HCS topic", "https://hashscan.io/testnet/topic/0.0.11716767"],
-      ["dissent.eth", "https://sepolia.app.ens.domains/dissent.eth"],
+      ["Vault account", `https://hashscan.io/testnet/account/${site.vaultAccount}`],
+      ["HCS topic", `https://hashscan.io/testnet/topic/${site.topicId}`],
+      [parent, `https://sepolia.app.ens.domains/${parent}`],
     ],
   },
-] as const;
+  ] as const;
+};
 
-export function Footer() {
+export function Footer({ site }: { site: Site }) {
+  const cols = colsFor(site);
   return (
     <footer className="relative mt-28 overflow-hidden border-t border-line">
       {/* A single soft pool of light at the seam, rather than a busy graphic. */}
@@ -64,7 +70,7 @@ export function Footer() {
               A jury of three independent AI agents between a trading agent and the vault. Two of three signatures move money, and Hedera enforces it.
             </p>
             <p className="label mt-7 flex flex-wrap items-center gap-2">
-              Sealed record <HashScanLink kind="topic" id="0.0.11716767" />
+              Sealed record <HashScanLink kind="topic" id={site.topicId} />
             </p>
           </div>
 

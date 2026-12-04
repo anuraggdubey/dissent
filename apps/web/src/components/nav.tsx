@@ -10,17 +10,18 @@ import { EASE } from "@/components/motion/primitives";
 import { useTheme } from "@/components/theme-provider";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { MOCK_MODE } from "@/lib/mock";
+import type { Site } from "@/lib/server/site";
 
-const links = [
-  { href: "/vault/vault.dissent.eth", label: "Vault", match: "/vault" },
-  { href: "/decision/d-91e0d5", label: "Decisions", match: "/decision" },
+const linksFor = (site: Site) => [
+  { href: `/vault/${site.vaultName}`, label: "Vault", match: "/vault" },
+  { href: site.latestDecisionId ? `/decision/${site.latestDecisionId}` : `/vault/${site.vaultName}`, label: "Decisions", match: "/decision" },
   { href: "/benchmark", label: "Benchmark", match: "/benchmark" },
   { href: "/feed", label: "Feed", match: "/feed" },
   { href: "/status", label: "Status", match: "/status" },
 ];
 
-export function Nav() {
+export function Nav({ site }: { site: Site }) {
+  const links = linksFor(site);
   const pathname = usePathname();
   const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
@@ -36,12 +37,6 @@ export function Nav() {
             <Mark className="size-4" />
             Dissent
           </Link>
-          {MOCK_MODE && (
-            <span className="label hidden items-center gap-1.5 sm:inline-flex">
-              <span className="size-1 rounded-full bg-warn blink" aria-hidden />
-              sample data
-            </span>
-          )}
         </div>
 
         <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 md:flex">
@@ -70,7 +65,7 @@ export function Nav() {
           >
             {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
           </button>
-          <ButtonLink href="/vault/vault.dissent.eth" size="sm" className="hidden sm:inline-flex">
+          <ButtonLink href={`/vault/${site.vaultName}`} size="sm" className="hidden sm:inline-flex">
             Open vault
           </ButtonLink>
           <button
