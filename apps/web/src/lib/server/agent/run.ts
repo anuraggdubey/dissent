@@ -96,10 +96,13 @@ export async function runAgentTick(opts: { postId?: string; demo?: boolean; scen
     }
 
     const provider = createOpenAI({ apiKey: key });
+    const deadline = Date.now() + 48_000;
     let usedModel = "";
     let finalText = "";
     let lastError = "";
     for (const name of modelNames()) {
+      const remaining = deadline - Date.now();
+      if (remaining < 5_000) break;
       try {
         const r = await generateText({
           model: provider.chat(name),
@@ -108,7 +111,7 @@ export async function runAgentTick(opts: { postId?: string; demo?: boolean; scen
           tools,
           stopWhen: isStepCount(8),
           ...(/^(gpt-5|o\d)/.test(name) ? {} : { temperature: 0.2 }),
-          abortSignal: AbortSignal.timeout(45_000),
+          abortSignal: AbortSignal.timeout(Math.min(25_000, remaining)),
         });
         for (const step of r.steps) if (step.text.trim() && step.toolCalls.length > 0) state.trace.push(`Thinking: ${step.text.trim().slice(0, 450)}`);
         finalText = r.text.trim();

@@ -4,12 +4,7 @@
   <p><b>No AI moves your money alone.</b></p>
   <p>A jury of three independent AI agents sits between a trading agent and your DeFi vault.<br/>Hedera enforces the 2-of-3 threshold key, HCS seals every commit-reveal vote, and ENS holds the rules.<br/>No single model holds the keys.</p>
   <p>
-    <a href="https://dissent-web.vercel.app"><b>Live app</b></a> ·
-    <a href="https://dissent-web.vercel.app/vault/vault.dissent.eth">Live vault</a> ·
-    <a href="https://dissent-web.vercel.app/feed">Signal feed</a> ·
-    <a href="https://dissent-web.vercel.app/benchmark">Benchmark</a> ·
-    <a href="https://dissent-web.vercel.app/status">System status</a> ·
-    <a href="https://hashscan.io/testnet/topic/0.0.11716767">HCS topic</a>
+    <a href="https://dissent-web.vercel.app"><b>Live app</b></a>
   </p>
   <p>Built at <b>ETHGlobal Agentic Markets</b> · Runs on Hedera testnet &amp; Ethereum Sepolia</p>
   <p>

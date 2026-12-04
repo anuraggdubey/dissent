@@ -50,9 +50,14 @@ export function ReplayView({ decision, events, verify }: { decision: Decision; e
 
   useEffect(() => {
     if (!verify) return;
+    const seqs = events.map((e) => e.seq).filter((n) => Number.isFinite(n) && n >= 1);
+    if (seqs.length === 0) {
+      setLive(new Map());
+      return;
+    }
     let cancelled = false;
     setLive(null);
-    recompute(verify, Math.min(...events.map((e) => e.seq)))
+    recompute(verify, Math.min(...seqs))
       .then((m) => !cancelled && setLive(m))
       .catch(() => !cancelled && setLive("failed"));
     return () => {
