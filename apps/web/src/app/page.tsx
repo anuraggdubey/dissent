@@ -42,7 +42,7 @@ export default async function Home() {
   return (
     <div className="space-y-28 sm:space-y-36">
       <section className="relative mx-[calc(50%-50vw)] w-[100vw] overflow-x-clip">
-        <div className="relative mx-auto flex min-h-[30rem] w-full items-center px-5 py-10 sm:px-8 lg:min-h-[36rem] lg:py-14">
+        <div className="relative mx-auto flex min-h-[38rem] w-full items-center px-5 py-36 sm:px-8 sm:py-40 lg:min-h-[36rem] lg:py-14">
           <EvidenceField />
           <div className="relative z-10 mx-auto max-w-3xl text-center">
           <Reveal delay={0.05}>

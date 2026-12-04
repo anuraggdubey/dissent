@@ -2,6 +2,7 @@ import { z } from "zod";
 import { DEMO_SCENES } from "@dissent/shared/constants";
 import { runAgentTick } from "@/lib/server/agent/run";
 import { limit } from "@/lib/server/rate-limit";
+import { spend } from "@/lib/server/budget";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ const body = z.object({
 export async function POST(req: Request) {
   const limited = limit(req, "agent-tick", 6, 60_000);
   if (limited) return limited;
+  const spent = await spend("tick");
+  if (spent) return spent;
 
   const parsed = body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return Response.json({ error: "invalid_body", issues: parsed.error.issues }, { status: 400 });

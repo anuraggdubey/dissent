@@ -1,0 +1,44 @@
+name: Smoke test a deployment
+
+# Vercel's GitHub integration deploys every push. When a production deployment of the web app succeeds, this checks it.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  smoke:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production' && contains(github.event.deployment_status.target_url, 'dissent-web')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait for the alias to settle
+        run: sleep 20
+      - name: Pages answer
+        env:
+          URL: ${{ github.event.deployment_status.target_url }}
+        run: |
+          set -e
+          for path in / /feed /status /benchmark; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$path")
+            echo "$path -> $code"
+            test "$code" = "200"
+          done
+      - name: Security headers are present
+        env:
+          URL: ${{ github.event.deployment_status.target_url }}
+        run: |
+          set -e
+          headers=$(curl -sI "$URL/")
+          for h in content-security-policy x-content-type-options x-frame-options strict-transport-security; do
+            echo "$headers" | grep -qi "^$h:" || { echo "missing $h"; exit 1; }
+          done
+      - name: The demo override is off
+        env:
+          URL: ${{ github.event.deployment_status.target_url }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/api/decisions/00000000-0000-4000-8000-000000000000/override" -H 'content-type: application/json' -d '{"action":"approve","demo":true}')
+          echo "override -> $code"
+          test "$code" = "403" || test "$code" = "404"

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DecisionError, overrideDecision } from "@/lib/server/orchestrator";
 import { limit } from "@/lib/server/rate-limit";
+import { spend } from "@/lib/server/budget";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -16,6 +17,8 @@ const body = z.object({
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const limited = limit(req, "override", 20, 60_000);
   if (limited) return limited;
+  const spent = await spend("override");
+  if (spent) return spent;
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) return Response.json({ error: "invalid_id" }, { status: 400 });
   const parsed = body.safeParse(await req.json().catch(() => null));

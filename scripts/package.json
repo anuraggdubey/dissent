@@ -11,6 +11,8 @@
     "setup:pools": "tsx setup-pools.ts",
     "setup:allowances": "tsx setup-allowances.ts",
     "setup:petty": "tsx setup-petty.ts",
+    "set:endpoints": "tsx set-juror-endpoints.ts",
+    "vercel:env": "tsx vercel-env.ts",
     "setup:juror-roles": "tsx setup-juror-roles.ts",
     "test:juror-roles": "tsx test-juror-roles.ts",
     "setup:identities": "tsx setup-identities.ts",

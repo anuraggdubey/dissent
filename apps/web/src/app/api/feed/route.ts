@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { feedPosts, getDb } from "@dissent/shared/db";
 import { limit } from "@/lib/server/rate-limit";
+import { spend } from "@/lib/server/budget";
 import { realFeed } from "@/lib/server/real";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const limited = limit(req, "feed-post", 10, 60_000);
   if (limited) return limited;
+  const spent = await spend("feed_post");
+  if (spent) return spent;
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid_body", issues: parsed.error.issues }, { status: 400 });
   const { author, text, preset } = parsed.data;

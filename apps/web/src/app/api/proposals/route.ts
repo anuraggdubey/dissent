@@ -1,5 +1,6 @@
 import { DecisionError, createProposal, proposalInput } from "@/lib/server/orchestrator";
 import { limit } from "@/lib/server/rate-limit";
+import { spend } from "@/lib/server/budget";
 
 export const maxDuration = 60;
 
@@ -7,6 +8,8 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const limited = limit(req, "proposals", 10, 60_000);
   if (limited) return limited;
+  const spent = await spend("proposal");
+  if (spent) return spent;
 
   const body = await req.json().catch(() => null);
   const parsed = proposalInput.safeParse(body);

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck every package
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test
+      - name: No env file or key may be tracked
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$' || true)
+          if [ -n "$bad" ]; then echo "tracked env files:"; echo "$bad"; exit 1; fi
+          if git grep -nE '(PRIVATE KEY-----|sk-[A-Za-z0-9]{32,}|npg_[A-Za-z0-9]{12,})' -- . ':!pnpm-lock.yaml' ':!.github'; then echo "possible secret in the tree"; exit 1; fi
+      - name: The demo override must stay off in deployed config
+        run: |
+          if git grep -nE 'OVERRIDE_DEMO\s*=\s*yes|OWNER_DEMO_KEY\s*=\s*[0-9a-fA-F]{8,}' -- . ':!.github' ':!TAKEOVER.md' ':!docs'; then echo "demo owner settings must not be committed"; exit 1; fi
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

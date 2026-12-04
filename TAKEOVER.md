@@ -119,6 +119,14 @@ Client code must import only `@dissent/shared/constants`, never `@dissent/shared
 - **Fail closed**: with a juror down the decision still finishes after 150 s, but nobody can reveal without all three commits, so it is blocked with no signatures (`test:timeout`, which needs the skeptic stopped).
 - **Lint**: `pnpm lint` is clean.
 
+## Deployment (Vercel, live)
+
+- **URLs**: web https://dissent-web.vercel.app, jurors https://dissent-juror-chain.vercel.app, https://dissent-juror-source.vercel.app, https://dissent-juror-skeptic.vercel.app. Projects live on the user's Hobby team; root directories `apps/web` and `apps/juror-*`; Node 22; all four are public (deployment protection off) and connected to the GitHub repo, so every push to `main` redeploys them.
+- **Env**: `pnpm --filter @dissent/scripts vercel:env [--only web|chain|source|skeptic]` copies the right variables from `.env.local` over stdin; secrets are stored as sensitive (write-only). Each juror project has only its own key and database role; the web project has no juror key, no owner key, and **no `OVERRIDE_DEMO`/`OWNER_DEMO_KEY`** (the script refuses to push them). Redeploy by hand: `VERCEL_ORG_ID=team_ceo2IM8oRkcEEi6ym1SBaS5y VERCEL_PROJECT_ID=<prj id> vercel deploy --prod --yes` from the repo root (ids via `vercel api /v9/projects/<name>`; set `MSYS_NO_PATHCONV=1` in Git Bash).
+- **Public-demo protection** (`apps/web/src/lib/server/budget.ts`): a database-backed global hourly budget on every costly route (proposals 40, agent ticks 30, verdicts 30, benchmark samples 30, feed posts 150, overrides 30, scoring 10), on top of the per-IP limits. It fails closed. Security headers (CSP, HSTS, frame, nosniff, referrer, permissions) are in each `next.config.ts`; jurors get a no-content CSP and `no-store`.
+- **ENS**: the record gateway points at the public URL, and the juror names publish `agent-endpoint[mcp]`.
+- **GitHub**: `.github/workflows` has CI (typecheck, lint, tests, tracked-secret and demo-override guards, gitleaks), CodeQL, dependency review and audit, and a smoke test that runs after each successful production deployment; `dependabot.yml`; `SECURITY.md`. These only run once they are pushed.
+
 ## How to run everything
 
 ```powershell

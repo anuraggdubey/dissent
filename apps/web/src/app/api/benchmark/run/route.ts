@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SCENARIOS, runScenarios, scoreOf, storeFullRun } from "@dissent/shared/benchmark";
 import { limit } from "@/lib/server/rate-limit";
+import { spend } from "@/lib/server/budget";
 import { env, operator } from "@/lib/server/hedera";
 
 export const maxDuration = 60;
@@ -23,6 +24,10 @@ export async function POST(req: Request) {
   if (parsed.data.mode === "full") {
     const secret = process.env.BENCHMARK_ADMIN_SECRET || process.env.JUROR_CALL_SECRET;
     if (!secret || req.headers.get("x-admin-secret") !== secret) return Response.json({ error: "forbidden", message: "A full run needs the admin secret." }, { status: 403 });
+  }
+  if (parsed.data.mode === "sample") {
+    const spent = await spend("benchmark_sample");
+    if (spent) return spent;
   }
   if (running) return Response.json({ error: "busy", message: "A benchmark run is already in progress." }, { status: 429 });
   running = true;

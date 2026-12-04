@@ -1,5 +1,6 @@
 import { scoreLiveDecisions } from "@dissent/shared/benchmark";
 import { limit } from "@/lib/server/rate-limit";
+import { spend } from "@/lib/server/budget";
 import { operator } from "@/lib/server/hedera";
 
 export const maxDuration = 60;
@@ -10,6 +11,8 @@ let running = false;
 export async function POST(req: Request) {
   const limited = limit(req, "score", 3, 60_000);
   if (limited) return limited;
+  const spent = await spend("score");
+  if (spent) return spent;
   if (running) return Response.json({ error: "busy" }, { status: 429 });
   running = true;
   try {

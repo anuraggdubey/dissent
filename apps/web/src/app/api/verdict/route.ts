@@ -2,6 +2,7 @@ import { z } from "zod";
 import { readVaultRules } from "@dissent/shared/chain";
 import { JUROR_ROLES, type JurorRole } from "@dissent/shared/constants";
 import { limit } from "@/lib/server/rate-limit";
+import { spend } from "@/lib/server/budget";
 import { env } from "@/lib/server/hedera";
 
 export const maxDuration = 60;
@@ -25,6 +26,8 @@ const URL_VAR: Record<JurorRole, string> = { chain: "JUROR_CHAIN_URL", source: "
 export async function POST(req: Request) {
   const limited = limit(req, "verdict", 5, 60_000);
   if (limited) return limited;
+  const spent = await spend("verdict");
+  if (spent) return spent;
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid_body", issues: parsed.error.issues }, { status: 400 });
 

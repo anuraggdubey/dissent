@@ -8,7 +8,7 @@ import { useEffect } from "react";
  * Scattered plates behind the headline, arranged as a ring so the centre stays
  * clear by position rather than by masking. A mix of saturated colour and dark
  * monochrome, so the field carries in both themes. Decorative: hidden from
- * assistive tech and below lg.
+ * assistive tech. Below lg a smaller set sits in bands above and below the headline instead.
  */
 
 interface Plate {
@@ -50,6 +50,23 @@ const PLATES: Plate[] = [
   { src: "c-board", w: 100, ratio: 0.75, x: 90, y: 8, o: 0.45, blur: 1.3, rotate: -6, depth: 0.4, dur: 19, delay: 1.7 },
 ];
 
+// Phones and small tablets: the headline owns the middle, so the plates frame it cleanly above, below, and at the outer edges.
+const MOBILE_PLATES: Plate[] = [
+  // top band (inside py-36 padding, clear of the nav and the pill)
+  { src: "c-facade", w: 92, ratio: 1.25, x: 14, y: 13, o: 0.95, rotate: -5, depth: 0.4, dur: 13, delay: 0 },
+  { src: "c-keys", w: 86, ratio: 0.75, x: 39, y: 10, o: 0.9, rotate: 3, depth: 0.3, dur: 16, delay: 0.6 },
+  { src: "c-vault", w: 92, ratio: 1.25, x: 64, y: 13, o: 1, rotate: 4, depth: 0.4, dur: 12, delay: 0.3 },
+  { src: "c-glass", w: 76, ratio: 1.25, x: 88, y: 11, o: 0.85, rotate: -6, depth: 0.3, dur: 18, delay: 1.2 },
+  // subtle outer flanks
+  { src: "stone", w: 72, ratio: 0.75, x: 2, y: 47, o: 0.42, blur: 1.2, rotate: 5, depth: 0.25, dur: 17, delay: 1.1 },
+  { src: "c-marble", w: 76, ratio: 1.25, x: 98, y: 53, o: 0.55, blur: 0.8, rotate: -4, depth: 0.25, dur: 15, delay: 0.7 },
+  // bottom band (clear of the CTA buttons and above JuryConsole)
+  { src: "c-seal", w: 84, ratio: 1, x: 12, y: 87, o: 0.92, rotate: 4, depth: 0.4, dur: 14, delay: 0.5 },
+  { src: "c-cables", w: 96, ratio: 0.75, x: 38, y: 89, o: 0.88, rotate: -3, depth: 0.3, dur: 17, delay: 0.9 },
+  { src: "c-marble", w: 90, ratio: 1.25, x: 64, y: 86, o: 0.95, rotate: 5, depth: 0.4, dur: 11, delay: 0.2 },
+  { src: "c-board", w: 80, ratio: 0.75, x: 88, y: 89, o: 0.85, rotate: -5, depth: 0.3, dur: 19, delay: 1.5 },
+];
+
 export function EvidenceField() {
   const reduced = useReducedMotion();
   const mx = useMotionValue(0);
@@ -68,11 +85,18 @@ export function EvidenceField() {
   }, [mx, my, reduced]);
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 hidden select-none lg:block">
-      {PLATES.map((p, i) => (
-        <Floating key={i} p={p} sx={sx} sy={sy} reduced={!!reduced} />
-      ))}
-    </div>
+    <>
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 hidden select-none lg:block">
+        {PLATES.map((p, i) => (
+          <Floating key={i} p={p} sx={sx} sy={sy} reduced={!!reduced} />
+        ))}
+      </div>
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 select-none lg:hidden">
+        {MOBILE_PLATES.map((p, i) => (
+          <Floating key={i} p={p} sx={sx} sy={sy} reduced={!!reduced} />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -98,7 +122,7 @@ function Floating({ p, sx, sy, reduced }: { p: Plate; sx: MotionValue<number>; s
           className="relative overflow-hidden rounded-[10px] ring-1 ring-fg/[0.08]"
           style={{ width: p.w, height: Math.round(p.w * p.ratio), boxShadow: "0 24px 60px -22px rgb(0 0 0 / 0.75)" }}
         >
-          <Image src={`/hero/${p.src}.webp`} alt="" fill sizes="220px" className="object-cover" priority={p.o > 0.85} />
+          <Image src={`/hero/${p.src}.webp`} alt="" fill sizes="(max-width: 1024px) 100px, 220px" className="object-cover" priority={p.o > 0.85} />
           {/* Settles the plate into the page without draining its colour. */}
           <span className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-canvas/45" />
         </div>
