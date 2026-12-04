@@ -4,3 +4,6 @@ export * from "./ens";
 export * from "./drift";
 export * from "./schedule";
 export * from "./verify";
+export * from "./gateway";
+export * from "./keysync";
+export * from "./ens-status";

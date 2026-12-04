@@ -1,6 +1,6 @@
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { checkDrift, countSignatures, createSchedule, deleteSchedule, buildMove, forProposal, getAccount, getSchedule, getToken, getTransactionAt, hasRugKeys, postMessage, readJuror, readTopic, readVaultRules } from "@dissent/shared/chain";
+import { checkDrift, countSignatures, publishStatus, createSchedule, deleteSchedule, buildMove, forProposal, getAccount, getSchedule, getToken, getTransactionAt, hasRugKeys, postMessage, readJuror, readTopic, readVaultRules } from "@dissent/shared/chain";
 import { readPool } from "@dissent/shared/juror";
 import { MAX_PRICE_IMPACT } from "@dissent/shared/constants";
 import { executions, getDb, proposals, vaults } from "@dissent/shared/db";
@@ -283,6 +283,9 @@ async function settle(id: string, scheduleId: string) {
     .where(and(eq(proposals.id, id), eq(proposals.step, 4)));
   const [done] = await db.select().from(executions).where(eq(executions.proposalId, id));
   if (!done) await db.insert(executions).values({ proposalId: id, kind: p!.action === "swap" ? "swap" : "release", txId: executedTx ?? scheduleId, status: executed ? "executed" : "deleted" });
+
+  // The app's one ENS permission: the status record. Best effort and unawaited, so a slow or failing write never holds up a decision.
+  void publishStatus(vault!.ensName, `last decision ${id.slice(0, 8)} ${executed ? "allowed" : "blocked"} with ${signatures} juror signature${signatures === 1 ? "" : "s"} at ${new Date().toISOString()}`).catch(() => null);
 }
 
 export async function getState(id: string) {

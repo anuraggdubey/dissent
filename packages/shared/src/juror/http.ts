@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { JurorRole } from "../constants";
 import { getAccount, readVaultRules } from "../chain";
 import { jurorConfig } from "./config";
+import { reviewKeyUpdate } from "./consent";
 import { evaluate, reveal, review, sign, stepBody } from "./steps";
 
 const STEPS = { evaluate, reveal, sign } as const;
@@ -66,18 +67,18 @@ export function healthRoute(role: JurorRole) {
   };
 }
 
-/** Co-signs a key rotation only if ENS already lists the new juror set. The signing itself lands with the ENS-sync work. */
+/** Co-signs a key rotation only if the new key is exactly what ENS describes. See reviewKeyUpdate. */
 export function consentRoute(role: JurorRole) {
   return async function POST(req: Request) {
     const denied = authorised(req);
     if (denied) return denied;
-    const body = (await req.json().catch(() => null)) as { jurors?: string[]; threshold?: number } | null;
-    if (!body?.jurors || typeof body.threshold !== "number") return Response.json({ error: "invalid_body" }, { status: 400 });
-    const rules = await readVaultRules(`vault.${process.env.ENS_PARENT_NAME}`);
-    const reasons: string[] = [];
-    if (rules.threshold !== body.threshold) reasons.push(`ENS threshold is ${rules.threshold}`);
-    if ([...rules.jurors].sort().join() !== [...body.jurors].sort().join()) reasons.push("ENS lists a different juror set");
-    return Response.json({ role, consent: reasons.length === 0, reasons });
+    const body = (await req.json().catch(() => null)) as { frozenTx?: string } | null;
+    if (!body?.frozenTx || typeof body.frozenTx !== "string") return Response.json({ error: "invalid_body" }, { status: 400 });
+    try {
+      return Response.json(await reviewKeyUpdate(role, body.frozenTx));
+    } catch (e) {
+      return Response.json({ role, consent: false, reasons: [e instanceof Error ? e.message.slice(0, 160) : "could not review"] });
+    }
   };
 }
 

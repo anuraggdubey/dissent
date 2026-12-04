@@ -1,16 +1,18 @@
 // The only module pages import data from. Today it reads the mock layer; later each function
 // calls the real backend (Neon, Hedera mirror node, ENS) and the mock layer is deleted.
 import { benchmark, decisions, feed, feedPresets, jurors, replayFor, statusChecks, vault } from "./mock";
+import { readJuror, readText } from "@dissent/shared/chain";
 import { SCENARIOS } from "@dissent/shared/benchmark";
 import { jurorRecord, loadBenchmark } from "@dissent/shared/benchmark";
-import { isDecisionId, realDecision, realDecisions, realReplay } from "./server/real";
+import { isDecisionId, realDecision, realDecisions, realReplay, realVault } from "./server/real";
 import type { BenchmarkScenario, Decision, FeedPost, Juror, ReplayEvent, StatusCheck, Vault } from "./types";
 
 const lag = () => new Promise((r) => setTimeout(r, 0));
 
+// Real rules, key and balances. The mock vault is only a fallback if ENS or the mirror node cannot be read.
 export async function getVault(name: string): Promise<Vault | null> {
-  await lag();
-  return name === vault.name ? vault : null;
+  if (name !== vault.name) return null;
+  return (await realVault(name).catch(() => null)) ?? vault;
 }
 export async function getDefaultVaultName(): Promise<string> {
   return vault.name;
@@ -32,11 +34,18 @@ export async function getReplay(id: string): Promise<{ decision: Decision; event
   const decision = await getDecision(id);
   return decision ? { decision, events: replayFor(decision) } : null;
 }
-// Real benchmark and live counts replace the invented ones once any exist.
+// A juror's real ENS records (key, model, account, UAID) and real benchmark and live counts replace the mock ones.
 async function withRealStats(j: Juror): Promise<Juror> {
-  const rec = await jurorRecord(j.role).catch(() => null);
-  if (!rec || (rec.benchmark.votes === 0 && rec.live.votes === 0)) return j;
-  return { ...j, stats: [{ source: "benchmark", ...rec.benchmark }, { source: "live", ...rec.live }] };
+  const [rec, ens, uaid] = await Promise.all([
+    jurorRecord(j.role).catch(() => null),
+    readJuror(j.name).catch(() => null),
+    readText(j.name, "dissent.uaid").catch(() => ""),
+  ]);
+  let out = j;
+  if (ens) out = { ...out, pubkey: ens.pubkey || out.pubkey, model: ens.model || out.model, company: ens.model ? "OpenAI" : out.company, accountId: ens.hederaAccount || out.accountId };
+  if (uaid) out = { ...out, uaid };
+  if (rec && (rec.benchmark.votes > 0 || rec.live.votes > 0)) out = { ...out, stats: [{ source: "benchmark", ...rec.benchmark }, { source: "live", ...rec.live }] };
+  return out;
 }
 export async function listJurors(): Promise<Juror[]> {
   await lag();

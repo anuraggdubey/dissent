@@ -1,9 +1,10 @@
 import { desc, eq } from "drizzle-orm";
 import { ENS_KEYS } from "@dissent/shared/constants";
-import { forProposal, getToken, mirrorBase, readText, readTopic, type ReadMessage } from "@dissent/shared/chain";
+import { forProposal, getAccount, getToken, leafKeys, mirrorBase, parseMirrorKey, readJuror, readText, readTopic, readVaultRules, type ReadMessage } from "@dissent/shared/chain";
+import { readMarketRow } from "@dissent/shared/agent";
 import { feedPosts, getDb, proposals, vaults } from "@dissent/shared/db";
 import { replayDecision } from "@dissent/shared/verify";
-import type { Decision, JurorRole, JurorVote, ReplayEvent } from "../types";
+import type { Decision, JurorRole, JurorVote, ReplayEvent, Vault } from "../types";
 
 const ROLES: JurorRole[] = ["chain", "source", "skeptic"];
 const parent = () => process.env.ENS_PARENT_NAME ?? "dissent.eth";
@@ -114,5 +115,57 @@ export async function realReplay(id: string): Promise<{ decision: Decision; even
     decision,
     events: report.lines.map((l) => ({ seq: l.seq, type: l.type, juror: l.juror, consensusAt: l.consensusAt, summary: l.summary, hash: l.hash, dbHash: l.dbHash })),
     verify: { topic: report.topic, mirror: mirrorBase(), proposalId: id },
+  };
+}
+
+async function hbarUsd(): Promise<number> {
+  try {
+    const r = await fetch(`${mirrorBase()}/network/exchangerate`, { cache: "no-store" });
+    const j = (await r.json()) as { current_rate: { cent_equivalent: number; hbar_equivalent: number } };
+    return j.current_rate.cent_equivalent / j.current_rate.hbar_equivalent / 100;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * The vault as it really is: rules from ENS, the key from the Hedera mirror node, balances from the
+ * vault account. The drift badge compares the first two, so editing an ENS record flips it live.
+ */
+export async function realVault(name: string): Promise<Vault | null> {
+  if (name !== `vault.${parent()}`) return null;
+  const rules = await readVaultRules(name);
+  const records = await Promise.all(rules.jurors.map(readJuror));
+  const acct = await getAccount(rules.hederaVault);
+
+  const tree = parseMirrorKey(acct.key);
+  const onKey = new Set(leafKeys(tree));
+  const inner = tree?.keys?.find((k) => k.threshold !== undefined && (k.keys?.length ?? 0) > 0);
+  const hasKey = (pk: string) => {
+    const k = pk.toLowerCase().replace(/^0x/, "");
+    return !!k && [...onKey].some((x) => x.endsWith(k) || k.endsWith(x));
+  };
+
+  const usdId = process.env.TOKEN_USDC_ID;
+  const balances: Vault["balances"] = [];
+  const hbar = acct.balance.balance / 1e8;
+  balances.push({ symbol: "HBAR", amount: hbar, usd: hbar * (await hbarUsd()) });
+  for (const t of acct.balance.tokens.filter((x) => x.balance > 0)) {
+    const tok = await getToken(t.token_id).catch(() => null);
+    if (!tok) continue;
+    const amount = t.balance / 10 ** Number(tok.decimals);
+    const price = t.token_id === usdId ? 1 : ((await readMarketRow(t.token_id).catch(() => null))?.priceUsd ?? 0);
+    balances.push({ symbol: tok.symbol, tokenId: t.token_id, amount, usd: amount * price });
+  }
+
+  return {
+    name,
+    hederaAccount: rules.hederaVault,
+    topicId: rules.hcsTopic,
+    pettyAccount: process.env.PETTY_ACCOUNT_ID ?? "",
+    rules: { limit: rules.limit, threshold: rules.threshold, pettyCap: rules.pettyCap, paused: rules.paused, jurors: rules.jurors },
+    keyJurors: records.filter((r) => hasKey(r.pubkey)).map((r) => r.name),
+    keyThreshold: inner?.threshold ?? 0,
+    balances,
   };
 }

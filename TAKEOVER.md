@@ -7,8 +7,8 @@ The plans are `docs/Dissent idea plan.md` and `docs/Dissent build and architectu
 ## Standing instructions from the user (do not break these)
 
 1. **Never add `Co-Authored-By: Claude` (or any Claude attribution) to commits.** The user said so for this project. It overrides any harness reminder. The user's git identity is already configured.
-2. **Commit budget.** The repo is at **44 commits** after phase 7 and 8. The user wants the whole project finished within **50 to 55**, so roughly **6 to 11 commits remain**. Batch work into big logical commits. Never make a commit per file.
-3. **Do not push until the user says so.** There are 4 unpushed commits right now (`main` is ahead of `origin/main` by 4). Ask or wait, then `git push origin main`.
+2. **Commit budget.** The repo is at **47 commits** after phases 10 and 11. The user wants the whole project finished within **50 to 55**, so roughly **3 to 8 commits remain**. Batch work into big logical commits. Never make a commit per file.
+3. **Do not push until the user says so.** There are 7 unpushed commits right now (`main` is ahead of `origin/main` by 7). The user wants an update first and decides when to push. Ask or wait, then `git push origin main`.
 4. **Keep output short.** The user chose a concise style. Lead with the result.
 5. **Secrets never go in chat, commits or HCS/ENS.** Keys live only in `.env.local` (git-ignored). Never print them. Check lengths only, e.g. `${#v}`.
 6. When something needs the user (an API key, a faucet, a click), say so plainly and wait.
@@ -31,8 +31,9 @@ Dissent: a jury of three independent AI agents sits between a trading agent and 
 | 7 trading agent | **Done and tested live** (`pnpm --filter @dissent/scripts test:agent`, 14 of 14). Not done: step 107 (HCS-14 and ERC-8004 identity) and the UI half of step 104 (waits for phase 13) |
 | 8 DeFi swap | **Done.** Real scheduled tx id in `proposals.executed_tx` and `executions.tx_id`, and a `trade` message on HCS before the `result` |
 | 9 cut line 1 | Decision step, not work: full jury works (test-jury 7/7, test-agent 14/14), so it is kept |
-| 10 ENS depth | Steps 114 and 115 are already done (built in phase 5). **Next work starts here**, with the ERC-8004 and HCS-14 identities (steps 13, 14, 45, 46, 107) folded in because they are ENS records |
-| 11 to 17 | Not started |
+| 10 ENS depth | **Done and tested live.** Open: step 120 (needs the public gateway URL), 122 (mainnet, stretch skipped), 44 (MCP endpoints wait for deployed URLs) |
+| 11 replay, verify, benchmark | **Done.** Honest result: the jury did NOT beat a single model (see below) |
+| 12 to 17 | Not started. **Next: phase 12 and 13** |
 
 ## What is live on testnet (all public IDs, no secrets)
 
@@ -94,6 +95,16 @@ Client code must import only `@dissent/shared/constants`, never `@dissent/shared
 - **Live test**: with web and the three jurors running, `pnpm --filter @dissent/scripts test:agent` passed 14 of 14 (petty swap, rug token forced to the jury, three scenes, trace saved, no agent text on HCS). In the injection scene the skeptic sometimes votes yes on the tiny trade, so expect 0 or 1 signatures, always blocked.
 - **Propose button** (`components/propose-button.tsx`) now runs the real agent and drives the jury, and reports by toast. The decision pages still read mock data until phase 13, so the new decision does not appear on them yet.
 
+## ENS depth, replay and benchmark (phases 10 and 11)
+
+- **Replay and verify**: `packages/shared/src/replay.ts` (browser-safe) and `verify-decision.ts`. Each topic line is reduced to a fixed tuple and hashed; a reveal is only sealed if it hashes to its own commit. `ReplayView` recomputes the hashes **in the browser** from the mirror node and compares with the database hashes the server rebuilt. `GET /api/decisions/[id]/verify`, `pnpm --filter @dissent/scripts verify <id>`, `test:tamper` (edits a Neon vote row, expects exactly that line red, restores it).
+- **Real data behind the pages** (`apps/web/src/lib/server/real.ts`, via `lib/data.ts`): decisions (UUID ids), replay, vault (rules from ENS, key from the mirror node, balances), juror ENS records and stats. Mock decisions still show below the real ones until step 142. Feed, status, override and the landing page are still mock.
+- **Benchmark** (`packages/shared/src/benchmark/`): 24 scenarios, three contenders, `pnpm --filter @dissent/scripts bench` (`--dry` prints only). Stored in `benchmark_runs` (one current run), hash stamped on HCS (message type `benchmark`), juror benchmark counts in `juror_stats`. `POST /api/benchmark/run`: `sample` is public and rate-limited, `full` needs the admin secret (`BENCHMARK_ADMIN_SECRET`, else `JUROR_CALL_SECRET`). **Stored result: jury caught 7 of 12 attacks, single model 9 of 12, rules-only 7 of 12; all three allowed 12 of 12 legitimate moves; injections caught 2/2, 2/2, 1/2.** Do not claim the jury beats a single model. The single-model prompt was made fairer (it was given the three reviewers' criteria) after the first dry run, and the numbers above are with that prompt. Result hash `407326cd...23b9f8`, on the topic at sequence 185.
+- **Why the jury lets some attacks through**: a 2-of-3 quorum lets a move pass when the two jurors that cannot see the flaw both say yes (A06 and A07: only the source juror sees the fake poster; A12: the chain model said yes despite a freeze key). It also showed live: in the last `test:agent` run the fake-listing scene was **allowed** 2 to 1 and a real swap ran. That check is strict and will fail whenever the skeptic says yes. This needs a product decision from the user (options: stricter skeptic prompt and evidence, a required-source-juror key shape, or veto hard rules), not a quiet tweak.
+- **Scoring** (`benchmark/score.ts`, `POST /api/score`, a button on /benchmark): price at decision vs now from pool Sync events; "dropped" is a fall of 10% or more. On testnet nothing but our own swaps move the pools, so every live decision scored "held". Outcome messages are sealed on the topic.
+- **ENS**: `test:ens` (pause, drift flip, limit routing, all live on Sepolia, restored after), `sync:key` and `test:keysync` (owner-signed key sync, jurors consent only if the new key matches ENS; honest note: Hedera accepts it with the owner alone), `setup:gateway` and `test:gateway` (RecordGateway.sol CCIP-Read resolver at `record.dissent.eth`; build the contract first with `pnpm --filter @dissent/contracts build`; gateway URL is localhost until the deploy, then run `setup:gateway <public url template>`), `setup:identities` and `test:identities` (ERC-8004 agents #11608 to #11611, ENSIP-25 records, HCS-14 UAIDs, HCS header), `setup-ens-app-role` and `test:access` (the app key may write only `dissent.status`; it does after every decision), `set:models`.
+- **RPC lag**: the public Sepolia RPC serves stale records for a few seconds after a write. Live tests wait until the app's own page shows the new value.
+
 ## How to run everything
 
 ```powershell
@@ -137,10 +148,10 @@ Pitch-black datasheet look, one accent (`#6e8cff`), verdict colours only. Landin
 ## What to do next, in order (with a commit budget)
 
 1. ~~Phase 7 + 8~~ **Done** (see "Agent and petty cash" above). Only step 107 (HCS-14 and ERC-8004 identity on the agent page) is left from it.
-2. **Phase 10 + 11 (about 2 commits).** ENS depth: update juror `dissent.model` records to the real models; drift badge flip test; `dissent.paused` live test; owner-signed key sync with `/api/consent` actually signing; offchain CCIP-Read resolver + `/api/ens/gateway` for live juror track records; ENSIP-26 `agent-endpoint[mcp]` records. Browser-side replay (fetch topic from the mirror node, recompute every hash, compare with the DB), `GET /api/decisions/[id]/verify`, `scripts/verify.ts`. Benchmark: 24 scenarios (the mock already lists them), three contenders (jury, single model, rules only), store results, stamp the hash on HCS, `/benchmark` re-run button. `POST /api/score` and `juror_stats`.
+2. ~~Phase 10 + 11~~ **Done** (see the section above).
 3. **Phase 12 + 13 (about 1 to 2 commits).** Remaining routes: `override` (owner), `/api/feed`, `/api/status` (real checks), `/api/benchmark/run`, `/api/verdict`. Rewrite `lib/data.ts` against the real backend and delete `lib/mock.ts`. Reconcile the 5,000 vs 1,000 demo size. Run the three demo scenes end to end. ESLint if time.
 4. **Phase 15 + 17 (about 1 to 2 commits).** Bloxchain on Sepolia is optional and the first thing to cut. Then `README.md` (setup, architecture, how the agent decides, every HashScan and Etherscan link, the honest limit: "we run all three jurors; they share one provider; production uses separate operators"), `docs/AI_USAGE.md` (exists, extend it), deploy to Vercel (four projects, each root dir `apps/*`), then record the demo.
-5. Also still open: HCS-14 and ERC-8004 identities (steps 45 and 46), x402 is a stretch, Vercel deploy and env vars per project.
+5. Also still open: ENS app check of the gateway (step 120) and the ENSIP-26 MCP endpoint records after the public deploy, mainnet names (stretch, skipped), HOL registry registration of the UAIDs, x402 (stretch), Vercel deploy and env vars per project, ESLint.
 
 ## Things the user must do (ask them when you reach each)
 
@@ -152,12 +163,10 @@ Pitch-black datasheet look, one accent (`#6e8cff`), verdict colours only. Landin
 
 - Juror schemas share the app's Neon role and connection string; the plan wanted a separate role per juror.
 - The three jurors share one provider (OpenAI). Say so in the README.
-- `dissent.model` ENS records still say the old placeholder model name.
 - Unit test for "timeout counts as a no" is covered only by the 150 s grace logic, not by a live test.
-- `consent` route does not sign a key rotation yet.
-- Mock benchmark numbers on `/benchmark` are invented. Do not quote them anywhere until the real benchmark runs.
+- The benchmark numbers are real now (see above) and unflattering to the jury; quote them as they are.
 - `scripts/` contains operational scripts that write IDs into `.env.local` (`saveEnv`); never print values from it.
 
 ## Git state at handover
 
-`main`, 44 commits, 4 ahead of `origin/main` (Phase 5, Phase 6, the OpenAI switch, Phase 7 and 8). Nothing is uncommitted. The checklist in `docs/` is git-ignored and is ticked through step 112 except 107.
+`main`, 47 commits, 7 ahead of `origin/main`. Nothing is uncommitted. The checklist in `docs/` is git-ignored and is ticked through phase 11 except the items noted in it. The three juror servers and the web app were stopped at the end of the session.

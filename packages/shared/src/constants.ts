@@ -51,6 +51,8 @@ export const ENS_KEYS = {
   model: "dissent.model",
   record: "dissent.record",
   verifiedAgents: "dissent.verified-agents",
+  /** The one record the app itself may write. Everything else on the resolver is owner-only. */
+  status: "dissent.status",
 } as const;
 
 /** The three demo scenes and the seeded feed author each one is built on (see scripts/seed-demo.ts). */
