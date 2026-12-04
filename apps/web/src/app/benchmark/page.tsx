@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { BenchmarkView } from "@/components/benchmark-view";
 import { Reveal } from "@/components/motion/primitives";
 import { PageHead } from "@/components/ui/panel";
-import { getBenchmark } from "@/lib/data";
+import { getBenchmark, getBenchmarkMeta } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Benchmark" };
 
 export default async function BenchmarkPage() {
-  const rows = await getBenchmark();
+  const [rows, meta] = await Promise.all([getBenchmark(), getBenchmarkMeta()]);
   return (
     <div>
       <Reveal>
@@ -16,7 +16,7 @@ export default async function BenchmarkPage() {
           guarantee. The result hash is stamped on Hedera.
         </PageHead>
       </Reveal>
-      <BenchmarkView rows={rows} />
+      <BenchmarkView rows={rows} hash={meta.hash} />
     </div>
   );
 }

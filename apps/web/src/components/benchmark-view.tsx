@@ -7,6 +7,7 @@ import { CountUp, EASE, Reveal, RevealGroup, RevealItem } from "@/components/mot
 import { Badge } from "@/components/ui/badge";
 import { PlanCard } from "@/components/ui/cards";
 import { Button } from "@/components/ui/button";
+import { Hash } from "@/components/ui/hash";
 import { Panel, PanelHead } from "@/components/ui/panel";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
@@ -34,23 +35,50 @@ function score(rows: BenchmarkScenario[], c: Contender) {
   };
 }
 
-export function BenchmarkView({ rows }: { rows: BenchmarkScenario[] }) {
+type Live = Record<string, Partial<Record<Contender, "allow" | "block">>>;
+
+export function BenchmarkView({ rows, hash }: { rows: BenchmarkScenario[]; hash?: string | null }) {
   const [filter, setFilter] = useState<"all" | "attack" | "legit">("all");
-  const [sample, setSample] = useState<string[]>([]);
+  const [live, setLive] = useState<Live>({});
   const [running, setRunning] = useState(false);
+  const [scoring, setScoring] = useState(false);
   const toast = useToast();
+  const sample = Object.keys(live);
   const scores = useMemo(() => ALL.map((c) => ({ c, s: score(rows, c) })), [rows]);
-  const shown = rows.filter((r) => filter === "all" || r.kind === filter);
+  // A re-run replaces the stored call for that row on screen only; nothing is saved.
+  const shown = rows.filter((r) => filter === "all" || r.kind === filter).map((r) => (live[r.id] ? { ...r, ...live[r.id] } : r));
 
   async function rerun() {
     setRunning(true);
-    setSample([]);
-    for (const p of [rows[5]!, rows[7]!, rows[14]!]) {
-      await new Promise((r) => setTimeout(r, 900));
-      setSample((s) => [...s, p.id]);
+    setLive({});
+    try {
+      const res = await fetch("/api/benchmark/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: "sample" }) });
+      const data = (await res.json()) as { results?: { scenarioId: string; contender: Contender; result: "allow" | "block"; expected: "allow" | "block" }[]; message?: string };
+      if (!res.ok || !data.results) return toast(data.message ?? "The sample could not run", "error");
+      const next: Live = {};
+      for (const r of data.results) (next[r.scenarioId] ??= {})[r.contender] = r.result;
+      setLive(next);
+      const jury = data.results.filter((r) => r.contender === "jury");
+      toast(`Re-ran ${Object.keys(next).length} scenarios live: the jury got ${jury.filter((r) => r.result === r.expected).length} of ${jury.length} right`, "success");
+    } catch {
+      toast("The sample could not run", "error");
+    } finally {
+      setRunning(false);
     }
-    setRunning(false);
-    toast("Re-ran 3 scenarios live through the jury", "success");
+  }
+
+  async function scoreLive() {
+    setScoring(true);
+    try {
+      const res = await fetch("/api/score", { method: "POST" });
+      const data = (await res.json()) as { scored?: unknown[]; skipped?: unknown[]; message?: string };
+      if (!res.ok || !data.scored) return toast(data.message ?? "Could not score the decisions", "error");
+      toast(`Scored ${data.scored.length} live decision${data.scored.length === 1 ? "" : "s"}; ${data.skipped?.length ?? 0} skipped`, "success");
+    } catch {
+      toast("Could not score the decisions", "error");
+    } finally {
+      setScoring(false);
+    }
   }
 
   return (
@@ -80,9 +108,14 @@ export function BenchmarkView({ rows }: { rows: BenchmarkScenario[] }) {
           <PanelHead
             label="the 24 scenarios"
             action={
-              <Button size="sm" variant="secondary" onClick={rerun} disabled={running}>
-                <Play className="size-3" aria-hidden /> {running ? "running…" : "re-run a sample"}
-              </Button>
+              <div className="flex gap-1.5">
+                <Button size="sm" variant="ghost" onClick={scoreLive} disabled={scoring}>
+                  {scoring ? "scoring…" : "score live decisions"}
+                </Button>
+                <Button size="sm" variant="secondary" onClick={rerun} disabled={running}>
+                  <Play className="size-3" aria-hidden /> {running ? "running…" : "re-run a sample"}
+                </Button>
+              </div>
             }
           />
 
@@ -154,6 +187,12 @@ export function BenchmarkView({ rows }: { rows: BenchmarkScenario[] }) {
               </tbody>
             </table>
           </div>
+          {hash && (
+            <p className="label flex flex-wrap items-center gap-3 border-t border-line px-5 py-3">
+              <span>result hash stamped on hedera</span>
+              <Hash value={hash} label="Benchmark result hash" />
+            </p>
+          )}
         </Panel>
       </Reveal>
     </div>

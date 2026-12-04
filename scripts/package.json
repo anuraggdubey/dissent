@@ -17,6 +17,7 @@
     "test:resume": "tsx test-resume.ts",
     "test:agent": "tsx test-agent.ts",
     "test:tamper": "tsx test-tamper.ts",
+    "bench": "tsx run-benchmark.ts",
     "check:chain": "tsx check-chain.ts",
     "test:vault": "tsx test-vault-keys.ts",
     "typecheck": "tsc --noEmit"

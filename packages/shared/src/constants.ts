@@ -9,6 +9,7 @@ export const MESSAGE_TYPES = [
   "result",
   "trade",
   "outcome",
+  "benchmark",
 ] as const;
 export type MessageType = (typeof MESSAGE_TYPES)[number];
 

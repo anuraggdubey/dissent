@@ -48,5 +48,14 @@ export const hcsMessageSchema = z.discriminatedUnion("type", [
   base.extend({ type: z.literal("result"), status: z.enum(["allowed", "blocked"]), txId: z.string().optional() }),
   base.extend({ type: z.literal("trade"), txId: z.string() }),
   base.extend({ type: z.literal("outcome"), label: z.string() }),
+  // A benchmark run stamped on the topic. proposalId carries the run ID.
+  base.extend({
+    type: z.literal("benchmark"),
+    hash: z.string(),
+    scenarios: z.number().int(),
+    jury: z.number().int(),
+    single: z.number().int(),
+    rules: z.number().int(),
+  }),
 ]);
 export type HcsMessage = z.infer<typeof hcsMessageSchema>;

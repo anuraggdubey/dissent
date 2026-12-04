@@ -110,3 +110,27 @@ export async function readMarket(): Promise<{ rows: MarketRow[]; errors: string[
   }
   return { rows, errors };
 }
+
+/** The pool price just before `atMs` and the price now, for scoring a past decision against what happened next. */
+export async function priceMove(tokenId: string, atMs: number): Promise<{ priceAt: number; priceNow: number } | null> {
+  const usdId = process.env.TOKEN_USDC_ID;
+  if (!usdId) throw new Error("TOKEN_USDC_ID is not set");
+  const pair = await findPair(process.env.SAUCERSWAP_FACTORY_ID ?? "0.0.9959", usdId, tokenId);
+  if (!pair) return null;
+  const [tok, usd, t0] = await Promise.all([getToken(tokenId), getToken(usdId), ethCall(pair, encodeFunctionData({ abi: pairAbi, functionName: "token0" }))]);
+  const token0IsUsd = `0x${t0.slice(-40)}`.toLowerCase() === evm(usdId).toLowerCase();
+  const res = await fetch(`${mirrorBase()}/contracts/${pair}/results/logs?order=desc&limit=100`, { cache: "no-store" });
+  if (!res.ok) return null;
+  const logs = ((await res.json()) as { logs: MirrorLog[] }).logs.filter((l) => l.topics[0]?.toLowerCase() === SYNC_TOPIC && l.data.length >= 130);
+  const price = (l: MirrorLog) => {
+    const r0 = Number(BigInt(`0x${l.data.slice(2, 66)}`));
+    const r1 = Number(BigInt(`0x${l.data.slice(66, 130)}`));
+    const [u, t] = token0IsUsd ? [r0 / 10 ** Number(usd.decimals), r1 / 10 ** Number(tok.decimals)] : [r1 / 10 ** Number(usd.decimals), r0 / 10 ** Number(tok.decimals)];
+    return t > 0 ? u / t : 0;
+  };
+  const priceNow = logs[0] ? price(logs[0]) : 0;
+  // Logs are newest first: the first one at or before the decision is the price in force when it was made.
+  const before = logs.find((l) => Number(l.timestamp.split(".")[0]) * 1000 <= atMs);
+  if (!before || priceNow <= 0) return null;
+  return { priceAt: price(before), priceNow };
+}
