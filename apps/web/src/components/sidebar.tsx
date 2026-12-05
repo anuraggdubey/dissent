@@ -12,6 +12,7 @@ const groups = (site: Site) => [
   {
     label: "vault",
     items: [
+      { href: "/pay", label: "Pay", match: "/pay" },
       { href: `/vault/${site.vaultName}`, label: "Overview", match: "/vault" },
       { href: site.latestDecisionId ? `/decision/${site.latestDecisionId}` : `/vault/${site.vaultName}`, label: "Decisions", match: "/decision" },
       { href: site.latestDecisionId ? `/replay/${site.latestDecisionId}` : `/vault/${site.vaultName}`, label: "Replay", match: "/replay" },
@@ -23,6 +24,7 @@ const groups = (site: Site) => [
       { href: "/benchmark", label: "Benchmark", match: "/benchmark" },
       { href: "/feed", label: "Feed", match: "/feed" },
       { href: "/status", label: "Status", match: "/status" },
+      { href: "/docs", label: "Docs", match: "/docs" },
     ],
   },
   {

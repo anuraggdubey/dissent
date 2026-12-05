@@ -6,8 +6,8 @@ import { getDb, proposals } from "@dissent/shared/db";
 import { replayDecision } from "@dissent/shared/verify";
 
 // Phase 12 live checks: status, feed, verdict and the owner override. Needs the web app and the three jurors running,
-// and OVERRIDE_DEMO=yes in .env.local for the approve path.
-const web = "http://localhost:3000";
+// and OVERRIDE_DEMO set to yes in .env.local for the approve path.
+const web = process.env.WEB_URL ?? "http://localhost:3000";
 const e = process.env;
 const call = async (method: string, path: string, body?: unknown) => {
   const r = await fetch(`${web}${path}`, { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });

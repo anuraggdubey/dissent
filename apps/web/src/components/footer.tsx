@@ -10,6 +10,7 @@ const colsFor = (site: Site) => {
   {
     title: "Product",
     links: [
+      ["Pay", "/pay"],
       ["Vault", `/vault/${site.vaultName}`],
       ["Decisions", latest ? `/decision/${latest}` : `/vault/${site.vaultName}`],
       ["Replay", latest ? `/replay/${latest}` : `/vault/${site.vaultName}`],
@@ -21,6 +22,7 @@ const colsFor = (site: Site) => {
       ["Benchmark", "/benchmark"],
       ["Feed", "/feed"],
       ["Status", "/status"],
+      ["Docs", "/docs"],
     ],
   },
   {

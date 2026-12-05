@@ -56,8 +56,17 @@ export function healthRoute(role: JurorRole) {
       checks.account = cfg.accountId;
       checks.model = cfg.model ?? false;
       checks.modelKey = !!process.env.OPENAI_API_KEY;
-      checks.mirror = !!(await getAccount(cfg.accountId).catch(() => null));
-      checks.ens = !!(await readVaultRules(`vault.${process.env.ENS_PARENT_NAME}`).catch(() => null));
+      // Public mirror and RPC endpoints drop a request now and then, so give each read a second chance before reporting red.
+      const twice = async <T,>(fn: () => Promise<T>): Promise<T | null> => {
+        for (let i = 0; i < 2; i++) {
+          const v = await fn().catch(() => null);
+          if (v) return v;
+          await new Promise((r) => setTimeout(r, 400));
+        }
+        return null;
+      };
+      checks.mirror = !!(await twice(() => getAccount(cfg.accountId)));
+      checks.ens = !!(await twice(() => readVaultRules(`vault.${process.env.ENS_PARENT_NAME}`)));
     } catch (e) {
       checks.key = false;
       checks.error = e instanceof Error ? e.message : String(e);

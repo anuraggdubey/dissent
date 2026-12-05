@@ -16,12 +16,28 @@ export type StepBody = z.infer<typeof stepBody>;
 const vaultName = () => `vault.${process.env.ENS_PARENT_NAME}`;
 const router = () => process.env.SAUCERSWAP_ROUTER_ID ?? "0.0.19264";
 
-/** The juror re-reads the vault's rules and the drift state itself. It never trusts what the orchestrator saw. */
-async function readGround(): Promise<{ rules: VaultRules; driftOk: boolean; driftReasons: string[] }> {
-  const rules = await readVaultRules(vaultName());
-  const jurors = await Promise.all(rules.jurors.map(readJuror));
-  const drift = await checkDrift(rules, jurors);
-  return { rules, driftOk: drift.ok, driftReasons: drift.reasons };
+type Ground = { rules: VaultRules; driftOk: boolean; driftReasons: string[] };
+let groundCache: { at: number; value: Promise<Ground> } | null = null;
+const GROUND_TTL_MS = 8_000;
+
+/**
+ * The juror re-reads the vault's rules and the drift state itself. It never trusts what the orchestrator saw.
+ * One decision calls evaluate, reveal and sign within seconds of each other, so a read is reused for 8 seconds:
+ * still the juror's own read of ENS, just not three slow RPC round trips in a row. A failed read is never cached.
+ */
+function readGround(): Promise<Ground> {
+  if (groundCache && Date.now() - groundCache.at < GROUND_TTL_MS) return groundCache.value;
+  const value = (async () => {
+    const rules = await readVaultRules(vaultName());
+    const jurors = await Promise.all(rules.jurors.map(readJuror));
+    const drift = await checkDrift(rules, jurors);
+    return { rules, driftOk: drift.ok, driftReasons: drift.reasons };
+  })();
+  groundCache = { at: Date.now(), value };
+  value.catch(() => {
+    if (groundCache?.value === value) groundCache = null;
+  });
+  return value;
 }
 
 export interface Verdict {
@@ -110,8 +126,11 @@ export async function evaluate(role: JurorRole, body: StepBody) {
       await setCommitSeq(cfg.schema, body.proposalId, onTopic.seq);
       return { role, committed: true, seq: onTopic.seq, resumed: true };
     }
-    await postMessage(client, topic, { type: "evidence_hash", proposalId: body.proposalId, juror: role, hash: row.bundle_hash! });
-    const posted = await postMessage(client, topic, { type: "commit", proposalId: body.proposalId, juror: role, commit: row.commit_hash });
+    // The evidence hash and the commit are independent messages, so they reach consensus together instead of one after the other.
+    const [, posted] = await Promise.all([
+      postMessage(client, topic, { type: "evidence_hash", proposalId: body.proposalId, juror: role, hash: row.bundle_hash! }),
+      postMessage(client, topic, { type: "commit", proposalId: body.proposalId, juror: role, commit: row.commit_hash }),
+    ]);
     await setCommitSeq(cfg.schema, body.proposalId, posted.seq);
     return { role, committed: true, seq: posted.seq, resumed: false };
   } finally {
@@ -136,7 +155,7 @@ export async function reveal(role: JurorRole, body: StepBody, waitMs = 20_000) {
     const msgs = forProposal(await readTopic(topic, body.hcsSeq), body.proposalId);
     commits = new Set(msgs.filter((m) => m.msg.type === "commit").map((m) => (m.msg as { juror: string }).juror));
     if (commits.size >= 3 || Date.now() >= deadline) break;
-    await sleep(2500);
+    await sleep(600);
   }
   if (commits.size < 3) return { role, revealed: false, reason: `only ${commits.size} of 3 commits on the topic` };
 
@@ -170,22 +189,23 @@ export async function sign(role: JurorRole, body: StepBody) {
   if (row.vote !== "yes") return { role, signed: false, reason: "voted no" };
 
   // The commit on the topic must match what we are about to act on, and the reveal must be valid.
-  const msgs = forProposal(await readTopic(topic, body.hcsSeq), body.proposalId);
+  const [topicMsgs, loaded] = await Promise.all([readTopic(topic, body.hcsSeq), loadProposal(topic, body.proposalId, body.hcsSeq)]);
+  const msgs = forProposal(topicMsgs, body.proposalId);
   const commitMsg = msgs.find((m) => m.msg.type === "commit" && m.msg.juror === role);
   if (!commitMsg || commitMsg.msg.type !== "commit" || !verifyReveal(commitMsg.msg.commit, { vote: row.vote, confidence: row.confidence!, reasonsHash: hashReasons(row.reasons_json ?? []), salt: row.salt! }))
     return { role, signed: false, reason: "reveal does not match the sealed commit" };
 
-  const { proposal, scheduleId } = await loadProposal(topic, body.proposalId, body.hcsSeq);
+  const { proposal, scheduleId } = loaded;
   const sched = await verifySchedule(scheduleId, body.proposalId, proposal, router());
   if (!sched.ok) return { role, signed: false, reason: `schedule mismatch: ${sched.reasons[0]}` };
 
   const client = jurorClient(cfg);
   try {
     const res = await new ScheduleSignTransaction().setScheduleId(ScheduleId.fromString(scheduleId)).execute(client);
-    await res.getReceipt(client);
     const txId = res.transactionId.toString();
+    // The signature message records the submission and only needs the transaction id, so it is posted while the receipt is awaited.
+    await Promise.all([res.getReceipt(client), postMessage(client, topic, { type: "signature", proposalId: body.proposalId, juror: role, txId })]);
     await setSignTx(cfg.schema, body.proposalId, txId);
-    await postMessage(client, topic, { type: "signature", proposalId: body.proposalId, juror: role, txId });
     return { role, signed: true, txId, resumed: false };
   } finally {
     client.close();

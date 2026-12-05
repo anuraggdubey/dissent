@@ -367,7 +367,7 @@ export async function getState(id: string) {
 // ── Owner override ─────────────────────────────────────────────────────────
 
 export interface OverrideAuth {
-  /** Demo mode: the server signs with OWNER_DEMO_KEY. Off unless OVERRIDE_DEMO=yes, and never set on a real deployment. */
+  /** Demo mode: the server signs with OWNER_DEMO_KEY. Off unless OVERRIDE_DEMO is set to yes, and never set on a real deployment. */
   demo?: boolean;
   /** Hex ECDSA signature by the owner key over overrideMessage(id, action, signedAt). */
   signature?: string;

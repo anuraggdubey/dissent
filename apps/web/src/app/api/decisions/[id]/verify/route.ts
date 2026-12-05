@@ -9,7 +9,7 @@ export const maxDuration = 30;
  * node, rebuilds each one from the database, and reports every line that differs.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const limited = limit(req, "verify", 30, 60_000);
+  const limited = limit(req, "verify", 90, 60_000);
   if (limited) return limited;
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) return Response.json({ error: "invalid_id" }, { status: 400 });

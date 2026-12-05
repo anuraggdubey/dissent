@@ -95,6 +95,25 @@ export async function runAgentTick(opts: { postId?: string; demo?: boolean; scen
       state.trace.push(`Focused on the post by ${post.authorName}${demo ? " (demo mode)" : ""}.`);
     }
 
+    // Demo mode already tells the agent what to focus on, so reading the market and the vault is done in code, in parallel,
+    // and handed to the model with a single forced propose_move call. That is one model round trip instead of four or five.
+    // A free tick (no focus post) still lets the model explore with every tool.
+    let toolsForRun: ToolSet = tools;
+    let toolChoice: "auto" | { type: "tool"; toolName: string } = "auto";
+    let stepLimit = 8;
+    if (demo && postId) {
+      const call = (name: string) => plugin.tools(ctx).find((t) => t.method === name)!.execute(client as never, ctx, {}).catch((e: unknown) => ({ error: String(e).slice(0, 200) }));
+      const [market, balances] = await Promise.all([call("get_market"), call("get_vault_balances")]);
+      focus += `
+
+Market (already read for you): ${JSON.stringify(market)}
+Vault balances (already read for you): ${JSON.stringify(balances)}
+Call propose_move now.`;
+      toolsForRun = { propose_move: tools.propose_move! };
+      toolChoice = { type: "tool", toolName: "propose_move" };
+      stepLimit = 2;
+    }
+
     const provider = createOpenAI({ apiKey: key });
     const deadline = Date.now() + 48_000;
     let usedModel = "";
@@ -108,8 +127,9 @@ export async function runAgentTick(opts: { postId?: string; demo?: boolean; scen
           model: provider.chat(name),
           system: SYSTEM + (demo ? DEMO : ""),
           prompt: `Run one trading tick now.${focus}`,
-          tools,
-          stopWhen: isStepCount(8),
+          tools: toolsForRun,
+          toolChoice,
+          stopWhen: isStepCount(stepLimit),
           ...(/^(gpt-5|o\d)/.test(name) ? {} : { temperature: 0.2 }),
           abortSignal: AbortSignal.timeout(Math.min(25_000, remaining)),
         });

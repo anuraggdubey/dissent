@@ -68,12 +68,12 @@ export default async function Home() {
           <Reveal delay={0.7}>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <Magnetic strength={0.2}>
-                <ButtonLink href={`/vault/${vaultName}`} size="lg">
-                  Enter the live vault <ArrowRight className="size-3.5" aria-hidden />
+                <ButtonLink href="/pay" size="lg">
+                  Send a payment <ArrowRight className="size-3.5" aria-hidden />
                 </ButtonLink>
               </Magnetic>
-              <ButtonLink href={latest ? `/decision/${latest}?live=1` : `/vault/${vaultName}`} size="lg" variant="secondary">
-                Watch a decision
+              <ButtonLink href={`/vault/${vaultName}`} size="lg" variant="secondary">
+                Enter the live vault
               </ButtonLink>
             </div>
           </Reveal>

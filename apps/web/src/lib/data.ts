@@ -7,6 +7,7 @@ import { FEED_PRESETS } from "./feed-presets";
 import { JUROR_META, companyOf } from "./jurors";
 import { isDecisionId, realDecision, realDecisions, realFeed, realReplay, realVault } from "./server/real";
 import { runStatusChecks } from "./server/status";
+import { recordAndRead } from "./server/status-history";
 import type { BenchmarkScenario, Decision, FeedPost, Juror, ReplayEvent, StatusCheck, Vault } from "./types";
 
 const parent = () => process.env.ENS_PARENT_NAME ?? "dissent.eth";
@@ -89,4 +90,10 @@ export function getFeedPresets() {
 
 export async function getStatus(): Promise<StatusCheck[]> {
   return runStatusChecks();
+}
+
+/** The checks plus the recorded history that draws the bars. */
+export async function getStatusWithHistory() {
+  const checks = await runStatusChecks();
+  return { checks, history: await recordAndRead(checks) };
 }

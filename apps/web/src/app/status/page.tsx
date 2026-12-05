@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
-import { Reveal } from "@/components/motion/primitives";
 import { StatusView } from "@/components/status-view";
-import { PageHead } from "@/components/ui/panel";
-import { getStatus } from "@/lib/data";
+import { getStatusWithHistory } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Status" };
+export const dynamic = "force-dynamic";
 
 export default async function StatusPage() {
-  const checks = await getStatus();
+  const { checks, history } = await getStatusWithHistory();
   return (
     <div>
-      <Reveal>
-        <PageHead label="health" title="Every dependency, green or red">
-          Run this before a demo. It checks the mirror node, the HCS topic, Sepolia ENS, the database, OpenAI and each juror.
-        </PageHead>
-      </Reveal>
-      <StatusView initial={checks} />
+      <StatusView initial={checks} initialHistory={history} />
     </div>
   );
 }

@@ -55,8 +55,18 @@ export async function runStatusChecks(): Promise<StatusCheck[]> {
       timed(`juror-${role}`, `${role[0]!.toUpperCase()}${role.slice(1)} juror`, async () => {
         const base = process.env[env];
         if (!base) throw new Error(`${env} is not set`);
-        const r = await fetch(`${base.replace(/\/$/, "")}/api/health`, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) });
-        const j = (await r.json().catch(() => ({}))) as { ok?: boolean; checks?: { model?: string | boolean; error?: string } };
+        type Health = { ok?: boolean; checks?: { model?: string | boolean; error?: string } };
+        const ask = async () => {
+          const res = await fetch(`${base.replace(/\/$/, "")}/api/health`, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT / 2) });
+          return { r: res, j: (await res.json().catch(() => ({}))) as Health };
+        };
+        // A cold serverless start or one dropped upstream read should not paint a healthy juror red, so ask twice.
+        let { r, j } = await ask()
+          .catch(() => ask())
+          .catch(() => {
+            throw new Error(`Not reachable at ${base}. Locally, start every service with pnpm dev:all.`);
+          });
+        if (!r.ok || !j.ok) ({ r, j } = await ask().catch(() => ({ r, j })));
         if (!r.ok || !j.ok) throw new Error(j.checks?.error ?? `health answered ${r.status}`);
         return `key, model ${typeof j.checks?.model === "string" ? j.checks.model : "ready"}, mirror and ENS reachable`;
       }),

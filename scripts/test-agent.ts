@@ -3,7 +3,7 @@ import { forProposal, getAccount, readTopic } from "@dissent/shared/chain";
 
 // Phase 7 and 8 integration: the agent, the petty-cash executor, and the swap tx id on HCS.
 // Needs the web app on :3000 and the three jurors on :3001 to :3003.
-const web = "http://localhost:3000";
+const web = process.env.WEB_URL ?? "http://localhost:3000";
 const e = process.env;
 const post = (path: string, body?: unknown) => fetch(`${web}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }).then((r) => r.json() as Promise<any>);
 const get = (path: string) => fetch(`${web}${path}`).then((r) => r.json() as Promise<any>);

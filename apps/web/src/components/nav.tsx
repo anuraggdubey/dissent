@@ -12,11 +12,13 @@ import { cn } from "@/lib/cn";
 import type { Site } from "@/lib/server/site";
 
 const linksFor = (site: Site) => [
+  { href: "/pay", label: "Pay", match: "/pay" },
   { href: `/vault/${site.vaultName}`, label: "Vault", match: "/vault" },
   { href: site.latestDecisionId ? `/decision/${site.latestDecisionId}` : `/vault/${site.vaultName}`, label: "Decisions", match: "/decision" },
   { href: "/benchmark", label: "Benchmark", match: "/benchmark" },
   { href: "/feed", label: "Feed", match: "/feed" },
   { href: "/status", label: "Status", match: "/status" },
+  { href: "/docs", label: "Docs", match: "/docs" },
 ];
 
 export function Nav({ site }: { site: Site }) {

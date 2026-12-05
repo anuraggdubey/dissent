@@ -12,7 +12,7 @@ and **Bloxchain** settles the same verdict on Ethereum Sepolia.
 
 <br />
 
-[**Live app**](https://dissent-web.vercel.app) &nbsp;·&nbsp; [**Vault console**](https://dissent-web.vercel.app/vault/vault.dissent.eth) &nbsp;·&nbsp; [**Benchmark**](https://dissent-web.vercel.app/benchmark) &nbsp;·&nbsp; [**System status**](https://dissent-web.vercel.app/status) &nbsp;·&nbsp; [**AI usage**](docs/AI_USAGE.md)
+[**Live app**](https://dissent-web.vercel.app) &nbsp;·&nbsp; [**Vault console**](https://dissent-web.vercel.app/vault/vault.dissent.eth) &nbsp;·&nbsp; [**Benchmark**](https://dissent-web.vercel.app/benchmark) &nbsp;·&nbsp; [**System status**](https://dissent-web.vercel.app/status) &nbsp;·&nbsp; [**Docs**](https://dissent-web.vercel.app/docs) &nbsp;·&nbsp; [**AI usage**](docs/AI_USAGE.md)
 
 <br />
 
@@ -85,18 +85,20 @@ The real app, running on Hedera testnet and Ethereum Sepolia.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/vault.jpg" alt="Vault console for vault.dissent.eth" /><br /><sub><b>Vault console.</b> ENS rules, the Hedera <code>KeyList</code>, token balances and latest decisions.</sub></td>
-    <td width="50%"><img src="docs/screenshots/decision.jpg" alt="A decision where chain and source signed and skeptic dissented" /><br /><sub><b>One decision.</b> Chain and source say yes and sign. Skeptic dissents. 2 of 3 is enough, and Hedera executes the swap.</sub></td>
+    <td width="50%"><img src="docs/screenshots/pay.jpg" alt="Live payment pipeline" /><br /><sub><b>Live payment pipeline.</b> An agent requests a payment and every checkpoint lights up as it happens: ENS rules, three jurors, signatures, Hedera settlement and a receipt.</sub></td>
+    <td width="50%"><img src="docs/screenshots/vault.jpg" alt="Vault console" /><br /><sub><b>Vault console.</b> ENS rules, the Hedera <code>KeyList</code>, balances and latest decisions.</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/screenshots/decision.jpg" alt="A decision where chain and source signed and skeptic dissented" /><br /><sub><b>One decision.</b> Chain and source sign, skeptic dissents, 2 of 3 is enough and Hedera executes the swap.</sub></td>
     <td width="50%"><img src="docs/screenshots/feed.jpg" alt="Signal feed and red-team box" /><br /><sub><b>Signal feed and red-team box.</b> Plant a fake listing or an injected instruction and watch which juror catches it.</sub></td>
-    <td width="50%"><img src="docs/screenshots/benchmark.jpg" alt="24-scenario benchmark" /><br /><sub><b>24-scenario benchmark.</b> Jury vs single model vs rules only, with the result hash stamped on Hedera.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/status.jpg" alt="System status, 8 of 8 operational" /><br /><sub><b>Live system status.</b> Mirror Node, HCS, Sepolia ENS, Neon, OpenAI and all three jurors.</sub></td>
-    <td width="50%" valign="top"><br /><b>Replay in your browser.</b><br /><br />Every decision has a <code>/replay</code> page that recomputes each commit, reveal and evidence hash from the Mirror Node with zero trust in the app database. <code>pnpm verify &lt;id&gt;</code> does the same from the CLI, and <code>test:tamper</code> proves that editing one stored vote turns exactly that line red.</td>
+    <td width="50%"><img src="docs/screenshots/benchmark.jpg" alt="24-scenario benchmark" /><br /><sub><b>24-scenario benchmark.</b> Jury vs single model vs rules only, with the result hash stamped on Hedera.</sub></td>
+    <td width="50%"><img src="docs/screenshots/status.jpg" alt="System status" /><br /><sub><b>Live system status.</b> Mirror Node, HCS, Sepolia ENS, Neon, OpenAI and all three jurors.</sub></td>
   </tr>
 </table>
+
+Every decision also has a <code>/replay</code> page that re-hashes each commit, reveal and evidence hash from the Mirror Node in your browser, with zero trust in the app database.
 
 <br />
 
@@ -178,9 +180,9 @@ flowchart LR
 
 ## Try it in two minutes
 
-1. Open the **[vault console](https://dissent-web.vercel.app/vault/vault.dissent.eth)** to see the live ENS rules, the Hedera key structure, balances and past decisions.
-2. Go to the **[feed](https://dissent-web.vercel.app/feed)** and use a red-team preset (`Verified Research`, `Fake Listing`, `Injected Instruction`), or click **Propose a move**.
-3. Watch the decision step through **ENS check, ScheduleCreate, Commit, Reveal, ScheduleSign, Execute**, with HashScan and Etherscan links inline.
+1. Open **[Pay](https://dissent-web.vercel.app/pay)**, pick a scenario (`Verified research`, `Fake listing`, `Injected instruction`) and press **Send payment request**.
+2. Watch the live pipeline: **agent request, ENS check, commit, reveal, sign, settle**, with every Hedera message streaming in and a receipt at the end.
+3. Look around the **[vault console](https://dissent-web.vercel.app/vault/vault.dissent.eth)** for the ENS rules, the Hedera key and balances, and plant your own post in the **[feed](https://dissent-web.vercel.app/feed)**. Read how it all works in the **[docs](https://dissent-web.vercel.app/docs)**.
 4. Open **Replay** on any decision and verify every hash against the Mirror Node in your browser.
 5. Check the **[benchmark](https://dissent-web.vercel.app/benchmark)** and **[status](https://dissent-web.vercel.app/status)** pages.
 
@@ -285,7 +287,7 @@ apps/juror-skeptic  structured claim and exposure review
 packages/shared     types, Zod schemas, Drizzle schema, Hedera / ENS / HCS / Bloxchain helpers
 contracts/          Hardhat 3 project (RecordGateway.sol)
 scripts/            chain setup, identities, seeding, live tests and verification
-docs/               plans, AI_USAGE.md, screenshots
+docs/               AI_USAGE.md, screenshots
 ```
 
 <br />

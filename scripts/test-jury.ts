@@ -2,7 +2,7 @@ import "./env";
 import { forProposal, getAccount, readTopic } from "@dissent/shared/chain";
 
 // Phase 6 integration: three real juror services, real HCS, real schedules on Hedera testnet.
-const web = "http://localhost:3000";
+const web = process.env.WEB_URL ?? "http://localhost:3000";
 const e = process.env;
 const post = (path: string, body?: unknown) => fetch(`${web}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }).then((r) => r.json());
 

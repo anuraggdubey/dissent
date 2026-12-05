@@ -16,6 +16,7 @@ import type { Site } from "@/lib/server/site";
 export function Shell({ children, site }: { children: React.ReactNode; site: Site }) {
   const pathname = usePathname();
   const isLanding = pathname === "/";
+  const isDocs = pathname.startsWith("/docs");
 
   if (isLanding) {
     return (
@@ -26,6 +27,18 @@ export function Shell({ children, site }: { children: React.ReactNode; site: Sit
           {children}
         </main>
         <Footer site={site} />
+      </>
+    );
+  }
+
+  // Docs read like documentation, so they keep the top nav and bring their own left tree and right rail.
+  if (isDocs) {
+    return (
+      <>
+        <Nav site={site} />
+        <main id="main" className="w-full px-5 pb-16 pt-8 sm:px-8 lg:px-10">
+          {children}
+        </main>
       </>
     );
   }
