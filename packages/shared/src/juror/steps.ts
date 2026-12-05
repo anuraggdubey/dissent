@@ -161,7 +161,10 @@ export async function reveal(role: JurorRole, body: StepBody, waitMs = 20_000) {
 
   const client = jurorClient(cfg);
   try {
-    const posted = await postMessage(client, topic, {
+    // All three commits are sealed, so a yes juror may sign now. The reveal and the signature are independent
+    // transactions, so they go to consensus together.
+    const signing = row.vote === "yes" ? signCore(cfg, role, body, topic, row) : null;
+    const [posted, signed] = await Promise.all([postMessage(client, topic, {
       type: "reveal",
       proposalId: body.proposalId,
       juror: role,
@@ -170,21 +173,22 @@ export async function reveal(role: JurorRole, body: StepBody, waitMs = 20_000) {
       reasons: row.reasons_json ?? [],
       flags: (row.flags ?? []) as Flag[],
       salt: row.salt,
-    });
+    }), signing ?? Promise.resolve(null)]);
     await setRevealSeq(cfg.schema, body.proposalId, posted.seq);
-    return { role, revealed: true, seq: posted.seq, resumed: false };
+    // settled: this juror has nothing left to do (it signed, or it voted no), so the orchestrator can skip the sign step.
+    return { role, revealed: true, seq: posted.seq, resumed: false, signed: signed?.signed === true, settled: signed ? signed.signed === true : row.vote !== "yes" };
   } finally {
     client.close();
   }
 }
 
-/** Step 6: sign the schedule, but only if the vote was yes AND the schedule still matches the proposal. */
-export async function sign(role: JurorRole, body: StepBody) {
-  const cfg = jurorConfig(role);
-  const { rules } = await readGround();
-  const topic = rules.hcsTopic;
-  const row = await getVote(cfg.schema, body.proposalId);
-  if (!row?.reveal_seq) return { role, signed: false, reason: "has not revealed" };
+type RowT = NonNullable<Awaited<ReturnType<typeof getVote>>>;
+
+/**
+ * Checks the sealed commit on the topic and the schedule itself, then signs. Used by the sign step and by reveal,
+ * which runs it alongside the reveal post so the two consensus rounds overlap instead of queueing.
+ */
+async function signCore(cfg: JurorConfig, role: JurorRole, body: StepBody, topic: string, row: RowT) {
   if (row.sign_tx_id) return { role, signed: true, txId: row.sign_tx_id, resumed: true };
   if (row.vote !== "yes") return { role, signed: false, reason: "voted no" };
 
@@ -210,6 +214,15 @@ export async function sign(role: JurorRole, body: StepBody) {
   } finally {
     client.close();
   }
+}
+
+/** Step 6 (a safety net now that reveal signs too): sign the schedule, but only if the vote was yes AND the schedule still matches. */
+export async function sign(role: JurorRole, body: StepBody) {
+  const cfg = jurorConfig(role);
+  const { rules } = await readGround();
+  const row = await getVote(cfg.schema, body.proposalId);
+  if (!row?.reveal_seq) return { role, signed: false, reason: "has not revealed" };
+  return signCore(cfg, role, body, rules.hcsTopic, row);
 }
 
 /** MCP `review_move`: the same evidence, hard rules and model, but nothing is posted, stored or signed. */

@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getAccount, getToken, readVaultRules } from "@dissent/shared/chain";
 import { feedPosts, getDb } from "@dissent/shared/db";
-import { decimalString, readMarket, readMarketRow, sizeTrade, universe } from "@dissent/shared/agent";
+import { decimalString, readMarket, readMarketRow, sizeTrade, universe, type MarketRow } from "@dissent/shared/agent";
 import { DecisionError, createProposal } from "../orchestrator";
 import { env } from "../hedera";
 
@@ -14,6 +14,8 @@ export interface TickState {
   bloxchain: boolean;
   /** Human-readable reasoning trace. Saved for people to read; never sent to a juror. */
   trace: string[];
+  /** Market rows read earlier in this tick, so propose_move does not read the same pool again. */
+  market?: Map<string, MarketRow>;
   proposal: { decisionId: string; path: "petty" | "jury"; amount: string; symbol: string; status: string; executedTx?: string; error?: string } | null;
 }
 
@@ -42,6 +44,7 @@ export function dissentPlugin(state: TickState): Plugin {
       parameters: z.object({}) as never,
       execute: async () => {
         const { rows, errors } = await readMarket();
+        state.market = new Map(rows.map((r) => [r.tokenId, r]));
         state.trace.push(`Read the market: ${rows.map((r) => `${r.symbol} ${money(r.priceUsd)}, depth ${money(r.reserveUsd)}, vol ${pct(r.volatility.vol)}${r.volatility.assumed ? " (assumed)" : ""}`).join("; ") || "no pools"}.`);
         return {
           stablecoin: "DUSD, worth exactly $1",
@@ -104,7 +107,7 @@ export function dissentPlugin(state: TickState): Plugin {
 
         const rules = await readVaultRules(state.vaultName);
         const usdId = env("TOKEN_USDC_ID");
-        const [row, acct, usd, tok] = await Promise.all([readMarketRow(p.tokenId), getAccount(rules.hederaVault), getToken(usdId), getToken(p.tokenId)]);
+        const [row, acct, usd, tok] = await Promise.all([state.market?.get(p.tokenId) ? Promise.resolve(state.market.get(p.tokenId)!) : readMarketRow(p.tokenId), getAccount(rules.hederaVault), getToken(usdId), getToken(p.tokenId)]);
         if (!row) return { proposed: false, error: "That token has no pool to trade in." };
         const holdingIn = (acct.balance.tokens.find((t) => t.token_id === usdId)?.balance ?? 0) / 10 ** Number(usd.decimals);
 

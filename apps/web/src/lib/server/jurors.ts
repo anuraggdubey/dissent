@@ -13,6 +13,10 @@ export interface PokeResult {
   ok: boolean;
   /** The step actually finished for this juror (not merely a 200). */
   done?: boolean;
+  /** Reveal only: this juror also signed (or voted no), so the sign step has nothing to do. */
+  settled?: boolean;
+  /** This juror submitted its signature. */
+  signed?: boolean;
   status?: number;
   error?: string;
 }
@@ -35,7 +39,7 @@ export async function poke(role: JurorRole, step: JurorStep, body: { proposalId:
     });
     const out = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     const done = res.ok && (step === "evaluate" ? out.committed === true : step === "reveal" ? out.revealed === true : out.signed === true || out.reason === "voted no");
-    return { role, ok: res.ok, done, status: res.status };
+    return { role, ok: res.ok, done, settled: out.settled === true, signed: out.signed === true, status: res.status };
   } catch (e) {
     return { role, ok: false, error: e instanceof Error ? e.message : String(e) };
   }

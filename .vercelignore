@@ -3,7 +3,7 @@ node_modules
 .next
 **/.next
 .git
-docs
+/docs
 contracts/artifacts
 contracts/cache
 *.md

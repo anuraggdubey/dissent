@@ -72,6 +72,7 @@ export function PayFlow({ vaultName, vaultAccount, paused, recent }: { vaultName
   const [lines, setLines] = useState<Line[]>([]);
   const [elapsed, setElapsed] = useState(0);
   const alive = useRef(true);
+  const finished = useRef(false);
   const started = useRef(false);
   const t0 = useRef(0);
 
@@ -92,7 +93,21 @@ export function PayFlow({ vaultName, vaultAccount, paused, recent }: { vaultName
   const liveId = state?.id;
   useEffect(() => {
     if (phase !== "running" || !liveId) return;
-    const i = setInterval(() => void readLines(liveId), 1500);
+    const i = setInterval(() => {
+      void readLines(liveId);
+      // The database knows the verdict as soon as the money has moved or been refused, a few seconds before the last HCS
+      // messages land. Showing the receipt then keeps the page in step with what actually happened.
+      void fetch(`/api/decisions/${liveId}`, { cache: "no-store" })
+        .then((r) => r.json() as Promise<State>)
+        .then((st) => {
+          if (!alive.current || finished.current || !st?.done) return;
+          finished.current = true;
+          setState((prev) => ({ ...(prev ?? st), ...st }));
+          setPhase("done");
+          void readLines(liveId);
+        })
+        .catch(() => null);
+    }, 1000);
     return () => clearInterval(i);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, liveId]);
@@ -110,12 +125,15 @@ export function PayFlow({ vaultName, vaultAccount, paused, recent }: { vaultName
     async (id: string) => {
       setPhase("running");
       let s: State | null = null;
-      for (let i = 0; i < 70 && alive.current; i++) {
+      finished.current = false;
+      const until = Date.now() + 6 * 60_000;
+      while (alive.current && !finished.current && Date.now() < until) {
         const res = await post(`/api/decisions/${id}/advance`);
         s = (await res.json()) as State;
         if (!alive.current) return;
         if (res.ok) setState(s);
         if (s?.done) {
+          finished.current = true;
           await readLines(id);
           break;
         }
@@ -123,7 +141,7 @@ export function PayFlow({ vaultName, vaultAccount, paused, recent }: { vaultName
         if (!(s as { ran?: string | null }).ran) await sleep(400);
       }
       if (!alive.current) return;
-      if (s?.done) setPhase("done");
+      if (finished.current || s?.done) setPhase("done");
       else {
         setError("The jury is still working. Open the decision in a moment to see it finish.");
         setPhase("error");

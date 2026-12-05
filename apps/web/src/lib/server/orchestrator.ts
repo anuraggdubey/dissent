@@ -73,7 +73,12 @@ async function pettyEligible(input: ProposalInput, pettyAccount: string | null):
   }
 }
 
+const vaultCache = new Map<string, { at: number; row: typeof vaults.$inferSelect }>();
+
 async function ensureVault(name: string, rules: Awaited<ReturnType<typeof readVaultRules>>) {
+  // The vault row only changes if ENS changes where the vault lives, so a minute-old copy of it is as good as a fresh upsert.
+  const hit = vaultCache.get(name);
+  if (hit && Date.now() - hit.at < 60_000 && hit.row.hederaAccount === rules.hederaVault && hit.row.hcsTopic === rules.hcsTopic) return hit.row;
   const db = getDb();
   const [row] = await db
     .insert(vaults)
@@ -86,6 +91,7 @@ async function ensureVault(name: string, rules: Awaited<ReturnType<typeof readVa
     })
     .onConflictDoUpdate({ target: vaults.ensName, set: { hederaAccount: rules.hederaVault, hcsTopic: rules.hcsTopic } })
     .returning();
+  vaultCache.set(name, { at: Date.now(), row: row! });
   return row!;
 }
 
@@ -240,9 +246,16 @@ export async function advance(id: string) {
   }
 
   let ran: string | null = null;
+  let released = false;
+  const release = async () => {
+    if (released) return;
+    released = true;
+    await db.update(proposals).set({ leaseUntil: null }).where(eq(proposals.id, id));
+  };
   try {
     const p = held;
-    if (p.status !== "pending" || p.step < 1 || p.step >= 5 || !p.scheduleId || p.hcsSeq === null) {
+    const settling = p.step === 4 && (p.status === "allowed" || p.status === "blocked");
+    if ((p.status !== "pending" && !settling) || p.step < 1 || p.step >= 5 || !p.scheduleId || p.hcsSeq === null) {
       // A settled decision whose Sepolia request is still waiting gets settled here, so a failed first try heals on the next call.
       if (p.step >= 5) await settleBloxchain(id).catch((e) => console.error("bloxchain settle failed", e));
       return { ...(await getState(id)), ran, busy: false };
@@ -258,14 +271,18 @@ export async function advance(id: string) {
       const results = await pokeAll(stepName, body);
       ran = stepName;
       const allDone = results.every((r) => r.done);
-      if (allDone || gaveUp) await db.update(proposals).set({ step: p.step + 1 }).where(and(eq(proposals.id, id), eq(proposals.step, p.step)));
+      // Reveal now signs too, so when every juror is settled the sign step is skipped.
+      const bump = stepName === "reveal" && allDone && results.every((r) => r.settled) ? 2 : 1;
+      const signedCount = results.filter((r) => r.signed).length;
+      if (allDone || gaveUp) await db.update(proposals).set({ step: p.step + bump, ...(stepName !== "evaluate" ? { signatures: signedCount } : {}) }).where(and(eq(proposals.id, id), eq(proposals.step, p.step)));
     } else if (p.step === 4) {
       await settle(id, p.scheduleId);
       ran = "settle";
     }
-    return { ...(await getState(id)), ran, busy: false };
+    const [state] = await Promise.all([getState(id), release()]);
+    return { ...state, ran, busy: false };
   } finally {
-    await db.update(proposals).set({ leaseUntil: null }).where(eq(proposals.id, id));
+    await release();
   }
 }
 
@@ -297,7 +314,15 @@ async function settle(id: string, scheduleId: string) {
   const [p] = await db.select().from(proposals).where(eq(proposals.id, id));
   const [vault] = await db.select().from(vaults).where(eq(vaults.id, p!.vaultId));
   const { client, key } = operator();
-  const sched = await getSchedule(scheduleId);
+  let sched = await getSchedule(scheduleId);
+  // Two signatures were submitted, so the swap is running. The mirror node trails consensus by a few seconds, so wait for it
+  // instead of reading "not executed" too early and deleting a schedule that is about to run.
+  if ((p!.signatures ?? 0) >= 2) {
+    for (let i = 0; i < 20 && sched.executed_timestamp === null && !sched.deleted; i++) {
+      await new Promise((r) => setTimeout(r, 700));
+      sched = await getSchedule(scheduleId);
+    }
+  }
   const executed = sched.executed_timestamp !== null;
   // Only juror keys count. The operator also signs (to create the schedule) and must not inflate the tally.
   const jurorKeys = (await Promise.all((await readVaultRules(vault!.ensName)).jurors.map(readJuror))).map((j) => j.pubkey);
@@ -311,6 +336,10 @@ async function settle(id: string, scheduleId: string) {
   // The scheduled transaction that actually ran has its own ID, separate from the schedule's. It is the
   // swap the vault made, so it is what gets recorded and sealed on the topic.
   const executedTx = executed ? ((await getTransactionAt(sched.executed_timestamp!))?.transaction_id ?? null) : null;
+
+  // The money has either moved or it has not, and the database can say so now. The two HCS posts below take a few seconds,
+  // and the step counter stays at 4 until they land, so a crash here resumes the posts instead of skipping them.
+  await db.update(proposals).set({ status: executed ? "allowed" : "blocked", signatures, executedTx }).where(and(eq(proposals.id, id), eq(proposals.step, 4)));
 
   // Idempotent: if a trade or result for this proposal is already on the topic, do not post another.
   // The trade goes first so the result stays the last message of a decision.
@@ -336,9 +365,9 @@ export async function getState(id: string) {
   const db = getDb();
   const [p] = await db.select().from(proposals).where(eq(proposals.id, id));
   if (!p) throw new DecisionError(404, "not_found", "No such decision.");
-  const [vault] = await db.select().from(vaults).where(eq(vaults.id, p.vaultId));
   const claim = (p.structuredClaim as { bloxchain?: { account: string; txId: string; requestTx: string; amount: string } } | null)?.bloxchain;
-  const settled = claim ? (await db.select().from(executions).where(eq(executions.proposalId, id))).find((x) => x.kind === "bloxchain_approve" || x.kind === "bloxchain_cancel") : undefined;
+  const [[vault], execs] = await Promise.all([db.select().from(vaults).where(eq(vaults.id, p.vaultId)), claim ? db.select().from(executions).where(eq(executions.proposalId, id)) : Promise.resolve([])]);
+  const settled = execs.find((x) => x.kind === "bloxchain_approve" || x.kind === "bloxchain_cancel");
   return {
     id: p.id,
     evm: claim ? { account: claim.account, requestId: claim.txId, requestTx: claim.requestTx, amount: claim.amount, settled: settled ? { action: settled.kind === "bloxchain_approve" ? ("approve" as const) : ("cancel" as const), tx: settled.txId ?? "" } : undefined } : undefined,

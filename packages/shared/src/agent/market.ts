@@ -93,22 +93,22 @@ export async function readMarketRow(tokenId: string): Promise<MarketRow | null> 
 
 /** Reads one token at a time (the public mirror node rate-limits bursts) and retries once on a failure. */
 export async function readMarket(): Promise<{ rows: MarketRow[]; errors: string[] }> {
-  const rows: MarketRow[] = [];
-  const errors: string[] = [];
-  for (const id of universe()) {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const row = await readMarketRow(id);
-        if (row) rows.push(row);
-        else errors.push(`${id}: no pool against the stablecoin`);
-        break;
-      } catch (e) {
-        if (attempt === 2) errors.push(`${id}: ${String(e).slice(0, 120)}`);
-        else await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+  // Three tokens, so three reads at once. Each still retries on its own, which covers an occasional mirror rate limit.
+  const results = await Promise.all(
+    universe().map(async (id) => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const row = await readMarketRow(id);
+          return row ? { row } : { error: `${id}: no pool against the stablecoin` };
+        } catch (e) {
+          if (attempt === 2) return { error: `${id}: ${String(e).slice(0, 120)}` };
+          await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+        }
       }
-    }
-  }
-  return { rows, errors };
+      return { error: `${id}: unreadable` };
+    }),
+  );
+  return { rows: results.flatMap((r) => ("row" in r && r.row ? [r.row] : [])), errors: results.flatMap((r) => ("error" in r && r.error ? [r.error] : [])) };
 }
 
 /** The pool price just before `atMs` and the price now, for scoring a past decision against what happened next. */
