@@ -79,3 +79,13 @@ desktop.ini
 *.swp
 *~
 .vs/
+
+# SimCraft video skills (third-party, kept local)
+.simcraft/
+
+# Demo video work files (large media, kept local)
+demo-video/
+
+# downloaded reference videos
+reference/
+reference2/
