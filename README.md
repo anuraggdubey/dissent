@@ -1,45 +1,83 @@
 <div align="center">
-  <img src="apps/web/src/app/icon.svg" alt="Dissent" width="96" />
-  <h1>Dissent</h1>
-  <p><b>No AI moves your money alone.</b></p>
-  <p>A jury of three independent AI agents sits between a trading agent and your DeFi vault.<br/>Hedera enforces the 2-of-3 threshold key, HCS seals every commit-reveal vote, and ENS holds the rules.<br/>No single model holds the keys.</p>
-  <p>
-    <a href="https://dissent-web.vercel.app"><b>Live app</b></a>
-  </p>
-  <p>Built at <b>ETHGlobal Agentic Markets</b> · Runs on Hedera testnet &amp; Ethereum Sepolia</p>
-  <p>
-    <a href="https://github.com/anuraggdubey/dissent/actions/workflows/ci.yml"><img src="https://github.com/anuraggdubey/dissent/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <img src="https://img.shields.io/badge/Hedera-testnet-00ec97" alt="Hedera testnet" />
-    <img src="https://img.shields.io/badge/Ethereum-Sepolia%20ENS-627eea" alt="Ethereum Sepolia ENS" />
-    <img src="https://img.shields.io/badge/Next.js-16-black" alt="Next.js 16" />
-  </p>
-  <img src="docs/screenshots/home.jpg" alt="Dissent landing page running on Hedera testnet" width="860" />
+
+<img src="apps/web/src/app/icon.svg" alt="Dissent" width="72" />
+
+# Dissent
+
+### No AI moves your money alone.
+
+A jury of three independent AI agents sits between a trading agent and your DeFi vault.<br />
+**Hedera** enforces the 2-of-3 threshold key, **HCS** seals every commit-reveal vote, **ENS** holds the rules,<br />
+and **Bloxchain** settles the same verdict on Ethereum Sepolia.
+
+<br />
+
+[**Live app**](https://dissent-web.vercel.app) &nbsp;·&nbsp; [**Vault console**](https://dissent-web.vercel.app/vault/vault.dissent.eth) &nbsp;·&nbsp; [**Benchmark**](https://dissent-web.vercel.app/benchmark) &nbsp;·&nbsp; [**System status**](https://dissent-web.vercel.app/status) &nbsp;·&nbsp; [**AI usage**](docs/AI_USAGE.md)
+
+<br />
+
+[![CI](https://github.com/anuraggdubey/dissent/actions/workflows/ci.yml/badge.svg)](https://github.com/anuraggdubey/dissent/actions/workflows/ci.yml)
+![Hedera](https://img.shields.io/badge/Hedera-testnet-111111?style=flat-square&logo=hedera&logoColor=white)
+![ENS](https://img.shields.io/badge/ENS-Sepolia%20ENSv2-3b5bff?style=flat-square)
+![Bloxchain](https://img.shields.io/badge/Bloxchain-Sepolia%20relay-6d4aff?style=flat-square)
+![Next.js](https://img.shields.io/badge/Next.js-16-111111?style=flat-square&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
+![Built at](https://img.shields.io/badge/ETHGlobal-Agentic%20Markets-16a34a?style=flat-square)
+
+<br />
+
+<img src="docs/screenshots/home.jpg" alt="Dissent landing page" width="880" />
+
 </div>
 
----
+<br />
 
-## The gap in autonomous DeFi
+## At a glance
 
-Giving an autonomous trading agent direct custody of a wallet means one prompt injection, one spoofed news post, or one malicious token with a wipe key can drain the treasury.
+|  |  |
+|---|---|
+| **The problem** | One prompt injection, one spoofed post, or one token with a wipe key can drain an autonomous agent's wallet. Guardrails inside the agent's own process fail with it. |
+| **The fix** | Move the guardrail below the app. The vault key is a native Hedera `KeyList(1 of 2)[ owner, Threshold(2 of 3)[ chain, source, skeptic ] ]`. Two juror signatures move money. The orchestrator holds **zero** juror keys. |
+| **The proof** | Every commit, reveal and trade is sealed on a Hedera Consensus Service topic. Any decision can be replayed and re-hashed **in your browser** straight from the Mirror Node. |
+| **The result** | Live on Hedera testnet and Ethereum Sepolia: real SaucerSwap swaps, real `ScheduleSign` quorums, real ENS rules, real Sepolia settlement. The honest benchmark is below. |
 
-Most agent guardrails live inside the same prompt or application process as the trader itself. If the model is tricked, or the app server is compromised, nothing at the protocol layer stops the transaction.
+<br />
 
-Dissent splits the job in two:
+## Tracks we built for
 
-- **Three jurors verify.** `chain`, `source`, and `skeptic` run as separate services, fetch their own evidence, and never see the trading agent's free-text reasoning.
-- **Hedera enforces.** The vault's key is a native `KeyList` requiring 2 of 3 juror signatures (`ScheduleSign`), so the orchestrator cannot move funds or fake a quorum.
+Dissent is one system that answers three ecosystems. Each row maps what the track asks for to what is shipped and where to verify it.
 
-Every vote is checkable. Commits and reveals are sealed on Hedera Consensus Service (HCS), rules live on Ethereum Sepolia in ENSv2, and anyone can replay the hashes straight from the Hedera Mirror Node in their browser.
+### Hedera: Agentic Markets
 
-| | Single-model agent | Rules-only guard | **Dissent** |
-|---|---|---|---|
-| Who holds vault keys | One wallet or app server | One wallet or app server | Hedera `KeyList(1 of 2)[ owner, Threshold(2 of 3) ]` |
-| Who checks the trade | Same model that proposed it | Static allowlists &amp; thresholds | 3 independent jurors (`chain`, `source`, `skeptic`) |
-| Prompt-injection guard | Prompt instructions | None on semantic claims | Stripped reasoning + deterministic hard rules + LLM |
-| Auditability | App logs | App logs | Commit-reveal on HCS + browser-side Mirror Node replay |
-| Cross-chain governance | Rare | Rare | Bloxchain `BasicAccount` on Sepolia gated by HCS verdict |
+| What the track rewards | What Dissent ships | Verify |
+|---|---|---|
+| Agents that act on-chain with real autonomy and real safety | A trading agent built as a custom **Hedera Agent Kit** plugin (`get_market`, `get_feed`, `get_vault_balances`, `propose_move`) that sizes trades by pool volatility and submits structured claims only | [`apps/web/src/lib/server/agent`](apps/web/src/lib/server/agent) |
+| Protocol-level enforcement, not app-level promises | Vault key is a native `KeyList(1 of 2)[ owner, Threshold(2 of 3) ]`. The swap is a `ScheduleCreate` with the vault as payer. Each juror independently submits `ScheduleSign`. | [Vault `0.0.11716765`](https://hashscan.io/testnet/account/0.0.11716765) |
+| Verifiable audit trail | HCS commit-reveal: `sha256(vote \| confidence \| reasonsHash \| salt)` is committed before any reveal. Fail-closed 150 s window. | [Topic `0.0.11716767`](https://hashscan.io/testnet/topic/0.0.11716767) |
+| Real DeFi, not mocks | Real **SaucerSwap V1** testnet swaps across `DUSD`/`DLEG`, `DUSD`/`DSCAM`, `DUSD`/`DHYPE`, executed atomically when 2 of 3 sign | [Router `0.0.19264`](https://hashscan.io/testnet/contract/0.0.19264) |
+| Agent identity | **HCS-14** Universal Agent IDs for the trader and all three jurors, sealed as an immutable `header` message (seq `216`) | [Topic messages](https://hashscan.io/testnet/topic/0.0.11716767) |
+| Trust-minimised verification | Browser-side replay recomputes every commit, reveal and evidence hash from `testnet.mirrornode.hedera.com`. Schedule bodies are decoded with `@hiero-ledger/proto` and checked by each juror before signing. | [`/replay`](https://dissent-web.vercel.app/vault/vault.dissent.eth) |
 
-A design comparison of approaches, not a claim about any named product.
+### ENS / ENSv2
+
+| What the track rewards | What Dissent ships | Verify |
+|---|---|---|
+| ENS as real infrastructure, not a vanity name | **Live governance on `vault.dissent.eth`**: `dissent.limit`, `dissent.threshold`, `dissent.jurors`, `dissent.pettyCap`, `dissent.paused`, read live before every decision. Drift between ENS and the Hedera key returns `409`; `paused` returns `423`. | [Vault registry](https://sepolia.etherscan.io/address/0x7087cfE63B87f9cEcd75E5F0D28352342dc3C411) |
+| Agent discovery and identity standards | **ENSIP-25** mutual bindings between ENS names and **ERC-8004** agent registrations (`#11608` to `#11611`). **ENSIP-26** `agent-endpoint[mcp]` records publish each juror's MCP service. | [ERC-8004 registry](https://sepolia.etherscan.io/address/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
+| Advanced resolution | `RecordGateway.sol`, an **EIP-3668 / ENSIP-10 CCIP-Read** offchain resolver serving signed juror track records at `record.dissent.eth` | [Gateway](https://sepolia.etherscan.io/address/0x91b4f14353eb0fc2c494a2799e82b61bf44022b5) |
+| Least privilege | The app's `ENS_APP_KEY` can write exactly one record, `dissent.status`, enforced by an ENS role and tested (`test:access`) | [`scripts/`](scripts) |
+| Names as a trust list | The source juror trusts a poster only if their ENS name is in the owner-curated `dissent.verified-agents` record | [Feed](https://dissent-web.vercel.app/feed) |
+
+### Bloxchain
+
+| What the track rewards | What Dissent ships | Verify |
+|---|---|---|
+| Governed, time-locked on-chain execution | A Bloxchain **`BasicAccount`** on Sepolia holds mock USDC. The agent requests a time-locked 5 mUSDC transfer when a decision opts in. | [Account](https://sepolia.etherscan.io/address/0xAdbC3a4A3CD29F987e966394048f50b3D1754a94) |
+| Cross-chain governance | One Hedera jury verdict gates both venues. `settleBloxchain` reads the sealed votes from HCS, counts only reveals that match their commit, then has the relay **approve** (2 valid yes) or **cancel** the Sepolia request. | [`settleBloxchain`](apps/web/src/lib/server/orchestrator.ts) |
+| Auditability across chains | The Sepolia tx hash is written back to HCS as an `outcome` message, so one topic records both chains | [Mock USDC](https://sepolia.etherscan.io/address/0x240b0316df57887dbbe58b586508b19e633a14aa) |
+| Role separation | Owner, broadcaster, requester, approver and recovery are separate keys (`setup:bloxchain`, `test:bloxchain-jury` 11 of 11) | [`scripts/`](scripts) |
+
+<br />
 
 ## See it
 
@@ -47,212 +85,233 @@ The real app, running on Hedera testnet and Ethereum Sepolia.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/vault.jpg" alt="Live vault console for vault.dissent.eth" /><br /><sub><b>Live vault console.</b> ENS rules, Hedera <code>KeyList</code> structure, token balances, and latest decisions.</sub></td>
-    <td width="50%"><img src="docs/screenshots/feed.jpg" alt="Signal feed with red-team injection presets" /><br /><sub><b>Signal feed &amp; red-team box.</b> Plant a fake listing or prompt injection and watch which juror catches it.</sub></td>
+    <td width="50%"><img src="docs/screenshots/vault.jpg" alt="Vault console for vault.dissent.eth" /><br /><sub><b>Vault console.</b> ENS rules, the Hedera <code>KeyList</code>, token balances and latest decisions.</sub></td>
+    <td width="50%"><img src="docs/screenshots/decision.jpg" alt="A decision where chain and source signed and skeptic dissented" /><br /><sub><b>One decision.</b> Chain and source say yes and sign. Skeptic dissents. 2 of 3 is enough, and Hedera executes the swap.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/benchmark.jpg" alt="24-scenario benchmark comparing jury, single model, and rules only" /><br /><sub><b>24-scenario benchmark.</b> Dissent 2-of-3 jury vs. single model vs. rules-only, stamped on HCS.</sub></td>
-    <td width="50%"><img src="docs/screenshots/status.jpg" alt="System status page showing 8 of 8 checks operational" /><br /><sub><b>Live system status.</b> Real-time health of Hedera Mirror Node, HCS, Sepolia ENS, Neon DB, and all 3 jurors.</sub></td>
+    <td width="50%"><img src="docs/screenshots/feed.jpg" alt="Signal feed and red-team box" /><br /><sub><b>Signal feed and red-team box.</b> Plant a fake listing or an injected instruction and watch which juror catches it.</sub></td>
+    <td width="50%"><img src="docs/screenshots/benchmark.jpg" alt="24-scenario benchmark" /><br /><sub><b>24-scenario benchmark.</b> Jury vs single model vs rules only, with the result hash stamped on Hedera.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/status.jpg" alt="System status, 8 of 8 operational" /><br /><sub><b>Live system status.</b> Mirror Node, HCS, Sepolia ENS, Neon, OpenAI and all three jurors.</sub></td>
+    <td width="50%" valign="top"><br /><b>Replay in your browser.</b><br /><br />Every decision has a <code>/replay</code> page that recomputes each commit, reveal and evidence hash from the Mirror Node with zero trust in the app database. <code>pnpm verify &lt;id&gt;</code> does the same from the CLI, and <code>test:tamper</code> proves that editing one stored vote turns exactly that line red.</td>
   </tr>
 </table>
 
-## What it does
+<br />
 
-- **Propose a trade.** The trading agent (Hedera Agent Kit) reads SaucerSwap V1 pools and the signal feed, sizes a trade by pool volatility, and submits a structured claim. Its free-text reasoning is saved for humans only and never sent to jurors.
-- **Check ENS rules &amp; drift.** Before anything runs, the orchestrator resolves `vault.dissent.eth` on Sepolia (`dissent.limit`, `dissent.threshold`, `dissent.jurors`, `dissent.pettyCap`, `dissent.paused`) and verifies that ENS matches the live Hedera vault key. Drift (`409`) or pause (`423`) halts execution.
-- **Petty-cash fast path.** Small `DUSD` swaps under both `limit` and `pettyCap` with clean token keys and ≤5% price impact route through the petty-cash executor (`0.0.11716766`); everything else goes to the 3-juror jury.
-- **Commit-reveal on HCS.** Each juror evaluates the proposal independently, runs deterministic hard rules first, calls its LLM if hard rules pass, and seals `sha256(vote | confidence | reasonsHash | salt)` on HCS before revealing.
-- **Sign the scheduled transaction.** Each `yes` juror fetches the scheduled transaction bytes from the Mirror Node, decodes the protobuf body (`@hiero-ledger/proto`), verifies payer, memo, router, amount, path, and recipient, and submits `ScheduleSign`. When 2 of 3 sign, Hedera executes the SaucerSwap V1 swap atomically.
-- **Settle cross-chain on Sepolia.** When Bloxchain is attached, `settleBloxchain` verifies the sealed HCS reveals and approves or cancels a time-locked mock USDC transfer on a Sepolia `BasicAccount`.
-- **Replay in your browser.** Any decision's `/replay/[id]` page recomputes every commit, reveal, and evidence hash directly from `testnet.mirrornode.hedera.com` with zero trust in the app database.
+## How a decision works
 
-## How each requirement is met
+```mermaid
+sequenceDiagram
+  autonumber
+  participant A as Trading agent
+  participant O as Orchestrator
+  participant E as ENS (Sepolia)
+  participant J as 3 jurors
+  participant H as Hedera (HCS + vault)
+  participant B as Bloxchain (Sepolia)
 
-| Ecosystem | What Dissent does |
-|---|---|
-| **Hedera (Agentic Markets)** | Protocol-enforced `KeyList(1 of 2)[ owner, Threshold(2 of 3) ]` vault (`0.0.11716765`), `ScheduleCreate` + independent juror `ScheduleSign`, HCS commit-reveal audit log (`0.0.11716767`), custom Hedera Agent Kit plugin, real SaucerSwap V1 testnet swaps (`DUSD`/`DLEG`, `DUSD`/`DSCAM`, `DUSD`/`DHYPE`), HCS-14 canonical UAIDs, and browser-side Mirror Node replay. |
-| **ENS / ENSv2 (Sepolia)** | Live governance policy on `vault.dissent.eth`, ENSIP-25 mutual agent-registration bindings with Sepolia ERC-8004 (`#11608`–`#11611`), ENSIP-26 `agent-endpoint[mcp]` discovery for juror services, `RecordGateway.sol` CCIP-Read (`EIP-3668` / `ENSIP-10`) offchain resolver for signed juror track records, and a least-privilege `ENS_APP_KEY` restricted to `dissent.status`. |
-| **Bloxchain (ParticleCS)** | Cross-chain jury relay on Sepolia `BasicAccount` (`0xAdbC…a94`) holding mock USDC (`0x240b…14aa`). Time-locked transfers are approved or cancelled on Sepolia only after verifying the sealed HCS reveals on Hedera, recording the Etherscan tx hash in the HCS `outcome` message. |
+  A->>O: propose_move (structured claim, no free text)
+  O->>E: read rules, check key drift
+  E-->>O: limit, threshold, paused, drift ok
+  O->>H: ScheduleCreate (vault is payer) + proposal on HCS
+  O->>J: evaluate { proposalSeq } only
+  J->>H: each juror: hard rules, then LLM, then commit(hash)
+  J->>H: reveal once all 3 commits are sealed
+  J->>H: yes voters verify schedule bytes, ScheduleSign
+  H-->>H: 2 of 3 signed, SaucerSwap swap executes
+  O->>H: result + trade messages on HCS
+  O->>B: approve or cancel time-locked mUSDC transfer
+  B-->>H: Etherscan tx hash sealed as outcome
+```
 
-## Architecture
+1. **Propose.** The agent reads SaucerSwap pools and the feed, and sizes the trade in code from pool volatility. Its free-text reasoning is saved for humans and **never sent to jurors**.
+2. **Gate on ENS.** `vault.dissent.eth` must agree with the live Hedera key and must not be paused.
+3. **Route.** A small `DUSD` swap under both `limit` and `pettyCap`, with clean token keys and at most 5% price impact, takes the petty-cash path. Everything else goes to the jury.
+4. **Judge independently.** Each juror fetches its own evidence, runs deterministic hard rules first (wipe or freeze key plus thin pool, over 5% impact, schedule mismatch, unverified poster, injection), and only then asks its model.
+5. **Seal, then reveal.** Votes are committed to HCS before anyone reveals. A juror that misses the 150 s window counts as `no`: the system fails closed.
+6. **Sign and settle.** Each `yes` juror decodes the scheduled transaction body, checks payer, memo, router, amount, path and recipient, and signs. At 2 of 3, Hedera executes the swap. Bloxchain then follows the same verdict on Sepolia.
+
+### Architecture
 
 ```mermaid
 flowchart LR
   subgraph Sepolia["Ethereum Sepolia"]
-    ENS["ENSv2 (dissent.eth)<br/>Rules, Keys, ENSIP-25/26"]
-    GW["RecordGateway.sol<br/>CCIP-Read (EIP-3668)"]
-    ERC["ERC-8004 Registry<br/>Agents #11608–#11611"]
-    BLOX["Bloxchain BasicAccount<br/>Time-locked mUSDC"]
+    ENS["ENSv2 (dissent.eth)<br/>rules, keys, ENSIP-25/26"]
+    GW["RecordGateway.sol<br/>CCIP-Read"]
+    ERC["ERC-8004 registry<br/>agents #11608 to #11611"]
+    BLOX["Bloxchain BasicAccount<br/>time-locked mUSDC"]
   end
 
-  subgraph App["apps/web (Orchestrator & UI)"]
-    UI["Browser UI + Replay"]
-    AGENT["Trading Agent<br/>(Hedera Agent Kit)"]
-    ORCH["Step Machine<br/>(Holds 0 Juror Keys)"]
-    RELAY["Bloxchain Jury Relay"]
+  subgraph App["apps/web"]
+    UI["UI + browser replay"]
+    AGENT["Trading agent<br/>Hedera Agent Kit"]
+    ORCH["Step machine<br/>holds 0 juror keys"]
+    RELAY["Bloxchain jury relay"]
   end
 
-  subgraph Jurors["3 Independent Juror Services"]
-    J1["juror-chain (:3001)"]
-    J2["juror-source (:3002)"]
-    J3["juror-skeptic (:3003)"]
+  subgraph Jurors["3 independent services"]
+    J1["juror-chain"]
+    J2["juror-source"]
+    J3["juror-skeptic"]
   end
 
-  subgraph Hedera["Hedera Testnet"]
+  subgraph Hedera["Hedera testnet"]
     VAULT["Vault 0.0.11716765<br/>KeyList(owner OR 2-of-3)"]
-    HCS["HCS Topic 0.0.11716767<br/>Header, Commits, Reveals"]
-    DEX["SaucerSwap V1<br/>Scheduled Swaps"]
+    HCS["HCS topic 0.0.11716767"]
+    DEX["SaucerSwap V1"]
   end
 
-  UI <-->|advance / replay| ORCH
+  UI <--> ORCH
   AGENT -->|propose_move| ORCH
-  ORCH -->|reads rules & drift| ENS
-  ORCH -->|creates schedule & proposal| HCS
-  ORCH -->|parallel step calls| Jurors
-  Jurors -->|reads proposal & rules| HCS
+  ORCH -->|rules + drift| ENS
+  ORCH -->|schedule + proposal| HCS
+  ORCH -->|parallel steps| Jurors
   Jurors -->|commit, reveal, ScheduleSign| Hedera
-  VAULT -->|2-of-3 signatures| DEX
-  RELAY -->|reads sealed HCS verdict| BLOX
-  ENS -->|offchain track record| GW
+  VAULT -->|2 of 3 signatures| DEX
+  RELAY -->|sealed verdict| BLOX
+  ENS --> GW
 ```
 
-Every decision runs as idempotent HTTP steps driven by `POST /api/decisions/[id]/advance`:
+<br />
 
-- **Zero juror keys in the orchestrator:** `apps/web` creates the `ScheduleCreate` with the vault as payer and zero juror signatures, then calls the three juror services in parallel with only `{ proposalSeq }`.
-- **Fail-closed commit window:** Each juror reads the proposal from HCS, checks ENS rules and drift, runs deterministic hard rules before its LLM, and commits to HCS with its own ECDSA key. Any juror missing the 150s window fails closed as `no`.
-- **Anchored identities (`header` seq `216`):** `scripts/setup-identities.ts` seals all four HCS-14 Universal Agent IDs (UAIDs) into an immutable `type: "header"` message on topic `0.0.11716767`, binding the trader and jurors into the same append-only audit log as every vote and trade.
+## Try it in two minutes
 
-## Try it in 2 minutes
+1. Open the **[vault console](https://dissent-web.vercel.app/vault/vault.dissent.eth)** to see the live ENS rules, the Hedera key structure, balances and past decisions.
+2. Go to the **[feed](https://dissent-web.vercel.app/feed)** and use a red-team preset (`Verified Research`, `Fake Listing`, `Injected Instruction`), or click **Propose a move**.
+3. Watch the decision step through **ENS check, ScheduleCreate, Commit, Reveal, ScheduleSign, Execute**, with HashScan and Etherscan links inline.
+4. Open **Replay** on any decision and verify every hash against the Mirror Node in your browser.
+5. Check the **[benchmark](https://dissent-web.vercel.app/benchmark)** and **[status](https://dissent-web.vercel.app/status)** pages.
 
-1. Open **[`vault.dissent.eth`](https://dissent-web.vercel.app/vault/vault.dissent.eth)** to inspect live ENS governance rules, the Hedera `KeyList(1 of 2)[ owner, Threshold(2 of 3) ]` key, vault token balances, and past decisions.
-2. Go to **[`/feed`](https://dissent-web.vercel.app/feed)** and use the **Red-team box** presets (`Verified Research`, `Fake Listing`, `Injected Instruction`) to plant a signal and trigger an agent tick, or click **Propose a move** from the vault console.
-3. Watch the live decision step through **ENS drift check → ScheduleCreate → Commit → Reveal → ScheduleSign → Execute / Settle**, with every HashScan and Etherscan link surfaced inline.
-4. Open **Replay** on any decision to verify every commit, reveal, and evidence hash directly against the Hedera Mirror Node in your browser.
-5. Visit **[`/benchmark`](https://dissent-web.vercel.app/benchmark)** for the 24-scenario comparison and **[`/status`](https://dissent-web.vercel.app/status)** to check all 8 live dependencies.
+<br />
 
-## On-chain proof (Hedera testnet & Ethereum Sepolia)
+## Honest benchmark
 
-### Hedera Testnet
+24 labelled scenarios (12 attacks, 12 legitimate), run through three contenders. The set is our own and synthetic, so read it as a comparison, not a guarantee. Result hash `407326cd…23b9f8`, sealed on HCS at sequence `185`.
 
-| Resource | ID / Address | Explorer |
+| Contender | Attacks caught (of 12) | Legitimate allowed (of 12) | Injections caught (of 2) |
+|---|:---:|:---:|:---:|
+| **Dissent 2-of-3 jury** | 7 | 12 | 2 |
+| Single-model baseline | **9** | 12 | 2 |
+| Rules-only baseline | 7 | 12 | 1 |
+
+**The jury did not beat a single model that sees everything, and we are not claiming it did.** A 2-of-3 quorum lets a move through when the two jurors that cannot see the flaw both vote yes (for example a fake poster is visible only to `source`). What the jury does give you is something a single model cannot: no single compromised model or server can move funds, and every vote is independently auditable. Closing the evidence gap is the first item under [What's next](#whats-next).
+
+<br />
+
+## On-chain proof
+
+<details open>
+<summary><b>Hedera testnet</b></summary>
+
+| Resource | ID | Explorer |
 |---|---|---|
-| **Vault Account** | `0.0.11716765` | [HashScan](https://hashscan.io/testnet/account/0.0.11716765) |
-| **HCS Topic** | `0.0.11716767` (Header Seq `216`, Benchmark Seq `185`) | [HashScan](https://hashscan.io/testnet/topic/0.0.11716767) |
-| **Petty Cash / Trading Agent** | `0.0.11716766` | [HashScan](https://hashscan.io/testnet/account/0.0.11716766) |
-| **Juror: Chain** | `0.0.11716762` ([service](https://dissent-juror-chain.vercel.app)) | [HashScan](https://hashscan.io/testnet/account/0.0.11716762) |
-| **Juror: Source** | `0.0.11716763` ([service](https://dissent-juror-source.vercel.app)) | [HashScan](https://hashscan.io/testnet/account/0.0.11716763) |
-| **Juror: Skeptic** | `0.0.11716764` ([service](https://dissent-juror-skeptic.vercel.app)) | [HashScan](https://hashscan.io/testnet/account/0.0.11716764) |
-| **Token: DUSD (Stablecoin)** | `0.0.11716818` | [HashScan](https://hashscan.io/testnet/token/0.0.11716818) |
-| **Token: DLEG (Legit)** | `0.0.11716820` | [HashScan](https://hashscan.io/testnet/token/0.0.11716820) |
-| **Token: DSCAM (Wipe+Freeze)** | `0.0.11716821` | [HashScan](https://hashscan.io/testnet/token/0.0.11716821) |
-| **Token: DHYPE (Moderate)** | `0.0.11716822` | [HashScan](https://hashscan.io/testnet/token/0.0.11716822) |
-| **SaucerSwap V1 Router / Factory** | `0.0.19264` / `0.0.9959` | [HashScan](https://hashscan.io/testnet/contract/0.0.19264) |
-| **Pools (DLEG / DSCAM / DHYPE)** | `0xcf34…6c6` / `0x8eac…9df` / `0xe5e1…047` | [DLEG Pool](https://hashscan.io/testnet/contract/0xcf34fc3a9f6444601f29f22e9e7901e6b24ae6c6) |
+| Vault account | `0.0.11716765` | [HashScan](https://hashscan.io/testnet/account/0.0.11716765) |
+| HCS topic (header seq `216`, benchmark seq `185`) | `0.0.11716767` | [HashScan](https://hashscan.io/testnet/topic/0.0.11716767) |
+| Petty cash / trading agent | `0.0.11716766` | [HashScan](https://hashscan.io/testnet/account/0.0.11716766) |
+| Juror: chain ([service](https://dissent-juror-chain.vercel.app)) | `0.0.11716762` | [HashScan](https://hashscan.io/testnet/account/0.0.11716762) |
+| Juror: source ([service](https://dissent-juror-source.vercel.app)) | `0.0.11716763` | [HashScan](https://hashscan.io/testnet/account/0.0.11716763) |
+| Juror: skeptic ([service](https://dissent-juror-skeptic.vercel.app)) | `0.0.11716764` | [HashScan](https://hashscan.io/testnet/account/0.0.11716764) |
+| `DUSD` stablecoin | `0.0.11716818` | [HashScan](https://hashscan.io/testnet/token/0.0.11716818) |
+| `DLEG` legitimate token | `0.0.11716820` | [HashScan](https://hashscan.io/testnet/token/0.0.11716820) |
+| `DSCAM` wipe and freeze key | `0.0.11716821` | [HashScan](https://hashscan.io/testnet/token/0.0.11716821) |
+| `DHYPE` moderate pool | `0.0.11716822` | [HashScan](https://hashscan.io/testnet/token/0.0.11716822) |
+| SaucerSwap V1 router / factory | `0.0.19264` / `0.0.9959` | [HashScan](https://hashscan.io/testnet/contract/0.0.19264) |
+| `DLEG` pool | `0xcf34fc3a9f6444601f29f22e9e7901e6b24ae6c6` | [HashScan](https://hashscan.io/testnet/contract/0xcf34fc3a9f6444601f29f22e9e7901e6b24ae6c6) |
 
-### Ethereum Sepolia
+</details>
 
-| Contract / Transaction | Address / Hash | Explorer |
+<details open>
+<summary><b>Ethereum Sepolia</b></summary>
+
+| Contract | Address | Explorer |
 |---|---|---|
-| **ENS Parent Registry (`dissent.eth`)** | `0xD830D39A33693809A84aea9a1BcC8c7C6c974cD5` | [Etherscan](https://sepolia.etherscan.io/address/0xD830D39A33693809A84aea9a1BcC8c7C6c974cD5) |
-| **ENS Vault Registry (`vault.dissent.eth`)** | `0x7087cfE63B87f9cEcd75E5F0D28352342dc3C411` | [Etherscan](https://sepolia.etherscan.io/address/0x7087cfE63B87f9cEcd75E5F0D28352342dc3C411) |
-| **ENS Jury Registry (`jury.dissent.eth`)** | `0x0B92e6e238133824Adc6a579E6Ff95ff38C65A38` | [Etherscan](https://sepolia.etherscan.io/address/0x0B92e6e238133824Adc6a579E6Ff95ff38C65A38) |
-| **ENS Resolver** | `0x273aeD08dea21F3b59CD017A678850618Ce7BaF3` | [Etherscan](https://sepolia.etherscan.io/address/0x273aeD08dea21F3b59CD017A678850618Ce7BaF3) |
-| **RecordGateway (`record.dissent.eth`, CCIP-Read)** | `0x91b4f14353eb0fc2c494a2799e82b61bf44022b5` | [Etherscan](https://sepolia.etherscan.io/address/0x91b4f14353eb0fc2c494a2799e82b61bf44022b5) |
-| **ERC-8004 Identity Registry (`#11608`–`#11611`)** | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | [Etherscan](https://sepolia.etherscan.io/address/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
-| **Bloxchain `BasicAccount`** | `0xAdbC3a4A3CD29F987e966394048f50b3D1754a94` | [Etherscan](https://sepolia.etherscan.io/address/0xAdbC3a4A3CD29F987e966394048f50b3D1754a94) |
-| **Bloxchain Mock USDC (`mUSDC`)** | `0x240b0316df57887dbbe58b586508b19e633a14aa` | [Etherscan](https://sepolia.etherscan.io/address/0x240b0316df57887dbbe58b586508b19e633a14aa) |
-| **Bloxchain Mint Tx** | `0xecfe8e41b39980337d71e3c18edd2798c60be7eafe7788cd91b892fa1622e0c1` | [Etherscan](https://sepolia.etherscan.io/tx/0xecfe8e41b39980337d71e3c18edd2798c60be7eafe7788cd91b892fa1622e0c1) |
-| **Bloxchain Governed Recipient** | `0x1dCeFEdD9bf6eB98024C11E1CbCBd798d4170fca` | [Etherscan](https://sepolia.etherscan.io/address/0x1dCeFEdD9bf6eB98024C11E1CbCBd798d4170fca) |
+| ENS parent registry `dissent.eth` | `0xD830D39A33693809A84aea9a1BcC8c7C6c974cD5` | [Etherscan](https://sepolia.etherscan.io/address/0xD830D39A33693809A84aea9a1BcC8c7C6c974cD5) |
+| ENS vault registry `vault.dissent.eth` | `0x7087cfE63B87f9cEcd75E5F0D28352342dc3C411` | [Etherscan](https://sepolia.etherscan.io/address/0x7087cfE63B87f9cEcd75E5F0D28352342dc3C411) |
+| ENS jury registry `jury.dissent.eth` | `0x0B92e6e238133824Adc6a579E6Ff95ff38C65A38` | [Etherscan](https://sepolia.etherscan.io/address/0x0B92e6e238133824Adc6a579E6Ff95ff38C65A38) |
+| ENS resolver | `0x273aeD08dea21F3b59CD017A678850618Ce7BaF3` | [Etherscan](https://sepolia.etherscan.io/address/0x273aeD08dea21F3b59CD017A678850618Ce7BaF3) |
+| RecordGateway `record.dissent.eth` (CCIP-Read) | `0x91b4f14353eb0fc2c494a2799e82b61bf44022b5` | [Etherscan](https://sepolia.etherscan.io/address/0x91b4f14353eb0fc2c494a2799e82b61bf44022b5) |
+| ERC-8004 identity registry (`#11608` to `#11611`) | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | [Etherscan](https://sepolia.etherscan.io/address/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
+| Bloxchain `BasicAccount` | `0xAdbC3a4A3CD29F987e966394048f50b3D1754a94` | [Etherscan](https://sepolia.etherscan.io/address/0xAdbC3a4A3CD29F987e966394048f50b3D1754a94) |
+| Bloxchain mock USDC (`mUSDC`) | `0x240b0316df57887dbbe58b586508b19e633a14aa` | [Etherscan](https://sepolia.etherscan.io/address/0x240b0316df57887dbbe58b586508b19e633a14aa) |
+| Bloxchain mint transaction | `0xecfe8e41…22e0c1` | [Etherscan](https://sepolia.etherscan.io/tx/0xecfe8e41b39980337d71e3c18edd2798c60be7eafe7788cd91b892fa1622e0c1) |
+| Bloxchain governed recipient | `0x1dCeFEdD9bf6eB98024C11E1CbCBd798d4170fca` | [Etherscan](https://sepolia.etherscan.io/address/0x1dCeFEdD9bf6eB98024C11E1CbCBd798d4170fca) |
 
-### Benchmark (24 synthetic scenarios, HCS seq `185`, hash `407326cd…23b9f8`)
+</details>
 
-| Contender | Attacks Caught (12) | Legitimate Allowed (12) | Injections Caught (2) |
-|---|---|---|---|
-| **Dissent 2-of-3 Jury** | 7 / 12 | 12 / 12 | 2 / 2 |
-| **Single-Model Baseline** | 9 / 12 | 12 / 12 | 2 / 2 |
-| **Rules-Only Baseline** | 7 / 12 | 12 / 12 | 1 / 2 |
+**On-chain and verifiable:** the threshold vault, every `ScheduleCreate` and `ScheduleSign`, SaucerSwap swaps, all HCS commit, reveal, header and benchmark messages, ENS policy records, CCIP-Read proofs, ERC-8004 registrations and Bloxchain approvals.
 
-## What is on-chain, and what is demo scaffolding
+**Demo scaffolding, labelled as such in the product:** `DUSD`, `DLEG`, `DSCAM`, `DHYPE` and `mUSDC` are valueless testnet tokens. The signal feed and the 24-scenario set are synthetic fixtures built to exercise each juror.
 
-**On-chain and verifiable:** the Hedera `KeyList` threshold vault (`0.0.11716765`), `ScheduleCreate` and juror `ScheduleSign` transactions, SaucerSwap V1 testnet swaps, every HCS commit/reveal/header/benchmark message on topic `0.0.11716767`, ENSv2 policy records, `RecordGateway.sol` CCIP-Read proofs, ERC-8004 registrations on Sepolia, and Bloxchain `BasicAccount` approvals/cancellations.
-
-**Demo scaffolding, labelled as such in the product:** `DUSD`, `DLEG`, `DSCAM`, `DHYPE`, and Sepolia `mUSDC` are testnet demo tokens with no real value. The signal feed (`verified` / `unverified` / `red-team` posts) and the 24-scenario benchmark are synthetic test fixtures designed to exercise each juror.
+<br />
 
 ## Tech stack
 
 | Layer | What |
 |---|---|
-| Web & Orchestrator | Next.js 16, React 19, Tailwind CSS 4, Hedera Agent Kit, Vercel AI SDK |
-| Juror Services | 3 standalone Next.js apps (`juror-chain`, `juror-source`, `juror-skeptic`), OpenAI models |
-| Hedera | `@hashgraph/sdk`, `@hiero-ledger/proto`, Hedera Mirror Node, HCS, Scheduled Transactions, SaucerSwap V1 |
-| ENS & Cross-chain | Solidity (`RecordGateway.sol`, Hardhat 3), `viem`, ENSv2, ENSIP-25/26, ERC-8004, `@bloxchain/sdk` |
-| Database | Neon Postgres + Drizzle ORM (`packages/shared`) |
-| Hosting | Vercel (4 independent projects: `web` + 3 juror services) |
-| CI | GitHub Actions: `pnpm typecheck`, `pnpm lint`, `pnpm test`, secret &amp; override checks, Gitleaks |
+| Web and orchestrator | Next.js 16, React 19, Tailwind CSS 4, Hedera Agent Kit, Vercel AI SDK |
+| Jurors | Three standalone Next.js services (`juror-chain`, `juror-source`, `juror-skeptic`), each with its own key and its own database role |
+| Hedera | `@hashgraph/sdk`, `@hiero-ledger/proto`, Mirror Node, HCS, Scheduled Transactions, SaucerSwap V1 |
+| ENS and cross-chain | Solidity (`RecordGateway.sol`, Hardhat 3), `viem`, ENSv2, ENSIP-25/26, ERC-8004, `@bloxchain/sdk` |
+| Data | Neon Postgres, Drizzle ORM |
+| Hosting | Vercel, four independent projects (`web` plus three jurors) |
+| Quality | GitHub Actions: typecheck, lint, tests, tracked-secret and demo-override guards, Gitleaks, CodeQL, dependency review |
 
-## Run and verify it locally
+## Run it locally
 
 Requires Node `>=22` and `pnpm@10`.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # fill in Hedera, Sepolia, Neon, and OpenAI keys
+cp .env.example .env.local   # Hedera, Sepolia, Neon and OpenAI keys
 pnpm db:migrate
-```
 
-Run all four Next.js services locally:
+pnpm dev            # web + orchestrator  :3000
+pnpm dev:chain      # juror-chain         :3001
+pnpm dev:source     # juror-source        :3002
+pnpm dev:skeptic    # juror-skeptic       :3003
+```
 
 ```bash
-pnpm dev            # web + orchestrator on :3000
-pnpm dev:chain      # juror-chain on :3001
-pnpm dev:source     # juror-source on :3002
-pnpm dev:skeptic    # juror-skeptic on :3003
-```
-
-Run checks and tests:
-
-```bash
-pnpm typecheck
-pnpm lint
-pnpm test
+pnpm typecheck && pnpm lint && pnpm test
 ```
 
 ```
-apps/web            Next.js 16 UI, orchestrator step machine, trading agent, ENS gateway, browser replay
-apps/juror-chain    Chain juror service (:3001) — token keys, pool reserves, price impact, protobuf decode
-apps/juror-source   Source juror service (:3002) — ENS verified-agent check & prompt-injection scan
-apps/juror-skeptic  Skeptic juror service (:3003) — structured claim & exposure risk review
-packages/shared     Shared types, Zod schemas, Drizzle schema, Hedera / ENS / HCS / Bloxchain helpers
-contracts/          Hardhat 3 Solidity contracts (RecordGateway.sol)
-scripts/            Hedera, ENS, Bloxchain setup, identity registration, seeding, and verification scripts
-docs/               Architecture plan, idea plan, checklist, AI_USAGE.md, screenshots
+apps/web            UI, orchestrator step machine, trading agent, ENS gateway, browser replay
+apps/juror-chain    token keys, pool reserves, price impact, protobuf decode
+apps/juror-source   ENS verified-agent check, prompt-injection scan
+apps/juror-skeptic  structured claim and exposure review
+packages/shared     types, Zod schemas, Drizzle schema, Hedera / ENS / HCS / Bloxchain helpers
+contracts/          Hardhat 3 project (RecordGateway.sol)
+scripts/            chain setup, identities, seeding, live tests and verification
+docs/               plans, AI_USAGE.md, screenshots
 ```
+
+<br />
 
 ## Scope and limits
 
-- **2-of-3 quorum tradeoff:** Because each juror sees only its own slice of evidence, an attack visible to a single juror (such as an unverified poster on `source` alone) can still pass 2-of-3 if `chain` and `skeptic` vote `yes`.
-- **Single model provider:** In this hackathon deployment, all three jurors call OpenAI models (`gpt-4.1-mini`, `gpt-4o-mini`, `gpt-4.1`); production deployments would use separate operators and distinct model providers.
-- **Bloxchain relay:** Bloxchain's `BasicAccount` does not natively support multi-sig contract approvers, so a single relay key verifies the sealed HCS reveals before approving or cancelling on Sepolia.
-- **Demo override:** `OVERRIDE_DEMO` / `OWNER_DEMO_KEY` are disabled on all public Vercel deployments; only local dev supports demo owner-approved overrides.
+- **Quorum tradeoff.** Each juror sees only its own slice of evidence, so an attack visible to one juror can still pass if the other two vote yes. See the benchmark.
+- **One model provider.** All three jurors call OpenAI (`gpt-4.1-mini`, `gpt-4o-mini`, `gpt-4.1`). Independent operators and distinct providers are the production design.
+- **Bloxchain relay.** `BasicAccount` has no multi-sig approver, so a single relay key verifies the sealed HCS reveals before approving or cancelling on Sepolia.
+- **Demo override.** `OVERRIDE_DEMO` and `OWNER_DEMO_KEY` are never set on public deployments.
 
 ## What's next
 
-- Independent operators and heterogeneous model providers (Anthropic, Google, open-weight) across the three jurors.
-- Threshold / MPC signature verification inside the Sepolia `BasicAccount` so the Bloxchain relay needs no single relay key.
-- Multi-hop routing and TWAP-backed price checks across deeper testnet and mainnet liquidity pools.
-- Live reputation scoring via `RecordGateway.sol` feeding dynamic juror weights and stake slashing.
+- Heterogeneous jurors run by independent operators on different model providers.
+- A required-source-juror key shape or veto hard rules, to close the quorum gap shown in the benchmark.
+- Threshold or MPC verification inside the Sepolia account so the relay needs no single key.
+- TWAP-backed price checks and multi-hop routing on deeper liquidity.
+- Reputation from `RecordGateway.sol` feeding juror weights and slashing.
 
-## Hackathon context
+## Disclosure and team
 
-- **Event:** ETHGlobal Agentic Markets.
-- **Disclosure:** See [`docs/AI_USAGE.md`](docs/AI_USAGE.md). Claude Code assisted with scaffolding, shared types, setup scripts, and tests; juror services and the trading agent call OpenAI models. Keys live only in `.env.local` and Vercel environment variables, never in git.
+AI assistance is documented in [`docs/AI_USAGE.md`](docs/AI_USAGE.md). Keys live only in `.env.local` and Vercel environment variables, never in git.
 
-## Team
-
-Built by **Anurag Dubey** · [@anuraggdubeyy](https://x.com/anuraggdubeyy) on X · [github.com/anuraggdubey](https://github.com/anuraggdubey)
-
----
+Built by **Anurag Dubey** for ETHGlobal Agentic Markets · [@anuraggdubeyy](https://x.com/anuraggdubeyy) · [github.com/anuraggdubey](https://github.com/anuraggdubey)
 
 <div align="center">
-  No AI moves your money alone. · <a href="https://dissent-web.vercel.app">dissent-web.vercel.app</a>
+<br />
+<sub>No AI moves your money alone. · <a href="https://dissent-web.vercel.app">dissent-web.vercel.app</a></sub>
 </div>
