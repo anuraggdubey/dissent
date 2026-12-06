@@ -49,8 +49,6 @@ CLAUDE.md
 tmp/
 scratch/
 docs/Dissent build checklist.md
-docs/Dissent build and architecture plan.md
-docs/Dissent idea plan.md
 TAKEOVER.md
 
 # Extra build/cache output
@@ -89,3 +87,8 @@ demo-video/
 # downloaded reference videos
 reference/
 reference2/
+submission/
+
+# submission work files and local tool folders
+submission-images/
+.simcraft/
