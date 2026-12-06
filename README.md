@@ -11,7 +11,7 @@ A trading agent for a DeFi vault on Hedera, with three separate juror services b
 
 <br />
 
-[**Live app**](https://dissent-web.vercel.app) &nbsp;·&nbsp; [**Demo video**](https://drive.google.com/file/d/11FIZh-ujkh-sq0V4uG54DKtDbSnfq0eo/view?usp=sharing) &nbsp;·&nbsp; [**Vault console**](https://dissent-web.vercel.app/vault/vault.dissent.eth) &nbsp;·&nbsp; [**Benchmark**](https://dissent-web.vercel.app/benchmark) &nbsp;·&nbsp; [**System status**](https://dissent-web.vercel.app/status) &nbsp;·&nbsp; [**Docs**](https://dissent-web.vercel.app/docs) &nbsp;·&nbsp; [**AI usage**](docs/AI_USAGE.md)
+[**Live app**](https://dissent-web.vercel.app) &nbsp;·&nbsp; [**Demo video**](https://drive.google.com/file/d/11FIZh-ujkh-sq0V4uG54DKtDbSnfq0eo/view?usp=sharing) &nbsp;·&nbsp; [**Docs**](https://dissent-web.vercel.app/docs) &nbsp;·&nbsp; [**AI usage**](docs/AI_USAGE.md)
 
 <br />
 
