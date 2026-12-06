@@ -136,7 +136,7 @@ Names are registered on Sepolia and resolve, the rules are read live from them b
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/pay.jpg" alt="Live payment pipeline" /><br /><sub><b>Live payment pipeline.</b> An agent requests a payment and every checkpoint lights up as it happens: ENS rules, three jurors, signatures, Hedera settlement and a receipt.</sub></td>
+    <td width="50%"><img src="docs/screenshots/pay.jpg" alt="Live payment pipeline" /><br /><sub><b>Pay page.</b> Pick what the agent reads, send the request, and every checkpoint lights up live: ENS rules, three jurors, commit, reveal, signatures, Hedera settlement and a receipt.</sub></td>
     <td width="50%"><img src="docs/screenshots/vault.jpg" alt="Vault console" /><br /><sub><b>Vault console.</b> ENS rules, the Hedera <code>KeyList</code>, balances and latest decisions.</sub></td>
   </tr>
   <tr>
